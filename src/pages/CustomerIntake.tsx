@@ -113,8 +113,8 @@ const CustomerIntake = () => {
     setIsSubmitting(true);
     
     try {
-      // Add submission to context
-      const submission = addSubmission(data, uploadedFiles);
+      // Add submission to context (now async)
+      const submission = await addSubmission(data, uploadedFiles);
 
       console.log("=== FORM SUBMISSION DATA ===");
       console.log("Submission ID:", submission.id);

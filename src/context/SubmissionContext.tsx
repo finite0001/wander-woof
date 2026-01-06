@@ -1,13 +1,14 @@
-import { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import { createContext, useContext, useState, useEffect, ReactNode, useCallback } from "react";
 import { IntakeFormData, UploadedFile } from "@/types/intake";
 import { ExtractedMedicalData } from "@/data/mockExtractedData";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
 export type SubmissionStatus = "new" | "in_review" | "completed";
 export type ProcessingStatus = "idle" | "processing" | "complete" | "error";
 
 export interface Submission {
   id: string;
-  // Customer data
   petName: string;
   petSpecies: "Dog" | "Cat" | "Ferret";
   petBreed: string;
@@ -23,8 +24,6 @@ export interface Submission {
   destinationCountry: string;
   travelDate: Date;
   travelPurpose?: string;
-  
-  // Files
   uploadedFiles: {
     id: string;
     name: string;
@@ -32,32 +31,28 @@ export interface Submission {
     type: string;
     uploadedAt: Date;
   }[];
-  
-  // Status & metadata
   status: SubmissionStatus;
   processingStatus: ProcessingStatus;
   createdAt: Date;
   updatedAt: Date;
-  
-  // Susan's data
   notes: string[];
   extractedData?: ExtractedMedicalData;
 }
 
 interface SubmissionContextType {
   submissions: Submission[];
-  addSubmission: (formData: IntakeFormData, files: UploadedFile[]) => Submission;
-  updateSubmissionStatus: (id: string, status: SubmissionStatus) => void;
-  updateProcessingStatus: (id: string, status: ProcessingStatus) => void;
-  updateExtractedData: (id: string, data: ExtractedMedicalData) => void;
-  addNote: (id: string, note: string) => void;
+  isLoading: boolean;
+  addSubmission: (formData: IntakeFormData, files: UploadedFile[]) => Promise<Submission>;
+  updateSubmissionStatus: (id: string, status: SubmissionStatus) => Promise<void>;
+  updateProcessingStatus: (id: string, status: ProcessingStatus) => Promise<void>;
+  updateExtractedData: (id: string, data: ExtractedMedicalData) => Promise<void>;
+  addNote: (id: string, note: string) => Promise<void>;
   getSubmission: (id: string) => Submission | undefined;
-  deleteSubmission: (id: string) => void;
+  deleteSubmission: (id: string) => Promise<void>;
+  refreshSubmissions: () => Promise<void>;
 }
 
 const SubmissionContext = createContext<SubmissionContextType | undefined>(undefined);
-
-const STORAGE_KEY = "wanderwoof_submissions";
 
 function generateSubmissionId(): string {
   const timestamp = Date.now().toString(36);
@@ -65,68 +60,119 @@ function generateSubmissionId(): string {
   return `WW-${timestamp}-${random}`.toUpperCase();
 }
 
-function serializeSubmission(sub: Submission): string {
-  return JSON.stringify({
-    ...sub,
-    dateOfBirth: sub.dateOfBirth.toISOString(),
-    microchipDate: sub.microchipDate.toISOString(),
-    travelDate: sub.travelDate.toISOString(),
-    createdAt: sub.createdAt.toISOString(),
-    updatedAt: sub.updatedAt.toISOString(),
-    uploadedFiles: sub.uploadedFiles.map(f => ({
-      ...f,
-      uploadedAt: f.uploadedAt.toISOString(),
-    })),
-  });
-}
-
-function deserializeSubmission(json: string): Submission {
-  const data = JSON.parse(json);
+// Convert database row to Submission type
+function dbRowToSubmission(row: any): Submission {
   return {
-    ...data,
-    dateOfBirth: new Date(data.dateOfBirth),
-    microchipDate: new Date(data.microchipDate),
-    travelDate: new Date(data.travelDate),
-    createdAt: new Date(data.createdAt),
-    updatedAt: new Date(data.updatedAt),
-    uploadedFiles: data.uploadedFiles.map((f: { uploadedAt: string }) => ({
+    id: row.id,
+    petName: row.pet_name,
+    petSpecies: row.pet_species as "Dog" | "Cat" | "Ferret",
+    petBreed: row.pet_breed,
+    dateOfBirth: new Date(row.date_of_birth),
+    sex: row.sex as "Male" | "Female",
+    isNeutered: row.is_neutered,
+    microchipNumber: row.microchip_number,
+    microchipDate: new Date(row.microchip_date),
+    ownerName: row.owner_name,
+    ownerEmail: row.owner_email,
+    ownerPhone: row.owner_phone,
+    ownerAddress: row.owner_address,
+    destinationCountry: row.destination_country,
+    travelDate: new Date(row.travel_date),
+    travelPurpose: row.travel_purpose,
+    uploadedFiles: (row.uploaded_files || []).map((f: any) => ({
       ...f,
       uploadedAt: new Date(f.uploadedAt),
     })),
+    status: row.status as SubmissionStatus,
+    processingStatus: row.processing_status as ProcessingStatus,
+    createdAt: new Date(row.created_at),
+    updatedAt: new Date(row.updated_at),
+    notes: row.notes || [],
+    extractedData: row.extracted_data ? {
+      ...row.extracted_data,
+      lastProcessed: new Date(row.extracted_data.lastProcessed),
+    } : undefined,
   };
 }
 
 export function SubmissionProvider({ children }: { children: ReactNode }) {
   const [submissions, setSubmissions] = useState<Submission[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
-  // Load from localStorage on mount
-  useEffect(() => {
+  // Load submissions from database
+  const refreshSubmissions = useCallback(async () => {
     try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored) {
-        const parsed = JSON.parse(stored) as string[];
-        const loaded = parsed.map(deserializeSubmission);
-        setSubmissions(loaded);
+      const { data, error } = await supabase
+        .from('submissions')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        console.error("Failed to load submissions:", error);
+        toast.error("Failed to load submissions");
+        return;
       }
+
+      const loaded = (data || []).map(dbRowToSubmission);
+      setSubmissions(loaded);
     } catch (e) {
-      console.error("Failed to load submissions from storage:", e);
+      console.error("Failed to load submissions:", e);
+    } finally {
+      setIsLoading(false);
     }
   }, []);
 
-  // Save to localStorage on change
+  // Load on mount
   useEffect(() => {
-    try {
-      const serialized = submissions.map(serializeSubmission);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(serialized));
-    } catch (e) {
-      console.error("Failed to save submissions to storage:", e);
-    }
-  }, [submissions]);
+    refreshSubmissions();
+  }, [refreshSubmissions]);
 
-  const addSubmission = (formData: IntakeFormData, files: UploadedFile[]): Submission => {
+  const addSubmission = async (formData: IntakeFormData, files: UploadedFile[]): Promise<Submission> => {
     const now = new Date();
+    const id = generateSubmissionId();
+    
+    const uploadedFilesData = files.map(f => ({
+      id: f.id,
+      name: f.name,
+      size: f.size,
+      type: f.type,
+      uploadedAt: now.toISOString(),
+    }));
+
+    const dbRow = {
+      id,
+      pet_name: formData.petName,
+      pet_species: formData.species,
+      pet_breed: formData.breed,
+      date_of_birth: formData.dateOfBirth.toISOString(),
+      sex: formData.sex,
+      is_neutered: formData.isNeutered,
+      microchip_number: formData.microchipNumber,
+      microchip_date: formData.microchipDate.toISOString(),
+      owner_name: formData.ownerName,
+      owner_email: formData.email,
+      owner_phone: formData.phone,
+      owner_address: formData.address,
+      destination_country: formData.destinationCountry,
+      travel_date: formData.travelDate.toISOString(),
+      travel_purpose: formData.travelPurpose || null,
+      uploaded_files: uploadedFilesData,
+      status: 'new' as const,
+      processing_status: files.length > 0 ? 'processing' as const : 'idle' as const,
+      notes: [],
+    };
+
+    const { error } = await supabase
+      .from('submissions')
+      .insert(dbRow);
+
+    if (error) {
+      console.error("Failed to create submission:", error);
+      throw new Error("Failed to create submission");
+    }
+
     const newSubmission: Submission = {
-      id: generateSubmissionId(),
+      id,
       petName: formData.petName,
       petSpecies: formData.species,
       petBreed: formData.breed,
@@ -142,11 +188,8 @@ export function SubmissionProvider({ children }: { children: ReactNode }) {
       destinationCountry: formData.destinationCountry,
       travelDate: formData.travelDate,
       travelPurpose: formData.travelPurpose,
-      uploadedFiles: files.map(f => ({
-        id: f.id,
-        name: f.name,
-        size: f.size,
-        type: f.type,
+      uploadedFiles: uploadedFilesData.map(f => ({
+        ...f,
         uploadedAt: now,
       })),
       status: "new",
@@ -160,7 +203,18 @@ export function SubmissionProvider({ children }: { children: ReactNode }) {
     return newSubmission;
   };
 
-  const updateSubmissionStatus = (id: string, status: SubmissionStatus) => {
+  const updateSubmissionStatus = async (id: string, status: SubmissionStatus) => {
+    const { error } = await supabase
+      .from('submissions')
+      .update({ status })
+      .eq('id', id);
+
+    if (error) {
+      console.error("Failed to update status:", error);
+      toast.error("Failed to update status");
+      return;
+    }
+
     setSubmissions(prev =>
       prev.map(sub =>
         sub.id === id
@@ -170,7 +224,17 @@ export function SubmissionProvider({ children }: { children: ReactNode }) {
     );
   };
 
-  const updateProcessingStatus = (id: string, processingStatus: ProcessingStatus) => {
+  const updateProcessingStatus = async (id: string, processingStatus: ProcessingStatus) => {
+    const { error } = await supabase
+      .from('submissions')
+      .update({ processing_status: processingStatus })
+      .eq('id', id);
+
+    if (error) {
+      console.error("Failed to update processing status:", error);
+      return;
+    }
+
     setSubmissions(prev =>
       prev.map(sub =>
         sub.id === id
@@ -180,21 +244,59 @@ export function SubmissionProvider({ children }: { children: ReactNode }) {
     );
   };
 
-  const updateExtractedData = (id: string, extractedData: ExtractedMedicalData) => {
+  const updateExtractedData = async (id: string, extractedData: ExtractedMedicalData) => {
+    // Serialize for JSON storage - cast to any to bypass strict typing
+    const serializedData = JSON.parse(JSON.stringify({
+      ...extractedData,
+      lastProcessed: extractedData.lastProcessed instanceof Date 
+        ? extractedData.lastProcessed.toISOString() 
+        : extractedData.lastProcessed,
+    }));
+
+    const { error } = await supabase
+      .from('submissions')
+      .update({ 
+        extracted_data: serializedData,
+        processing_status: 'complete' 
+      })
+      .eq('id', id);
+
+    if (error) {
+      console.error("Failed to update extracted data:", error);
+      toast.error("Failed to save extracted data");
+      return;
+    }
+
     setSubmissions(prev =>
       prev.map(sub =>
         sub.id === id
-          ? { ...sub, extractedData, processingStatus: "complete" as ProcessingStatus, updatedAt: new Date() }
+          ? { ...sub, extractedData, processingStatus: "complete", updatedAt: new Date() }
           : sub
       )
     );
   };
 
-  const addNote = (id: string, note: string) => {
+  const addNote = async (id: string, note: string) => {
+    const submission = submissions.find(s => s.id === id);
+    if (!submission) return;
+
+    const newNotes = [...submission.notes, note];
+
+    const { error } = await supabase
+      .from('submissions')
+      .update({ notes: newNotes })
+      .eq('id', id);
+
+    if (error) {
+      console.error("Failed to add note:", error);
+      toast.error("Failed to add note");
+      return;
+    }
+
     setSubmissions(prev =>
       prev.map(sub =>
         sub.id === id
-          ? { ...sub, notes: [...sub.notes, note], updatedAt: new Date() }
+          ? { ...sub, notes: newNotes, updatedAt: new Date() }
           : sub
       )
     );
@@ -204,14 +306,27 @@ export function SubmissionProvider({ children }: { children: ReactNode }) {
     return submissions.find(sub => sub.id === id);
   };
 
-  const deleteSubmission = (id: string) => {
+  const deleteSubmission = async (id: string) => {
+    const { error } = await supabase
+      .from('submissions')
+      .delete()
+      .eq('id', id);
+
+    if (error) {
+      console.error("Failed to delete submission:", error);
+      toast.error("Failed to delete submission");
+      return;
+    }
+
     setSubmissions(prev => prev.filter(sub => sub.id !== id));
+    toast.success("Submission deleted");
   };
 
   return (
     <SubmissionContext.Provider
       value={{
         submissions,
+        isLoading,
         addSubmission,
         updateSubmissionStatus,
         updateProcessingStatus,
@@ -219,6 +334,7 @@ export function SubmissionProvider({ children }: { children: ReactNode }) {
         addNote,
         getSubmission,
         deleteSubmission,
+        refreshSubmissions,
       }}
     >
       {children}
