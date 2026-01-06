@@ -1,9 +1,8 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import Header from "@/components/layout/Header";
-import Footer from "@/components/layout/Footer";
 import { SEO } from "@/components/SEO";
+import { AdminLayout } from "@/components/layout/AdminLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -129,23 +128,18 @@ export default function RegulationMonitor() {
   const unreviewedCount = changes?.filter((c) => !c.is_reviewed).length || 0;
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
+    <>
       <SEO 
         title="Regulation Monitor | Wanderwoof Admin"
         description="Monitor pet travel regulations across countries"
         noIndex
       />
-      <Header />
-      
-      <main id="main-content" className="flex-1 container mx-auto px-4 py-8 mt-16">
-        <div className="flex items-center justify-between mb-6">
-          <div>
-            <h1 className="text-3xl font-bold text-foreground">Regulation Monitor</h1>
-            <p className="text-muted-foreground mt-1">
-              AI-powered monitoring of pet travel regulations
-            </p>
-          </div>
-          <div className="flex gap-2">
+      <AdminLayout 
+        title="Regulation Monitor" 
+        description="AI-powered monitoring of pet travel regulations"
+      >
+        <div className="p-6">
+          <div className="flex items-center justify-end mb-6 gap-2">
             <AddSourceDialog />
             <Button 
               onClick={() => scanMutation.mutate(undefined)} 
@@ -156,9 +150,8 @@ export default function RegulationMonitor() {
               Scan All Sources
             </Button>
           </div>
-        </div>
 
-        <Tabs defaultValue="sources" className="space-y-6">
+          <Tabs defaultValue="sources" className="space-y-6">
           <TabsList>
             <TabsTrigger value="sources">
               <Globe className="h-4 w-4 mr-2" />
@@ -333,9 +326,8 @@ export default function RegulationMonitor() {
             <ScanScheduleSettings />
           </TabsContent>
         </Tabs>
-      </main>
-
-      <Footer />
-    </div>
+        </div>
+      </AdminLayout>
+    </>
   );
 }
