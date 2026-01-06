@@ -30,6 +30,8 @@ export interface Submission {
     size: number;
     type: string;
     uploadedAt: Date;
+    path?: string;
+    url?: string;
   }[];
   status: SubmissionStatus;
   processingStatus: ProcessingStatus;
