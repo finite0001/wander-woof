@@ -1,0 +1,4 @@
+project_id = "pndnanmctqwzoacjzszk"
+
+[functions.extract-medical-records]
+verify_jwt = false
