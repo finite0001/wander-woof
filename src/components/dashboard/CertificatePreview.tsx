@@ -32,7 +32,7 @@ import {
 import { MockSubmission } from "@/data/mockSubmissions";
 import { mockExtractedData, ExtractedMedicalData } from "@/data/mockExtractedData";
 import { toast } from "sonner";
-import { downloadCertificatePDF } from "@/utils/pdfCertificateGenerator";
+import { downloadCertificatePDF, generateCertificatePDF } from "@/utils/pdfCertificateGenerator";
 
 interface CertificatePreviewProps {
   submission: MockSubmission;
@@ -128,6 +128,7 @@ function SectionHeader({ icon, title }: { icon: React.ReactNode; title: string }
 
 export function CertificatePreview({ submission }: CertificatePreviewProps) {
   const [isGenerating, setIsGenerating] = useState(false);
+  const [isPreviewing, setIsPreviewing] = useState(false);
   const extractedData = mockExtractedData[submission.id] as ExtractedMedicalData | undefined;
 
   // Calculate pet age
@@ -274,6 +275,26 @@ export function CertificatePreview({ submission }: CertificatePreviewProps) {
     }
   };
 
+  const handlePreviewPDF = async () => {
+    setIsPreviewing(true);
+    try {
+      await new Promise(resolve => setTimeout(resolve, 300));
+      
+      const doc = generateCertificatePDF({ submission, extractedData });
+      const pdfBlob = doc.output("blob");
+      const pdfUrl = URL.createObjectURL(pdfBlob);
+      window.open(pdfUrl, "_blank");
+      
+      // Clean up URL after a delay
+      setTimeout(() => URL.revokeObjectURL(pdfUrl), 10000);
+    } catch (error) {
+      console.error("PDF preview failed:", error);
+      toast.error("Failed to preview PDF");
+    } finally {
+      setIsPreviewing(false);
+    }
+  };
+
   const handleSendToCustomer = () => {
     toast.success("Email sent!", { description: `Certificate sent to ${submission.ownerEmail}` });
   };
@@ -306,13 +327,21 @@ export function CertificatePreview({ submission }: CertificatePreviewProps) {
             <Mail className="h-4 w-4" />
             Send to Customer
           </Button>
+          <Button variant="outline" size="sm" onClick={handlePreviewPDF} disabled={isPreviewing} className="gap-2">
+            {isPreviewing ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <FileText className="h-4 w-4" />
+            )}
+            Preview PDF
+          </Button>
           <Button size="sm" onClick={handleDownloadPDF} disabled={isGenerating} className="gap-2">
             {isGenerating ? (
               <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
               <Download className="h-4 w-4" />
             )}
-            {isGenerating ? "Generating..." : "Download PDF"}
+            Download PDF
           </Button>
         </div>
       </div>
