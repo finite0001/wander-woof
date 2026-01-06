@@ -1,6 +1,6 @@
 import { UseFormReturn } from "react-hook-form";
 import { format, addDays, differenceInDays } from "date-fns";
-import { CalendarIcon, AlertTriangle, Globe } from "lucide-react";
+import { CalendarIcon, AlertTriangle, Globe, MapPin } from "lucide-react";
 import { IntakeFormData, DESTINATION_COUNTRIES, TRAVEL_PURPOSES } from "@/types/intake";
 import { cn } from "@/lib/utils";
 import { Label } from "@/components/ui/label";
@@ -15,6 +15,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import TimelineCalculator from "@/components/timeline/TimelineCalculator";
+import { calculateTimeline, getCountryInfo } from "@/utils/timelineCalculator";
 
 interface TravelDetailsStepProps {
   form: UseFormReturn<IntakeFormData>;
@@ -25,14 +27,17 @@ const TravelDetailsStep = ({ form }: TravelDetailsStepProps) => {
   const travelDate = watch("travelDate");
   const destinationCountry = watch("destinationCountry");
   const travelPurpose = watch("travelPurpose");
+  const species = watch("species");
 
   const daysUntilTravel = travelDate ? differenceInDays(travelDate, new Date()) : null;
-  const showTimelineWarning = daysUntilTravel !== null && daysUntilTravel < 60 && daysUntilTravel >= 30;
-  const showUrgentWarning = daysUntilTravel !== null && daysUntilTravel < 30;
+  const countryInfo = destinationCountry ? getCountryInfo(destinationCountry) : null;
+  const showTimelineWarning = daysUntilTravel !== null && countryInfo && daysUntilTravel < countryInfo.minDays + 14 && daysUntilTravel >= countryInfo.minDays;
+  const showUrgentWarning = daysUntilTravel !== null && countryInfo && daysUntilTravel < countryInfo.minDays;
 
-  // Complex countries that need extra time
-  const complexCountries = ["Australia", "New Zealand", "Japan", "Singapore", "China"];
-  const isComplexCountry = destinationCountry && complexCountries.includes(destinationCountry);
+  // Calculate timeline when both country and date are selected
+  const timeline = destinationCountry && travelDate
+    ? calculateTimeline(destinationCountry, travelDate, species || "Dog")
+    : null;
 
   return (
     <div className="space-y-6">
@@ -41,118 +46,150 @@ const TravelDetailsStep = ({ form }: TravelDetailsStepProps) => {
         <p className="text-muted-foreground mt-1">Where and when is your pet traveling?</p>
       </div>
 
-      <div className="space-y-6 max-w-xl mx-auto">
-        {/* Destination Country */}
-        <div className="space-y-2">
-          <Label>Destination Country *</Label>
-          <Select
-            value={destinationCountry}
-            onValueChange={(value) => setValue("destinationCountry", value as typeof DESTINATION_COUNTRIES[number])}
-          >
-            <SelectTrigger className={cn(errors.destinationCountry && "border-destructive")}>
-              <Globe className="w-4 h-4 mr-2 text-muted-foreground" />
-              <SelectValue placeholder="Select destination country" />
-            </SelectTrigger>
-            <SelectContent className="bg-popover">
-              {DESTINATION_COUNTRIES.map((country) => (
-                <SelectItem key={country} value={country}>
-                  {country}
-                  {complexCountries.includes(country) && (
-                    <span className="ml-2 text-xs text-muted-foreground">(Complex)</span>
+      <div className="grid lg:grid-cols-2 gap-8">
+        {/* Form Fields */}
+        <div className="space-y-6">
+          {/* Destination Country */}
+          <div className="space-y-2">
+            <Label>Destination Country *</Label>
+            <Select
+              value={destinationCountry}
+              onValueChange={(value) => setValue("destinationCountry", value as typeof DESTINATION_COUNTRIES[number])}
+            >
+              <SelectTrigger className={cn(errors.destinationCountry && "border-destructive")}>
+                <Globe className="w-4 h-4 mr-2 text-muted-foreground" />
+                <SelectValue placeholder="Select destination country" />
+              </SelectTrigger>
+              <SelectContent className="bg-popover">
+                {DESTINATION_COUNTRIES.map((country) => {
+                  const info = getCountryInfo(country);
+                  return (
+                    <SelectItem key={country} value={country}>
+                      <div className="flex items-center justify-between w-full gap-4">
+                        <span>{country}</span>
+                        <span className={cn(
+                          "text-xs px-2 py-0.5 rounded-full",
+                          info.tier === "complex" && "bg-destructive/10 text-destructive",
+                          info.tier === "moderate" && "bg-yellow-500/10 text-yellow-600",
+                          info.tier === "simple" && "bg-accent/10 text-accent"
+                        )}>
+                          {info.tier}
+                        </span>
+                      </div>
+                    </SelectItem>
+                  );
+                })}
+              </SelectContent>
+            </Select>
+            {errors.destinationCountry && (
+              <p className="text-sm text-destructive">{errors.destinationCountry.message}</p>
+            )}
+            {countryInfo && (
+              <p className={cn(
+                "text-xs",
+                countryInfo.tier === "complex" && "text-destructive",
+                countryInfo.tier === "moderate" && "text-yellow-600",
+                countryInfo.tier === "simple" && "text-accent"
+              )}>
+                <MapPin className="w-3 h-3 inline mr-1" />
+                {countryInfo.description} • Min {countryInfo.minDays} days
+              </p>
+            )}
+          </div>
+
+          {/* Travel Date */}
+          <div className="space-y-2">
+            <Label>Travel Date *</Label>
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="outline"
+                  className={cn(
+                    "w-full justify-start text-left font-normal",
+                    !travelDate && "text-muted-foreground",
+                    errors.travelDate && "border-destructive"
                   )}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          {errors.destinationCountry && (
-            <p className="text-sm text-destructive">{errors.destinationCountry.message}</p>
-          )}
-          {isComplexCountry && (
-            <p className="text-xs text-accent">
-              ⚠️ {destinationCountry} has complex requirements including multi-step verification
-            </p>
-          )}
-        </div>
+                >
+                  <CalendarIcon className="mr-2 h-4 w-4" />
+                  {travelDate ? format(travelDate, "PPP") : "Select travel date"}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0 bg-popover" align="start">
+                <Calendar
+                  mode="single"
+                  selected={travelDate}
+                  onSelect={(date) => setValue("travelDate", date as Date)}
+                  disabled={(date) => date < addDays(new Date(), 1)}
+                  initialFocus
+                />
+              </PopoverContent>
+            </Popover>
+            {errors.travelDate && (
+              <p className="text-sm text-destructive">{errors.travelDate.message}</p>
+            )}
+            {daysUntilTravel !== null && daysUntilTravel >= 0 && (
+              <p className="text-xs text-muted-foreground">
+                {daysUntilTravel} days until travel
+              </p>
+            )}
+          </div>
 
-        {/* Travel Date */}
-        <div className="space-y-2">
-          <Label>Travel Date *</Label>
-          <Popover>
-            <PopoverTrigger asChild>
-              <Button
-                variant="outline"
-                className={cn(
-                  "w-full justify-start text-left font-normal",
-                  !travelDate && "text-muted-foreground",
-                  errors.travelDate && "border-destructive"
-                )}
-              >
-                <CalendarIcon className="mr-2 h-4 w-4" />
-                {travelDate ? format(travelDate, "PPP") : "Select travel date"}
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent className="w-auto p-0 bg-popover" align="start">
-              <Calendar
-                mode="single"
-                selected={travelDate}
-                onSelect={(date) => setValue("travelDate", date as Date)}
-                disabled={(date) => date < addDays(new Date(), 1)}
-                initialFocus
-              />
-            </PopoverContent>
-          </Popover>
-          {errors.travelDate && (
-            <p className="text-sm text-destructive">{errors.travelDate.message}</p>
+          {/* Timeline Warnings */}
+          {showUrgentWarning && (
+            <Alert variant="destructive">
+              <AlertTriangle className="h-4 w-4" />
+              <AlertDescription>
+                <strong>Insufficient time:</strong> {destinationCountry} requires at least {countryInfo?.minDays} days preparation. Please select a later travel date.
+              </AlertDescription>
+            </Alert>
           )}
-          {daysUntilTravel !== null && daysUntilTravel >= 30 && (
+
+          {showTimelineWarning && (
+            <Alert className="border-yellow-500/50 bg-yellow-500/10">
+              <AlertTriangle className="h-4 w-4 text-yellow-600" />
+              <AlertDescription className="text-foreground">
+                <strong>Tight timeline:</strong> We recommend at least {(countryInfo?.minDays || 30) + 14} days for {destinationCountry}. We'll prioritize your application.
+              </AlertDescription>
+            </Alert>
+          )}
+
+          {/* Purpose of Travel */}
+          <div className="space-y-2">
+            <Label>Purpose of Travel (Optional)</Label>
+            <Select
+              value={travelPurpose || ""}
+              onValueChange={(value) => setValue("travelPurpose", value as typeof TRAVEL_PURPOSES[number])}
+            >
+              <SelectTrigger>
+                <SelectValue placeholder="Select purpose (optional)" />
+              </SelectTrigger>
+              <SelectContent className="bg-popover">
+                {TRAVEL_PURPOSES.map((purpose) => (
+                  <SelectItem key={purpose} value={purpose}>
+                    {purpose}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
             <p className="text-xs text-muted-foreground">
-              {daysUntilTravel} days until travel
+              This helps us provide relevant guidance for your situation
             </p>
-          )}
+          </div>
         </div>
 
-        {/* Timeline Warnings */}
-        {showUrgentWarning && (
-          <Alert variant="destructive">
-            <AlertTriangle className="h-4 w-4" />
-            <AlertDescription>
-              <strong>Urgent:</strong> Travel date is less than 30 days away. This may not allow 
-              sufficient time for all certification requirements.
-            </AlertDescription>
-          </Alert>
-        )}
-
-        {showTimelineWarning && (
-          <Alert className="border-accent/50 bg-accent/10">
-            <AlertTriangle className="h-4 w-4 text-accent" />
-            <AlertDescription className="text-foreground">
-              <strong>Notice:</strong> Travel date is less than 60 days away. Some countries 
-              require earlier preparation. We'll prioritize your application.
-            </AlertDescription>
-          </Alert>
-        )}
-
-        {/* Purpose of Travel */}
-        <div className="space-y-2">
-          <Label>Purpose of Travel (Optional)</Label>
-          <Select
-            value={travelPurpose || ""}
-            onValueChange={(value) => setValue("travelPurpose", value as typeof TRAVEL_PURPOSES[number])}
-          >
-            <SelectTrigger>
-              <SelectValue placeholder="Select purpose (optional)" />
-            </SelectTrigger>
-            <SelectContent className="bg-popover">
-              {TRAVEL_PURPOSES.map((purpose) => (
-                <SelectItem key={purpose} value={purpose}>
-                  {purpose}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <p className="text-xs text-muted-foreground">
-            This helps us provide relevant guidance for your situation
-          </p>
+        {/* Timeline Preview */}
+        <div className="lg:border-l lg:pl-8 border-border">
+          {timeline ? (
+            <TimelineCalculator timeline={timeline} compact />
+          ) : (
+            <div className="h-full flex items-center justify-center text-center p-8 rounded-xl border-2 border-dashed border-border">
+              <div className="text-muted-foreground">
+                <Globe className="w-10 h-10 mx-auto mb-3 opacity-50" />
+                <p className="font-medium">Select country and travel date</p>
+                <p className="text-sm">to see your preparation timeline</p>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

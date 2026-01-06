@@ -136,6 +136,9 @@ const CustomerIntake = () => {
     setIsSubmitting(false);
     setIsSubmitted(true);
     toast.success("Application submitted successfully!");
+
+    // Navigate to timeline results with form data
+    navigate("/timeline", { state: { formData: data } });
   };
 
   const renderStep = () => {
