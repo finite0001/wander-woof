@@ -16,11 +16,10 @@ import {
   ClipboardCheck,
   StickyNote,
   AlertTriangle,
-  ExternalLink,
   Eye,
   Download,
-  Send,
   Plus,
+  Award,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -31,6 +30,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { ComplianceChecklist } from "@/components/checklist/ComplianceChecklist";
 import { ExtractedDataTab } from "@/components/dashboard/ExtractedDataTab";
+import { CertificatePreview } from "@/components/dashboard/CertificatePreview";
 import TimelineCalculator from "@/components/timeline/TimelineCalculator";
 import { calculateTimeline } from "@/utils/timelineCalculator";
 import {
@@ -201,6 +201,10 @@ export function SubmissionDetail({ submission, onStatusChange }: SubmissionDetai
               <Calendar className="h-4 w-4" />
               Timeline
             </TabsTrigger>
+            <TabsTrigger value="certificate" className="gap-2">
+              <Award className="h-4 w-4" />
+              Certificate
+            </TabsTrigger>
             <TabsTrigger value="notes" className="gap-2">
               <StickyNote className="h-4 w-4" />
               Notes
@@ -310,6 +314,16 @@ export function SubmissionDetail({ submission, onStatusChange }: SubmissionDetai
                     )}
                   </CardContent>
                 </Card>
+              </motion.div>
+            </TabsContent>
+
+            {/* Certificate Tab */}
+            <TabsContent value="certificate" className="mt-0">
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+              >
+                <CertificatePreview submission={submission} />
               </motion.div>
             </TabsContent>
 
