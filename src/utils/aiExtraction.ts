@@ -1,6 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { ExtractedMedicalData } from "@/data/mockExtractedData";
 import { UploadedFile } from "@/types/intake";
+import { downloadFileAsBase64 } from "@/utils/storageService";
 
 interface FileInfo {
   name: string;
@@ -14,7 +15,7 @@ interface PetInfo {
 }
 
 /**
- * Convert a File to base64 string
+ * Convert a File to base64 string (fallback for files not yet in storage)
  */
 async function fileToBase64(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -43,7 +44,19 @@ export async function parseMedicalRecords(
   const fileInfos: FileInfo[] = await Promise.all(
     files.map(async (uploadedFile) => {
       try {
-        const content = await fileToBase64(uploadedFile.file);
+        let content: string;
+        
+        // If file is in storage, download from there
+        if (uploadedFile.path) {
+          content = await downloadFileAsBase64(uploadedFile.path);
+        } else if (uploadedFile.file) {
+          // Fallback to local file if available
+          content = await fileToBase64(uploadedFile.file);
+        } else {
+          console.warn(`No content source for file ${uploadedFile.name}`);
+          content = "";
+        }
+        
         return {
           name: uploadedFile.name,
           type: uploadedFile.type,
