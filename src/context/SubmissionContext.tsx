@@ -3,6 +3,7 @@ import { IntakeFormData, UploadedFile } from "@/types/intake";
 import { ExtractedMedicalData } from "@/data/mockExtractedData";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { User } from "@supabase/supabase-js";
 
 export type SubmissionStatus = "new" | "in_review" | "completed";
 export type ProcessingStatus = "idle" | "processing" | "complete" | "error";
@@ -100,6 +101,20 @@ function dbRowToSubmission(row: any): Submission {
 export function SubmissionProvider({ children }: { children: ReactNode }) {
   const [submissions, setSubmissions] = useState<Submission[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
+
+  // Listen for auth changes
+  useEffect(() => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      setCurrentUser(session?.user ?? null);
+    });
+
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setCurrentUser(session?.user ?? null);
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
 
   // Load submissions from database
   const refreshSubmissions = useCallback(async () => {
@@ -124,10 +139,10 @@ export function SubmissionProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  // Load on mount
+  // Load on mount and when user changes
   useEffect(() => {
     refreshSubmissions();
-  }, [refreshSubmissions]);
+  }, [refreshSubmissions, currentUser]);
 
   const addSubmission = async (formData: IntakeFormData, files: UploadedFile[]): Promise<Submission> => {
     const now = new Date();
@@ -139,6 +154,8 @@ export function SubmissionProvider({ children }: { children: ReactNode }) {
       size: f.size,
       type: f.type,
       uploadedAt: now.toISOString(),
+      path: f.path,
+      url: f.url,
     }));
 
     const dbRow = {
@@ -162,6 +179,7 @@ export function SubmissionProvider({ children }: { children: ReactNode }) {
       status: 'new' as const,
       processing_status: files.length > 0 ? 'processing' as const : 'idle' as const,
       notes: [],
+      owner_user_id: currentUser?.id || null,
     };
 
     const { error } = await supabase
