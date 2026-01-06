@@ -1,24 +1,81 @@
-import { useState } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { PawPrint, Home, FileText, LogOut, Settings, Bell } from "lucide-react";
+import { PawPrint, Home, FileText, Settings, Bell, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar";
 import { SubmissionDetail } from "@/components/dashboard/SubmissionDetail";
+import { useSubmissions, Submission, SubmissionStatus } from "@/context/SubmissionContext";
 import { mockSubmissions, MockSubmission } from "@/data/mockSubmissions";
+import { toast } from "sonner";
+
+// Convert context submission to MockSubmission format for compatibility
+function toMockSubmission(sub: Submission): MockSubmission {
+  return {
+    id: sub.id,
+    petName: sub.petName,
+    petSpecies: sub.petSpecies,
+    petBreed: sub.petBreed,
+    ownerName: sub.ownerName,
+    ownerEmail: sub.ownerEmail,
+    ownerPhone: sub.ownerPhone,
+    destinationCountry: sub.destinationCountry,
+    travelDate: sub.travelDate,
+    submissionDate: sub.createdAt,
+    status: sub.status,
+    microchipNumber: sub.microchipNumber,
+    notes: sub.notes,
+    uploadedFiles: sub.uploadedFiles.map(f => ({
+      id: f.id,
+      name: f.name,
+      type: f.type,
+      uploadedAt: f.uploadedAt,
+    })),
+  };
+}
 
 const ReviewDashboard = () => {
-  const [submissions, setSubmissions] = useState<MockSubmission[]>(mockSubmissions);
-  const [selectedId, setSelectedId] = useState<string | null>(mockSubmissions[0]?.id || null);
+  const { submissions: contextSubmissions, updateSubmissionStatus, addNote } = useSubmissions();
+  
+  // Combine mock submissions with real submissions from context
+  const allSubmissions = useMemo(() => {
+    const realSubmissions = contextSubmissions.map(toMockSubmission);
+    // Filter out any mock submissions that might conflict with real ones
+    const mockOnly = mockSubmissions.filter(
+      mock => !realSubmissions.some(real => real.id === mock.id)
+    );
+    return [...realSubmissions, ...mockOnly];
+  }, [contextSubmissions]);
 
-  const selectedSubmission = submissions.find((s) => s.id === selectedId);
-  const newCount = submissions.filter((s) => s.status === "new").length;
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  // Set initial selection
+  useEffect(() => {
+    if (allSubmissions.length > 0 && !selectedId) {
+      setSelectedId(allSubmissions[0].id);
+    }
+  }, [allSubmissions, selectedId]);
+
+  const selectedSubmission = allSubmissions.find((s) => s.id === selectedId);
+  const newCount = allSubmissions.filter((s) => s.status === "new").length;
 
   const handleStatusChange = (id: string, status: MockSubmission["status"]) => {
-    setSubmissions((prev) =>
-      prev.map((s) => (s.id === id ? { ...s, status } : s))
-    );
+    // Check if this is a real submission from context
+    const isContextSubmission = contextSubmissions.some(s => s.id === id);
+    
+    if (isContextSubmission) {
+      updateSubmissionStatus(id, status as SubmissionStatus);
+    }
+    
+    // For mock submissions, we just show a toast (they're not persisted)
+    if (!isContextSubmission) {
+      toast.info("Demo submission status updated (not persisted)");
+    }
+  };
+
+  const handleRefresh = () => {
+    toast.success("Submissions refreshed");
   };
 
   return (
@@ -35,9 +92,18 @@ const ReviewDashboard = () => {
           <Badge variant="secondary" className="font-normal">
             Admin Dashboard
           </Badge>
+          {contextSubmissions.length > 0 && (
+            <Badge variant="outline" className="font-normal text-emerald-600 border-emerald-300">
+              {contextSubmissions.length} real submission{contextSubmissions.length !== 1 ? "s" : ""}
+            </Badge>
+          )}
         </div>
 
         <nav className="flex items-center gap-2">
+          <Button variant="ghost" size="sm" onClick={handleRefresh} className="gap-2">
+            <RefreshCw className="h-4 w-4" />
+            <span className="hidden sm:inline">Refresh</span>
+          </Button>
           <Button variant="ghost" size="sm" asChild>
             <Link to="/" className="gap-2">
               <Home className="h-4 w-4" />
@@ -62,7 +128,7 @@ const ReviewDashboard = () => {
       <div className="flex-1 flex overflow-hidden">
         {/* Sidebar */}
         <DashboardSidebar
-          submissions={submissions}
+          submissions={allSubmissions}
           selectedId={selectedId}
           onSelect={setSelectedId}
         />

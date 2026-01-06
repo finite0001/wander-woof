@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
-import { useParams, useNavigate, useSearchParams } from "react-router-dom";
+import { useState, useEffect, useMemo } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { format, addDays } from "date-fns";
 import { motion } from "framer-motion";
 import {
@@ -11,21 +11,15 @@ import {
   X,
   Calendar,
   Clock,
-  ChevronRight,
   ExternalLink,
   Phone,
-  MapPin,
   FileText,
   ClipboardCheck,
   BookOpen,
   HelpCircle,
   Share2,
   PawPrint,
-  Shield,
-  Syringe,
-  TestTube,
   ArrowRight,
-  CheckCircle,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -41,15 +35,51 @@ import {
 } from "@/components/ui/accordion";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
+import { useSubmissions, Submission } from "@/context/SubmissionContext";
 import { mockSubmissions, MockSubmission, getDaysUntilTravel, getUrgencyLevel } from "@/data/mockSubmissions";
 import { mockExtractedData, ExtractedMedicalData } from "@/data/mockExtractedData";
 import { countryRequirements } from "@/data/countryRequirements";
 import { calculateTimeline, TimelineResult } from "@/utils/timelineCalculator";
 import { toast } from "sonner";
 
-// Mock function to get submission by ID (would be API call in real app)
-function getSubmissionById(id: string): MockSubmission | undefined {
-  return mockSubmissions.find(s => s.id === id);
+// Convert context submission to MockSubmission format
+function contextToMockSubmission(sub: Submission): MockSubmission {
+  return {
+    id: sub.id,
+    petName: sub.petName,
+    petSpecies: sub.petSpecies,
+    petBreed: sub.petBreed,
+    ownerName: sub.ownerName,
+    ownerEmail: sub.ownerEmail,
+    ownerPhone: sub.ownerPhone,
+    destinationCountry: sub.destinationCountry,
+    travelDate: sub.travelDate,
+    submissionDate: sub.createdAt,
+    status: sub.status,
+    microchipNumber: sub.microchipNumber,
+    notes: sub.notes,
+    uploadedFiles: sub.uploadedFiles.map(f => ({
+      id: f.id,
+      name: f.name,
+      type: f.type,
+      uploadedAt: f.uploadedAt,
+    })),
+  };
+}
+
+// Get submission from context or mock data
+function useGetSubmission(id: string): MockSubmission | undefined {
+  const { getSubmission } = useSubmissions();
+  
+  return useMemo(() => {
+    // First check context submissions
+    const contextSub = getSubmission(id);
+    if (contextSub) {
+      return contextToMockSubmission(contextSub);
+    }
+    // Fall back to mock submissions
+    return mockSubmissions.find(s => s.id === id);
+  }, [id, getSubmission]);
 }
 
 interface ActionItem {
@@ -155,19 +185,19 @@ const CustomerResults = () => {
   const [searchParams] = useSearchParams();
   const submissionId = searchParams.get("id") || "sub-001"; // Default for demo
   
-  const [submission, setSubmission] = useState<MockSubmission | null>(null);
+  const submissionData = useGetSubmission(submissionId);
   const [extractedData, setExtractedData] = useState<ExtractedMedicalData | null>(null);
   const [timeline, setTimeline] = useState<TimelineResult | null>(null);
 
   useEffect(() => {
-    const sub = getSubmissionById(submissionId);
-    if (sub) {
-      setSubmission(sub);
+    if (submissionData) {
       setExtractedData(mockExtractedData[submissionId] || null);
-      const tl = calculateTimeline(sub.destinationCountry, sub.travelDate, sub.petSpecies);
+      const tl = calculateTimeline(submissionData.destinationCountry, submissionData.travelDate, submissionData.petSpecies);
       setTimeline(tl);
     }
-  }, [submissionId]);
+  }, [submissionId, submissionData]);
+
+  const submission = submissionData;
 
   if (!submission) {
     return (

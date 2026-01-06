@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, ArrowRight, Save, Send, CheckCircle } from "lucide-react";
+import { ArrowLeft, ArrowRight, Save, Send } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
@@ -14,11 +14,9 @@ import OwnerInfoStep from "@/components/forms/OwnerInfoStep";
 import TravelDetailsStep from "@/components/forms/TravelDetailsStep";
 import DocumentUploadStep from "@/components/forms/DocumentUploadStep";
 import { Button } from "@/components/ui/button";
+import { useSubmissions } from "@/context/SubmissionContext";
 import {
   intakeFormSchema,
-  petInfoSchema,
-  ownerInfoSchema,
-  travelDetailsSchema,
   IntakeFormData,
   UploadedFile,
 } from "@/types/intake";
@@ -27,10 +25,10 @@ const TOTAL_STEPS = 4;
 
 const CustomerIntake = () => {
   const navigate = useNavigate();
+  const { addSubmission } = useSubmissions();
   const [currentStep, setCurrentStep] = useState(0);
   const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSubmitted, setIsSubmitted] = useState(false);
 
   const form = useForm<IntakeFormData>({
     resolver: zodResolver(intakeFormSchema),
@@ -113,32 +111,28 @@ const CustomerIntake = () => {
   const handleSubmit = async (data: IntakeFormData) => {
     setIsSubmitting(true);
     
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 1500));
+    try {
+      // Add submission to context
+      const submission = addSubmission(data, uploadedFiles);
 
-    const submissionData = {
-      ...data,
-      uploadedFiles: uploadedFiles.map((f) => ({
-        name: f.name,
-        size: f.size,
-        type: f.type,
-      })),
-      submittedAt: new Date().toISOString(),
-    };
+      console.log("=== FORM SUBMISSION DATA ===");
+      console.log("Submission ID:", submission.id);
+      console.log(JSON.stringify(data, null, 2));
+      console.log("============================");
 
-    console.log("=== FORM SUBMISSION DATA ===");
-    console.log(JSON.stringify(submissionData, null, 2));
-    console.log("============================");
+      // Clear saved draft
+      localStorage.removeItem("wanderwoof_intake_draft");
 
-    // Clear saved draft
-    localStorage.removeItem("wanderwoof_intake_draft");
+      toast.success("Application submitted successfully!");
 
-    setIsSubmitting(false);
-    setIsSubmitted(true);
-    toast.success("Application submitted successfully!");
-
-    // Navigate to timeline results with form data
-    navigate("/timeline", { state: { formData: data } });
+      // Navigate to submission received page
+      navigate(`/submitted?id=${submission.id}`);
+    } catch (error) {
+      console.error("Submission error:", error);
+      toast.error("Failed to submit application. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const renderStep = () => {
@@ -160,40 +154,6 @@ const CustomerIntake = () => {
         return null;
     }
   };
-
-  if (isSubmitted) {
-    return (
-      <div className="min-h-screen flex flex-col">
-        <Header />
-        <main className="flex-1 pt-24 pb-16">
-          <div className="container mx-auto px-4">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.5 }}
-              className="max-w-lg mx-auto text-center"
-            >
-              <div className="w-20 h-20 rounded-full bg-accent/10 flex items-center justify-center mx-auto mb-6">
-                <CheckCircle className="w-10 h-10 text-accent" />
-              </div>
-              <h1 className="text-3xl font-bold text-foreground mb-4">
-                Application Submitted!
-              </h1>
-              <p className="text-muted-foreground mb-8">
-                Thank you for submitting your pet's travel certificate application. 
-                Dr. Edler will review your records and you'll receive an email with 
-                next steps within 1-2 business days.
-              </p>
-              <Button onClick={() => navigate("/")} variant="default" size="lg">
-                Return Home
-              </Button>
-            </motion.div>
-          </div>
-        </main>
-        <Footer />
-      </div>
-    );
-  }
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
