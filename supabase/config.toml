@@ -2,3 +2,9 @@ project_id = "pndnanmctqwzoacjzszk"
 
 [functions.extract-medical-records]
 verify_jwt = false
+
+[functions.monitor-regulations]
+verify_jwt = false
+
+[functions.update-scan-schedule]
+verify_jwt = false
