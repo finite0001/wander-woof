@@ -1,4 +1,7 @@
+import { ExtractedMedicalData } from "@/data/mockExtractedData";
+
 export type SubmissionStatus = "new" | "in_review" | "completed";
+export type ProcessingStatus = "idle" | "processing" | "complete" | "error";
 
 export interface MockSubmission {
   id: string;
@@ -12,6 +15,7 @@ export interface MockSubmission {
   travelDate: Date;
   submissionDate: Date;
   status: SubmissionStatus;
+  processingStatus?: ProcessingStatus;
   microchipNumber: string;
   notes: string[];
   uploadedFiles: {
@@ -20,6 +24,7 @@ export interface MockSubmission {
     type: string;
     uploadedAt: Date;
   }[];
+  extractedData?: ExtractedMedicalData;
 }
 
 export const mockSubmissions: MockSubmission[] = [
