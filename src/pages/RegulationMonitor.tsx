@@ -19,6 +19,8 @@ import {
   Settings
 } from "lucide-react";
 import { ScanScheduleSettings } from "@/components/monitor/ScanScheduleSettings";
+import { AddSourceDialog } from "@/components/monitor/AddSourceDialog";
+import { DeleteSourceButton } from "@/components/monitor/DeleteSourceButton";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
 
@@ -142,13 +144,17 @@ export default function RegulationMonitor() {
               AI-powered monitoring of pet travel regulations
             </p>
           </div>
-          <Button 
-            onClick={() => scanMutation.mutate(undefined)} 
-            disabled={scanMutation.isPending}
-          >
-            <RefreshCw className={`h-4 w-4 mr-2 ${scanMutation.isPending ? "animate-spin" : ""}`} />
-            Scan All Sources
-          </Button>
+          <div className="flex gap-2">
+            <AddSourceDialog />
+            <Button 
+              onClick={() => scanMutation.mutate(undefined)} 
+              disabled={scanMutation.isPending}
+              variant="outline"
+            >
+              <RefreshCw className={`h-4 w-4 mr-2 ${scanMutation.isPending ? "animate-spin" : ""}`} />
+              Scan All Sources
+            </Button>
+          </div>
         </div>
 
         <Tabs defaultValue="sources" className="space-y-6">
@@ -220,17 +226,20 @@ export default function RegulationMonitor() {
                                 )}
                               </div>
                             </div>
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => {
-                                setScanningSource(source.id);
-                                scanMutation.mutate(source.id);
-                              }}
-                              disabled={scanMutation.isPending && scanningSource === source.id}
-                            >
-                              <RefreshCw className={`h-4 w-4 ${scanMutation.isPending && scanningSource === source.id ? "animate-spin" : ""}`} />
-                            </Button>
+                            <div className="flex items-center gap-1">
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => {
+                                  setScanningSource(source.id);
+                                  scanMutation.mutate(source.id);
+                                }}
+                                disabled={scanMutation.isPending && scanningSource === source.id}
+                              >
+                                <RefreshCw className={`h-4 w-4 ${scanMutation.isPending && scanningSource === source.id ? "animate-spin" : ""}`} />
+                              </Button>
+                              <DeleteSourceButton sourceId={source.id} sourceTitle={source.title} />
+                            </div>
                           </div>
                         ))}
                       </div>
