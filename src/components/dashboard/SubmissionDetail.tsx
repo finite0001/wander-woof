@@ -30,6 +30,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { ComplianceChecklist } from "@/components/checklist/ComplianceChecklist";
+import { ExtractedDataTab } from "@/components/dashboard/ExtractedDataTab";
 import TimelineCalculator from "@/components/timeline/TimelineCalculator";
 import { calculateTimeline } from "@/utils/timelineCalculator";
 import {
@@ -265,53 +266,11 @@ export function SubmissionDetail({ submission, onStatusChange }: SubmissionDetai
               <motion.div
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="space-y-4"
               >
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="text-lg">Pet Information</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                      <div className="p-3 rounded-lg bg-muted/30">
-                        <p className="text-xs text-muted-foreground uppercase tracking-wide mb-1">Pet Name</p>
-                        <p className="font-medium text-foreground">{submission.petName}</p>
-                      </div>
-                      <div className="p-3 rounded-lg bg-muted/30">
-                        <p className="text-xs text-muted-foreground uppercase tracking-wide mb-1">Species</p>
-                        <p className="font-medium text-foreground">{submission.petSpecies}</p>
-                      </div>
-                      <div className="p-3 rounded-lg bg-muted/30">
-                        <p className="text-xs text-muted-foreground uppercase tracking-wide mb-1">Breed</p>
-                        <p className="font-medium text-foreground">{submission.petBreed}</p>
-                      </div>
-                      <div className="p-3 rounded-lg bg-muted/30">
-                        <p className="text-xs text-muted-foreground uppercase tracking-wide mb-1">Microchip Number</p>
-                        <p className="font-medium text-foreground font-mono">{submission.microchipNumber}</p>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="text-lg flex items-center gap-2">
-                      <TestTube className="h-5 w-5 text-primary" />
-                      AI Extraction Results
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="p-8 text-center border-2 border-dashed rounded-lg">
-                      <TestTube className="h-8 w-8 text-muted-foreground mx-auto mb-3" />
-                      <p className="text-muted-foreground mb-2">
-                        AI document parsing coming soon
-                      </p>
-                      <p className="text-sm text-muted-foreground">
-                        Medical records will be automatically analyzed to extract vaccination dates, test results, and more.
-                      </p>
-                    </div>
-                  </CardContent>
-                </Card>
+                <ExtractedDataTab
+                  submissionId={submission.id}
+                  destinationCountry={submission.destinationCountry}
+                />
               </motion.div>
             </TabsContent>
 
