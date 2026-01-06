@@ -17,6 +17,7 @@ import {
   Syringe,
   Stethoscope,
   Award,
+  Loader2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -31,6 +32,7 @@ import {
 import { MockSubmission } from "@/data/mockSubmissions";
 import { mockExtractedData, ExtractedMedicalData } from "@/data/mockExtractedData";
 import { toast } from "sonner";
+import { downloadCertificatePDF } from "@/utils/pdfCertificateGenerator";
 
 interface CertificatePreviewProps {
   submission: MockSubmission;
@@ -125,6 +127,7 @@ function SectionHeader({ icon, title }: { icon: React.ReactNode; title: string }
 }
 
 export function CertificatePreview({ submission }: CertificatePreviewProps) {
+  const [isGenerating, setIsGenerating] = useState(false);
   const extractedData = mockExtractedData[submission.id] as ExtractedMedicalData | undefined;
 
   // Calculate pet age
@@ -250,8 +253,25 @@ export function CertificatePreview({ submission }: CertificatePreviewProps) {
   const pendingCount = allFields.filter(f => f.status === "pending").length;
   const completionPercent = Math.round((confirmedCount / allFields.length) * 100);
 
-  const handleDownloadPDF = () => {
-    toast.success("Generating PDF...", { description: "Your certificate will download shortly" });
+  const handleDownloadPDF = async () => {
+    setIsGenerating(true);
+    try {
+      // Small delay to show loading state
+      await new Promise(resolve => setTimeout(resolve, 500));
+      
+      downloadCertificatePDF({ submission, extractedData });
+      
+      toast.success("PDF Generated!", { 
+        description: `Certificate for ${submission.petName} has been downloaded.` 
+      });
+    } catch (error) {
+      console.error("PDF generation failed:", error);
+      toast.error("Failed to generate PDF", { 
+        description: "Please try again or contact support." 
+      });
+    } finally {
+      setIsGenerating(false);
+    }
   };
 
   const handleSendToCustomer = () => {
@@ -286,9 +306,13 @@ export function CertificatePreview({ submission }: CertificatePreviewProps) {
             <Mail className="h-4 w-4" />
             Send to Customer
           </Button>
-          <Button size="sm" onClick={handleDownloadPDF} className="gap-2">
-            <Download className="h-4 w-4" />
-            Download PDF
+          <Button size="sm" onClick={handleDownloadPDF} disabled={isGenerating} className="gap-2">
+            {isGenerating ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Download className="h-4 w-4" />
+            )}
+            {isGenerating ? "Generating..." : "Download PDF"}
           </Button>
         </div>
       </div>
