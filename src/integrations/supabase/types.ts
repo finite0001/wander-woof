@@ -14,7 +14,84 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      submissions: {
+        Row: {
+          created_at: string
+          date_of_birth: string
+          destination_country: string
+          extracted_data: Json | null
+          id: string
+          is_neutered: boolean
+          microchip_date: string
+          microchip_number: string
+          notes: string[]
+          owner_address: string
+          owner_email: string
+          owner_name: string
+          owner_phone: string
+          pet_breed: string
+          pet_name: string
+          pet_species: string
+          processing_status: Database["public"]["Enums"]["processing_status"]
+          sex: string
+          status: Database["public"]["Enums"]["submission_status"]
+          travel_date: string
+          travel_purpose: string | null
+          updated_at: string
+          uploaded_files: Json
+        }
+        Insert: {
+          created_at?: string
+          date_of_birth: string
+          destination_country: string
+          extracted_data?: Json | null
+          id: string
+          is_neutered?: boolean
+          microchip_date: string
+          microchip_number: string
+          notes?: string[]
+          owner_address: string
+          owner_email: string
+          owner_name: string
+          owner_phone: string
+          pet_breed: string
+          pet_name: string
+          pet_species: string
+          processing_status?: Database["public"]["Enums"]["processing_status"]
+          sex: string
+          status?: Database["public"]["Enums"]["submission_status"]
+          travel_date: string
+          travel_purpose?: string | null
+          updated_at?: string
+          uploaded_files?: Json
+        }
+        Update: {
+          created_at?: string
+          date_of_birth?: string
+          destination_country?: string
+          extracted_data?: Json | null
+          id?: string
+          is_neutered?: boolean
+          microchip_date?: string
+          microchip_number?: string
+          notes?: string[]
+          owner_address?: string
+          owner_email?: string
+          owner_name?: string
+          owner_phone?: string
+          pet_breed?: string
+          pet_name?: string
+          pet_species?: string
+          processing_status?: Database["public"]["Enums"]["processing_status"]
+          sex?: string
+          status?: Database["public"]["Enums"]["submission_status"]
+          travel_date?: string
+          travel_purpose?: string | null
+          updated_at?: string
+          uploaded_files?: Json
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -23,7 +100,8 @@ export type Database = {
       [_ in never]: never
     }
     Enums: {
-      [_ in never]: never
+      processing_status: "idle" | "processing" | "complete" | "error"
+      submission_status: "new" | "in_review" | "completed"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +228,9 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      processing_status: ["idle", "processing", "complete", "error"],
+      submission_status: ["new", "in_review", "completed"],
+    },
   },
 } as const
