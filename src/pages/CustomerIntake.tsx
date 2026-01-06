@@ -1,69 +1,284 @@
-import { motion } from "framer-motion";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { motion, AnimatePresence } from "framer-motion";
+import { ArrowLeft, ArrowRight, Save, Send, CheckCircle } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
+
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
+import FormProgress from "@/components/forms/FormProgress";
+import PetInfoStep from "@/components/forms/PetInfoStep";
+import OwnerInfoStep from "@/components/forms/OwnerInfoStep";
+import TravelDetailsStep from "@/components/forms/TravelDetailsStep";
+import DocumentUploadStep from "@/components/forms/DocumentUploadStep";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Construction } from "lucide-react";
-import { Link } from "react-router-dom";
+import {
+  intakeFormSchema,
+  petInfoSchema,
+  ownerInfoSchema,
+  travelDetailsSchema,
+  IntakeFormData,
+  UploadedFile,
+} from "@/types/intake";
+
+const TOTAL_STEPS = 4;
 
 const CustomerIntake = () => {
+  const navigate = useNavigate();
+  const [currentStep, setCurrentStep] = useState(0);
+  const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>([]);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSubmitted, setIsSubmitted] = useState(false);
+
+  const form = useForm<IntakeFormData>({
+    resolver: zodResolver(intakeFormSchema),
+    defaultValues: {
+      petName: "",
+      species: undefined,
+      breed: "",
+      dateOfBirth: undefined,
+      sex: undefined,
+      isNeutered: false,
+      microchipNumber: "",
+      microchipDate: undefined,
+      ownerName: "",
+      email: "",
+      phone: "",
+      address: "",
+      destinationCountry: undefined,
+      travelDate: undefined,
+      travelPurpose: undefined,
+    },
+    mode: "onBlur",
+  });
+
+  const validateCurrentStep = async (): Promise<boolean> => {
+    let isValid = false;
+    
+    switch (currentStep) {
+      case 0:
+        isValid = await form.trigger([
+          "petName",
+          "species",
+          "breed",
+          "dateOfBirth",
+          "sex",
+          "microchipNumber",
+          "microchipDate",
+        ]);
+        break;
+      case 1:
+        isValid = await form.trigger(["ownerName", "email", "phone", "address"]);
+        break;
+      case 2:
+        isValid = await form.trigger(["destinationCountry", "travelDate"]);
+        break;
+      case 3:
+        isValid = true; // Documents are optional
+        break;
+      default:
+        isValid = true;
+    }
+
+    return isValid;
+  };
+
+  const handleNext = async () => {
+    const isValid = await validateCurrentStep();
+    if (isValid && currentStep < TOTAL_STEPS - 1) {
+      setCurrentStep((prev) => prev + 1);
+    }
+  };
+
+  const handlePrev = () => {
+    if (currentStep > 0) {
+      setCurrentStep((prev) => prev - 1);
+    }
+  };
+
+  const handleSaveProgress = () => {
+    const data = form.getValues();
+    const savedData = {
+      formData: data,
+      uploadedFileNames: uploadedFiles.map((f) => f.name),
+      currentStep,
+      savedAt: new Date().toISOString(),
+    };
+    localStorage.setItem("wanderwoof_intake_draft", JSON.stringify(savedData));
+    toast.success("Progress saved! You can return to complete this later.");
+  };
+
+  const handleSubmit = async (data: IntakeFormData) => {
+    setIsSubmitting(true);
+    
+    // Simulate API call
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+
+    const submissionData = {
+      ...data,
+      uploadedFiles: uploadedFiles.map((f) => ({
+        name: f.name,
+        size: f.size,
+        type: f.type,
+      })),
+      submittedAt: new Date().toISOString(),
+    };
+
+    console.log("=== FORM SUBMISSION DATA ===");
+    console.log(JSON.stringify(submissionData, null, 2));
+    console.log("============================");
+
+    // Clear saved draft
+    localStorage.removeItem("wanderwoof_intake_draft");
+
+    setIsSubmitting(false);
+    setIsSubmitted(true);
+    toast.success("Application submitted successfully!");
+  };
+
+  const renderStep = () => {
+    switch (currentStep) {
+      case 0:
+        return <PetInfoStep form={form} />;
+      case 1:
+        return <OwnerInfoStep form={form} />;
+      case 2:
+        return <TravelDetailsStep form={form} />;
+      case 3:
+        return (
+          <DocumentUploadStep
+            files={uploadedFiles}
+            onFilesChange={setUploadedFiles}
+          />
+        );
+      default:
+        return null;
+    }
+  };
+
+  if (isSubmitted) {
+    return (
+      <div className="min-h-screen flex flex-col">
+        <Header />
+        <main className="flex-1 pt-24 pb-16">
+          <div className="container mx-auto px-4">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.5 }}
+              className="max-w-lg mx-auto text-center"
+            >
+              <div className="w-20 h-20 rounded-full bg-accent/10 flex items-center justify-center mx-auto mb-6">
+                <CheckCircle className="w-10 h-10 text-accent" />
+              </div>
+              <h1 className="text-3xl font-bold text-foreground mb-4">
+                Application Submitted!
+              </h1>
+              <p className="text-muted-foreground mb-8">
+                Thank you for submitting your pet's travel certificate application. 
+                Dr. Edler will review your records and you'll receive an email with 
+                next steps within 1-2 business days.
+              </p>
+              <Button onClick={() => navigate("/")} variant="default" size="lg">
+                Return Home
+              </Button>
+            </motion.div>
+          </div>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col bg-background">
       <Header />
       <main className="flex-1 pt-24 pb-16">
         <div className="container mx-auto px-4">
+          <FormProgress currentStep={currentStep} totalSteps={TOTAL_STEPS} />
+
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="max-w-2xl mx-auto text-center"
+            transition={{ duration: 0.3 }}
+            className="max-w-3xl mx-auto"
           >
-            <div className="w-20 h-20 rounded-2xl bg-accent/10 flex items-center justify-center mx-auto mb-6">
-              <Construction className="w-10 h-10 text-accent" />
-            </div>
-            
-            <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
-              Pet Travel Intake Form
-            </h1>
-            <p className="text-muted-foreground text-lg mb-8">
-              This intake form is coming soon! We're building a comprehensive form to collect your pet's travel details, medical records, and destination information.
-            </p>
+            <form onSubmit={form.handleSubmit(handleSubmit)}>
+              <div className="bg-card rounded-2xl shadow-card p-6 md:p-10 min-h-[500px]">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={currentStep}
+                    initial={{ opacity: 0, x: 20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -20 }}
+                    transition={{ duration: 0.2 }}
+                  >
+                    {renderStep()}
+                  </motion.div>
+                </AnimatePresence>
+              </div>
 
-            <div className="bg-card rounded-2xl p-8 shadow-card mb-8">
-              <h2 className="text-lg font-semibold text-foreground mb-4">What You'll Need:</h2>
-              <ul className="text-left text-muted-foreground space-y-3">
-                <li className="flex items-start gap-3">
-                  <span className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 mt-0.5">
-                    <span className="text-xs font-bold text-primary">1</span>
-                  </span>
-                  Pet's current vaccination records (especially rabies)
-                </li>
-                <li className="flex items-start gap-3">
-                  <span className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 mt-0.5">
-                    <span className="text-xs font-bold text-primary">2</span>
-                  </span>
-                  ISO microchip number and implantation date
-                </li>
-                <li className="flex items-start gap-3">
-                  <span className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 mt-0.5">
-                    <span className="text-xs font-bold text-primary">3</span>
-                  </span>
-                  Destination country and travel date
-                </li>
-                <li className="flex items-start gap-3">
-                  <span className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 mt-0.5">
-                    <span className="text-xs font-bold text-primary">4</span>
-                  </span>
-                  Recent health examination records from your vet
-                </li>
-              </ul>
-            </div>
+              {/* Navigation Buttons */}
+              <div className="flex items-center justify-between mt-6 gap-4">
+                <div className="flex gap-3">
+                  {currentStep > 0 && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={handlePrev}
+                      className="gap-2"
+                    >
+                      <ArrowLeft className="w-4 h-4" />
+                      Previous
+                    </Button>
+                  )}
+                </div>
 
-            <Button asChild variant="outline" size="lg">
-              <Link to="/">
-                <ArrowLeft className="w-4 h-4 mr-2" />
-                Back to Home
-              </Link>
-            </Button>
+                <div className="flex gap-3">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={handleSaveProgress}
+                    className="gap-2"
+                  >
+                    <Save className="w-4 h-4" />
+                    Save Progress
+                  </Button>
+
+                  {currentStep < TOTAL_STEPS - 1 ? (
+                    <Button
+                      type="button"
+                      onClick={handleNext}
+                      className="gap-2"
+                    >
+                      Next
+                      <ArrowRight className="w-4 h-4" />
+                    </Button>
+                  ) : (
+                    <Button
+                      type="submit"
+                      variant="hero"
+                      disabled={isSubmitting}
+                      className="gap-2"
+                    >
+                      {isSubmitting ? (
+                        <>
+                          <span className="animate-spin">⏳</span>
+                          Submitting...
+                        </>
+                      ) : (
+                        <>
+                          <Send className="w-4 h-4" />
+                          Submit Application
+                        </>
+                      )}
+                    </Button>
+                  )}
+                </div>
+              </div>
+            </form>
           </motion.div>
         </div>
       </main>
