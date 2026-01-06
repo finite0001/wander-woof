@@ -95,7 +95,7 @@ export function AdminLayout({ children, title, description }: AdminLayoutProps) 
           <main id="main-content" className="flex-1 flex flex-col min-w-0">
             <div className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
               <div className="flex items-center gap-4 px-6 py-4">
-                <SidebarTrigger className="-ml-2" />
+                <SidebarTrigger className="-ml-2 h-9 w-9 border bg-background hover:bg-accent" />
                 <div className="flex items-center gap-2">
                   <Shield className="h-5 w-5 text-primary" />
                   <div>
