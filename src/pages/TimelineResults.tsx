@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { useNavigate, useLocation } from "react-router-dom";
-import { ArrowLeft, Download, Mail, Printer, Share2 } from "lucide-react";
+import { ArrowLeft, Mail, Printer, Share2 } from "lucide-react";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import TimelineCalculator from "@/components/timeline/TimelineCalculator";
+import { ComplianceChecklist } from "@/components/checklist/ComplianceChecklist";
 import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { calculateTimeline, TimelineResult } from "@/utils/timelineCalculator";
 import { IntakeFormData } from "@/types/intake";
 import { toast } from "sonner";
@@ -163,14 +165,33 @@ const TimelineResults = () => {
             </motion.div>
           )}
 
-          {/* Timeline */}
+          {/* Timeline & Checklist Tabs */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
             className="bg-card rounded-2xl p-6 md:p-10 shadow-card"
           >
-            <TimelineCalculator timeline={timeline} />
+            <Tabs defaultValue="timeline" className="w-full">
+              <TabsList className="grid w-full grid-cols-2 mb-6">
+                <TabsTrigger value="timeline">Timeline</TabsTrigger>
+                <TabsTrigger value="checklist">Compliance Checklist</TabsTrigger>
+              </TabsList>
+              <TabsContent value="timeline">
+                <TimelineCalculator timeline={timeline} />
+              </TabsContent>
+              <TabsContent value="checklist">
+                <ComplianceChecklist
+                  destinationCountry={formData?.destinationCountry || timeline.country}
+                  petData={{
+                    species: formData?.species,
+                    petName: formData?.petName,
+                    microchipNumber: formData?.microchipNumber,
+                    microchipDate: formData?.microchipDate,
+                  }}
+                />
+              </TabsContent>
+            </Tabs>
           </motion.div>
 
           {/* Next Steps */}
