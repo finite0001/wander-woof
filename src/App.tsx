@@ -6,12 +6,16 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { SubmissionProvider } from "@/context/SubmissionContext";
+import { AuthProvider } from "@/hooks/useAuth";
+import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { PageLoader } from "@/components/ui/loading-spinner";
 
 // Lazy load all pages for code splitting
 const Index = lazy(() => import("./pages/Index"));
+const Auth = lazy(() => import("./pages/Auth"));
 const CustomerIntake = lazy(() => import("./pages/CustomerIntake"));
 const ReviewDashboard = lazy(() => import("./pages/ReviewDashboard"));
+const MySubmissions = lazy(() => import("./pages/MySubmissions"));
 const TimelineResults = lazy(() => import("./pages/TimelineResults"));
 const CustomerResults = lazy(() => import("./pages/CustomerResults"));
 const SubmissionReceived = lazy(() => import("./pages/SubmissionReceived"));
@@ -39,10 +43,24 @@ const AnimatedRoutes = () => {
     <AnimatePresence mode="wait">
       <Routes location={location} key={location.pathname}>
         <Route path="/" element={<PageWrapper><Index /></PageWrapper>} />
+        <Route path="/auth" element={<PageWrapper><Auth /></PageWrapper>} />
         <Route path="/intake" element={<PageWrapper><CustomerIntake /></PageWrapper>} />
         <Route path="/submitted" element={<PageWrapper><SubmissionReceived /></PageWrapper>} />
-        <Route path="/review" element={<PageWrapper><ReviewDashboard /></PageWrapper>} />
-        <Route path="/dashboard" element={<PageWrapper><ReviewDashboard /></PageWrapper>} />
+        <Route path="/review" element={
+          <ProtectedRoute requireAdmin>
+            <PageWrapper><ReviewDashboard /></PageWrapper>
+          </ProtectedRoute>
+        } />
+        <Route path="/dashboard" element={
+          <ProtectedRoute requireAdmin>
+            <PageWrapper><ReviewDashboard /></PageWrapper>
+          </ProtectedRoute>
+        } />
+        <Route path="/my-submissions" element={
+          <ProtectedRoute>
+            <PageWrapper><MySubmissions /></PageWrapper>
+          </ProtectedRoute>
+        } />
         <Route path="/timeline" element={<PageWrapper><TimelineResults /></PageWrapper>} />
         <Route path="/results" element={<PageWrapper><CustomerResults /></PageWrapper>} />
         {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
@@ -55,15 +73,17 @@ const AnimatedRoutes = () => {
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
-      <SubmissionProvider>
-        <Toaster />
-        <Sonner />
-        <BrowserRouter>
-          <Suspense fallback={<PageLoader />}>
-            <AnimatedRoutes />
-          </Suspense>
-        </BrowserRouter>
-      </SubmissionProvider>
+      <AuthProvider>
+        <SubmissionProvider>
+          <Toaster />
+          <Sonner />
+          <BrowserRouter>
+            <Suspense fallback={<PageLoader />}>
+              <AnimatedRoutes />
+            </Suspense>
+          </BrowserRouter>
+        </SubmissionProvider>
+      </AuthProvider>
     </TooltipProvider>
   </QueryClientProvider>
 );
