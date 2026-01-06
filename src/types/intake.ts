@@ -64,5 +64,7 @@ export interface UploadedFile {
   name: string;
   size: number;
   type: string;
-  file: File;
+  file?: File; // Optional - only present before upload
+  path?: string; // Storage path - present after upload
+  url?: string; // Signed URL - present after upload
 }

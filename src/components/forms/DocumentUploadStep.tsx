@@ -14,6 +14,8 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Progress } from "@/components/ui/progress";
+import { uploadFile, deleteFile } from "@/utils/storageService";
+import { toast } from "sonner";
 
 interface DocumentUploadStepProps {
   files: UploadedFile[];
@@ -40,18 +42,24 @@ const DocumentUploadStep = ({ files, onFilesChange }: DocumentUploadStepProps) =
 
   // Generate image previews
   useEffect(() => {
-    const newPreviews: Record<string, string> = {};
-    
     files.forEach((file) => {
       if (file.type.startsWith("image/") && !previews[file.id]) {
-        const reader = new FileReader();
-        reader.onload = (e) => {
+        // Use storage URL if available, otherwise read from File object
+        if (file.url) {
           setPreviews((prev) => ({
             ...prev,
-            [file.id]: e.target?.result as string,
+            [file.id]: file.url!,
           }));
-        };
-        reader.readAsDataURL(file.file);
+        } else if (file.file) {
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            setPreviews((prev) => ({
+              ...prev,
+              [file.id]: e.target?.result as string,
+            }));
+          };
+          reader.readAsDataURL(file.file);
+        }
       }
     });
 
@@ -73,30 +81,59 @@ const DocumentUploadStep = ({ files, onFilesChange }: DocumentUploadStepProps) =
     return null;
   };
 
-  const simulateUpload = async (file: File, fileId: string): Promise<boolean> => {
-    return new Promise((resolve) => {
+  const realUpload = async (
+    file: File,
+    fileId: string
+  ): Promise<UploadedFile | null> => {
+    try {
+      // Show progress animation
       let progress = 0;
-      const interval = setInterval(() => {
-        progress += Math.random() * 30 + 10;
-        if (progress >= 100) {
-          progress = 100;
-          clearInterval(interval);
-          setUploadingFiles((prev) =>
-            prev.map((f) =>
-              f.id === fileId ? { ...f, progress: 100, status: "success" } : f
-            )
-          );
-          setTimeout(() => {
-            setUploadingFiles((prev) => prev.filter((f) => f.id !== fileId));
-            resolve(true);
-          }, 500);
-        } else {
-          setUploadingFiles((prev) =>
-            prev.map((f) => (f.id === fileId ? { ...f, progress } : f))
-          );
-        }
-      }, 150);
-    });
+      const progressInterval = setInterval(() => {
+        progress = Math.min(progress + 10, 90);
+        setUploadingFiles((prev) =>
+          prev.map((f) => (f.id === fileId ? { ...f, progress } : f))
+        );
+      }, 100);
+
+      // Perform actual upload
+      const storedFile = await uploadFile(file);
+
+      clearInterval(progressInterval);
+
+      // Show completion
+      setUploadingFiles((prev) =>
+        prev.map((f) =>
+          f.id === fileId ? { ...f, progress: 100, status: "success" } : f
+        )
+      );
+
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      setUploadingFiles((prev) => prev.filter((f) => f.id !== fileId));
+
+      return {
+        id: storedFile.id,
+        name: storedFile.name,
+        size: storedFile.size,
+        type: storedFile.type,
+        path: storedFile.path,
+        url: storedFile.url,
+      };
+    } catch (error) {
+      console.error("Upload failed:", error);
+      setUploadingFiles((prev) =>
+        prev.map((f) =>
+          f.id === fileId
+            ? {
+                ...f,
+                status: "error",
+                error: error instanceof Error ? error.message : "Upload failed",
+              }
+            : f
+        )
+      );
+      toast.error(`Failed to upload ${file.name}`);
+      return null;
+    }
   };
 
   const handleFiles = useCallback(
@@ -148,22 +185,19 @@ const DocumentUploadStep = ({ files, onFilesChange }: DocumentUploadStepProps) =
 
         setUploadingFiles((prev) => [...prev, ...uploadingEntries]);
 
-        // Process uploads
+        // Process uploads to real storage
         const uploadedFiles: UploadedFile[] = [];
         for (const { file, id } of validFiles) {
-          const success = await simulateUpload(file, id);
-          if (success) {
-            uploadedFiles.push({
-              id,
-              name: file.name,
-              size: file.size,
-              type: file.type,
-              file,
-            });
+          const result = await realUpload(file, id);
+          if (result) {
+            uploadedFiles.push(result);
           }
         }
 
-        onFilesChange([...files, ...uploadedFiles]);
+        if (uploadedFiles.length > 0) {
+          onFilesChange([...files, ...uploadedFiles]);
+          toast.success(`${uploadedFiles.length} file(s) uploaded successfully`);
+        }
       }
     },
     [files, onFilesChange]
@@ -189,7 +223,19 @@ const DocumentUploadStep = ({ files, onFilesChange }: DocumentUploadStepProps) =
     [handleFiles]
   );
 
-  const removeFile = (id: string) => {
+  const removeFile = async (id: string) => {
+    const fileToRemove = files.find((f) => f.id === id);
+    
+    // Delete from storage if it has a path
+    if (fileToRemove?.path) {
+      try {
+        await deleteFile(fileToRemove.path);
+      } catch (error) {
+        console.error("Failed to delete from storage:", error);
+        // Continue with local removal even if storage delete fails
+      }
+    }
+    
     onFilesChange(files.filter((f) => f.id !== id));
     setPreviews((prev) => {
       const newPreviews = { ...prev };
