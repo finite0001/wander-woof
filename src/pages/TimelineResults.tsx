@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { calculateTimeline, TimelineResult } from "@/utils/timelineCalculator";
 import { IntakeFormData } from "@/types/intake";
+import { SEO } from "@/components/SEO";
 import { toast } from "sonner";
 
 const TimelineResults = () => {
@@ -110,6 +111,11 @@ const TimelineResults = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
+      <SEO 
+        title={`Travel Timeline for ${timeline.country}`}
+        description={`Complete timeline and checklist for traveling to ${timeline.country} with your pet. ${timeline.milestones.length} milestones to complete before your trip.`}
+        canonical="/timeline"
+      />
       <Header />
       <main className="flex-1 pt-24 pb-16">
         <div className="container mx-auto px-4">

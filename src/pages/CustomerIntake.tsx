@@ -16,6 +16,7 @@ import DocumentUploadStep from "@/components/forms/DocumentUploadStep";
 import { Button } from "@/components/ui/button";
 import { useSubmissions } from "@/context/SubmissionContext";
 import { parseMedicalRecords } from "@/utils/aiExtraction";
+import { SEO } from "@/components/SEO";
 import {
   intakeFormSchema,
   IntakeFormData,
@@ -176,6 +177,11 @@ const CustomerIntake = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
+      <SEO 
+        title="Start Your Pet's Travel Certificate"
+        description="Submit your pet's information and medical records to get a DVM-backed international travel certificate. Fast, compliant, and stress-free."
+        canonical="/intake"
+      />
       <Header />
       <main className="flex-1 pt-24 pb-16">
         <div className="container mx-auto px-4">

@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
 import { PawPrint, ArrowLeft, Loader2 } from 'lucide-react';
+import { SEO } from '@/components/SEO';
 import { z } from 'zod';
 
 const emailSchema = z.string().email('Please enter a valid email address');
@@ -153,6 +154,11 @@ export default function Auth() {
 
   return (
     <div className="min-h-screen flex flex-col bg-gradient-to-br from-background via-background to-secondary/20">
+      <SEO 
+        title="Login or Sign Up"
+        description="Create an account or log in to manage your pet travel certification applications."
+        canonical="/auth"
+      />
       {/* Header */}
       <header className="p-4">
         <Link 
