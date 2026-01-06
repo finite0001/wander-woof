@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { PawPrint, Menu, User, LogOut, FileText, Shield } from "lucide-react";
+import { PawPrint, Menu, User, LogOut, FileText, Shield, Radar } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
@@ -108,12 +108,20 @@ const Header = () => {
                         </Link>
                       </DropdownMenuItem>
                       {isAdmin && (
-                        <DropdownMenuItem asChild>
-                          <Link to="/review" className="flex items-center gap-2 cursor-pointer">
-                            <Shield className="h-4 w-4" />
-                            Admin Dashboard
-                          </Link>
-                        </DropdownMenuItem>
+                        <>
+                          <DropdownMenuItem asChild>
+                            <Link to="/review" className="flex items-center gap-2 cursor-pointer">
+                              <Shield className="h-4 w-4" />
+                              Admin Dashboard
+                            </Link>
+                          </DropdownMenuItem>
+                          <DropdownMenuItem asChild>
+                            <Link to="/monitor" className="flex items-center gap-2 cursor-pointer">
+                              <Radar className="h-4 w-4" />
+                              Regulation Monitor
+                            </Link>
+                          </DropdownMenuItem>
+                        </>
                       )}
                       <DropdownMenuSeparator />
                       <DropdownMenuItem 

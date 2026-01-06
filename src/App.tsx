@@ -20,6 +20,7 @@ const MySubmissions = lazy(() => import("./pages/MySubmissions"));
 const TimelineResults = lazy(() => import("./pages/TimelineResults"));
 const CustomerResults = lazy(() => import("./pages/CustomerResults"));
 const SubmissionReceived = lazy(() => import("./pages/SubmissionReceived"));
+const RegulationMonitor = lazy(() => import("./pages/RegulationMonitor"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const queryClient = new QueryClient();
@@ -55,6 +56,11 @@ const AnimatedRoutes = () => {
         <Route path="/dashboard" element={
           <ProtectedRoute requireAdmin>
             <PageWrapper><ReviewDashboard /></PageWrapper>
+          </ProtectedRoute>
+        } />
+        <Route path="/monitor" element={
+          <ProtectedRoute requireAdmin>
+            <PageWrapper><RegulationMonitor /></PageWrapper>
           </ProtectedRoute>
         } />
         <Route path="/my-submissions" element={

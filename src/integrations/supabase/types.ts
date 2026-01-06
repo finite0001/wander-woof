@@ -44,6 +44,98 @@ export type Database = {
         }
         Relationships: []
       }
+      regulation_changes: {
+        Row: {
+          change_details: string | null
+          change_summary: string
+          created_at: string
+          detected_at: string
+          id: string
+          is_reviewed: boolean
+          new_hash: string
+          previous_hash: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          source_id: string
+        }
+        Insert: {
+          change_details?: string | null
+          change_summary: string
+          created_at?: string
+          detected_at?: string
+          id?: string
+          is_reviewed?: boolean
+          new_hash: string
+          previous_hash?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          source_id: string
+        }
+        Update: {
+          change_details?: string | null
+          change_summary?: string
+          created_at?: string
+          detected_at?: string
+          id?: string
+          is_reviewed?: boolean
+          new_hash?: string
+          previous_hash?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          source_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "regulation_changes_source_id_fkey"
+            columns: ["source_id"]
+            isOneToOne: false
+            referencedRelation: "regulation_sources"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      regulation_sources: {
+        Row: {
+          country: string
+          created_at: string
+          id: string
+          is_active: boolean
+          last_content_hash: string | null
+          last_content_summary: string | null
+          last_scraped_at: string | null
+          source_type: string
+          title: string
+          updated_at: string
+          url: string
+        }
+        Insert: {
+          country: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          last_content_hash?: string | null
+          last_content_summary?: string | null
+          last_scraped_at?: string | null
+          source_type: string
+          title: string
+          updated_at?: string
+          url: string
+        }
+        Update: {
+          country?: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          last_content_hash?: string | null
+          last_content_summary?: string | null
+          last_scraped_at?: string | null
+          source_type?: string
+          title?: string
+          updated_at?: string
+          url?: string
+        }
+        Relationships: []
+      }
       submissions: {
         Row: {
           created_at: string
