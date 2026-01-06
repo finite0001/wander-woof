@@ -21,6 +21,7 @@ import {
 import { ScanScheduleSettings } from "@/components/monitor/ScanScheduleSettings";
 import { AddSourceDialog } from "@/components/monitor/AddSourceDialog";
 import { DeleteSourceButton } from "@/components/monitor/DeleteSourceButton";
+import { ToggleSourceActive } from "@/components/monitor/ToggleSourceActive";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
 
@@ -199,7 +200,7 @@ export default function RegulationMonitor() {
                         {countrySources.map((source) => (
                           <div 
                             key={source.id} 
-                            className="flex items-center justify-between p-3 rounded-lg bg-muted/50 border"
+                            className={`flex items-center justify-between p-3 rounded-lg border ${source.is_active ? "bg-muted/50" : "bg-muted/20 opacity-60"}`}
                           >
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center gap-2">
@@ -207,6 +208,11 @@ export default function RegulationMonitor() {
                                 <Badge variant={source.source_type === "official" ? "default" : "secondary"}>
                                   {source.source_type}
                                 </Badge>
+                                {!source.is_active && (
+                                  <Badge variant="outline" className="text-muted-foreground">
+                                    Disabled
+                                  </Badge>
+                                )}
                               </div>
                               <div className="flex items-center gap-4 mt-1 text-sm text-muted-foreground">
                                 <a 
@@ -226,7 +232,8 @@ export default function RegulationMonitor() {
                                 )}
                               </div>
                             </div>
-                            <div className="flex items-center gap-1">
+                            <div className="flex items-center gap-2">
+                              <ToggleSourceActive sourceId={source.id} isActive={source.is_active} />
                               <Button
                                 variant="outline"
                                 size="sm"
