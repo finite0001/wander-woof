@@ -16,8 +16,6 @@ import {
   ClipboardCheck,
   StickyNote,
   AlertTriangle,
-  Eye,
-  Download,
   Plus,
   Award,
 } from "lucide-react";
@@ -31,6 +29,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { ComplianceChecklist } from "@/components/checklist/ComplianceChecklist";
 import { ExtractedDataTab } from "@/components/dashboard/ExtractedDataTab";
 import { CertificatePreview } from "@/components/dashboard/CertificatePreview";
+import { DocumentViewer, FileCard } from "@/components/dashboard/DocumentViewer";
 import TimelineCalculator from "@/components/timeline/TimelineCalculator";
 import { calculateTimeline } from "@/utils/timelineCalculator";
 import {
@@ -38,6 +37,7 @@ import {
   getDaysUntilTravel,
   getUrgencyLevel,
 } from "@/data/mockSubmissions";
+import { getSignedUrls } from "@/utils/storageService";
 import { toast } from "sonner";
 
 interface SubmissionDetailProps {
@@ -48,6 +48,7 @@ interface SubmissionDetailProps {
 export function SubmissionDetail({ submission, onStatusChange }: SubmissionDetailProps) {
   const [newNote, setNewNote] = useState("");
   const [notes, setNotes] = useState(submission.notes);
+  const [viewingFile, setViewingFile] = useState<typeof submission.uploadedFiles[0] | null>(null);
 
   const urgency = getUrgencyLevel(submission.travelDate);
   const daysUntil = getDaysUntilTravel(submission.travelDate);
@@ -58,6 +59,34 @@ export function SubmissionDetail({ submission, onStatusChange }: SubmissionDetai
     submission.travelDate,
     submission.petSpecies
   );
+
+  const handleDownloadFile = async (file: typeof submission.uploadedFiles[0]) => {
+    const filePath = (file as { path?: string }).path;
+    
+    if (!filePath) {
+      toast.error("This demo file cannot be downloaded");
+      return;
+    }
+
+    try {
+      const urls = await getSignedUrls([filePath]);
+      const url = urls[filePath];
+      
+      if (url) {
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = file.name;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        toast.success(`Downloading ${file.name}`);
+      } else {
+        toast.error("Could not generate download URL");
+      }
+    } catch (err) {
+      toast.error("Failed to download file");
+    }
+  };
 
   const handleMarkComplete = () => {
     onStatusChange(submission.id, "completed");
@@ -231,34 +260,25 @@ export function SubmissionDetail({ submission, onStatusChange }: SubmissionDetai
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-3">
-                      {submission.uploadedFiles.map((file) => (
-                        <div
-                          key={file.id}
-                          className="flex items-center justify-between p-4 rounded-lg border bg-muted/30 hover:bg-muted/50 transition-colors"
-                        >
-                          <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                              <FileText className="h-5 w-5 text-primary" />
-                            </div>
-                            <div>
-                              <p className="font-medium text-foreground">{file.name}</p>
-                              <p className="text-sm text-muted-foreground">
-                                Uploaded {format(file.uploadedAt, "MMM d, yyyy")}
-                              </p>
-                            </div>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <Button variant="ghost" size="sm">
-                              <Eye className="h-4 w-4 mr-2" />
-                              View
-                            </Button>
-                            <Button variant="ghost" size="sm">
-                              <Download className="h-4 w-4 mr-2" />
-                              Download
-                            </Button>
-                          </div>
+                      {submission.uploadedFiles.length > 0 ? (
+                        submission.uploadedFiles.map((file) => (
+                          <FileCard
+                            key={file.id}
+                            file={{
+                              ...file,
+                              path: (file as { path?: string }).path,
+                              url: (file as { url?: string }).url,
+                            }}
+                            onView={() => setViewingFile(file)}
+                            onDownload={() => handleDownloadFile(file)}
+                          />
+                        ))
+                      ) : (
+                        <div className="p-8 text-center border-2 border-dashed rounded-lg">
+                          <FileText className="h-8 w-8 text-muted-foreground mx-auto mb-3" />
+                          <p className="text-muted-foreground">No files uploaded</p>
                         </div>
-                      ))}
+                      )}
                     </div>
                   </CardContent>
                 </Card>
@@ -390,6 +410,17 @@ export function SubmissionDetail({ submission, onStatusChange }: SubmissionDetai
           </div>
         </ScrollArea>
       </Tabs>
+
+      {/* Document Viewer Dialog */}
+      <DocumentViewer
+        file={viewingFile ? {
+          ...viewingFile,
+          path: (viewingFile as { path?: string }).path,
+          url: (viewingFile as { url?: string }).url,
+        } : null}
+        isOpen={!!viewingFile}
+        onClose={() => setViewingFile(null)}
+      />
     </div>
   );
 }

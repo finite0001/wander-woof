@@ -23,6 +23,8 @@ export interface MockSubmission {
     name: string;
     type: string;
     uploadedAt: Date;
+    path?: string;
+    url?: string;
   }[];
   extractedData?: ExtractedMedicalData;
 }
