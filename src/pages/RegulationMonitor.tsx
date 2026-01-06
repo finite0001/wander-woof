@@ -15,8 +15,10 @@ import {
   AlertCircle, 
   Clock, 
   ExternalLink,
-  Eye
+  Eye,
+  Settings
 } from "lucide-react";
+import { ScanScheduleSettings } from "@/components/monitor/ScanScheduleSettings";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
 
@@ -164,6 +166,10 @@ export default function RegulationMonitor() {
                 </Badge>
               )}
             </TabsTrigger>
+            <TabsTrigger value="settings">
+              <Settings className="h-4 w-4 mr-2" />
+              Settings
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="sources">
@@ -305,6 +311,10 @@ export default function RegulationMonitor() {
                 </CardContent>
               </Card>
             )}
+          </TabsContent>
+
+          <TabsContent value="settings">
+            <ScanScheduleSettings />
           </TabsContent>
         </Tabs>
       </main>
