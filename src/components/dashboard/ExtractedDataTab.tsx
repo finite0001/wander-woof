@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { format } from "date-fns";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -18,6 +18,9 @@ import {
   ExternalLink,
   BadgeCheck,
   Sparkles,
+  TrendingUp,
+  Eye,
+  Zap,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -25,6 +28,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { Progress } from "@/components/ui/progress";
 import {
   Tooltip,
   TooltipContent,
@@ -51,10 +55,38 @@ interface ExtractedDataTabProps {
   processingStatus?: ProcessingStatus;
 }
 
-const confidenceConfig: Record<ConfidenceLevel, { label: string; color: string; bgColor: string }> = {
-  high: { label: "High", color: "text-emerald-600", bgColor: "bg-emerald-100 dark:bg-emerald-900/30" },
-  medium: { label: "Medium", color: "text-amber-600", bgColor: "bg-amber-100 dark:bg-amber-900/30" },
-  low: { label: "Low", color: "text-red-600", bgColor: "bg-red-100 dark:bg-red-900/30" },
+const confidenceConfig: Record<ConfidenceLevel, { 
+  label: string; 
+  color: string; 
+  bgColor: string;
+  borderColor: string;
+  icon: React.ReactNode;
+  score: number;
+}> = {
+  high: { 
+    label: "High", 
+    color: "text-emerald-600", 
+    bgColor: "bg-emerald-100 dark:bg-emerald-900/30",
+    borderColor: "border-emerald-300 dark:border-emerald-700",
+    icon: <CheckCircle className="h-3 w-3" />,
+    score: 100,
+  },
+  medium: { 
+    label: "Medium", 
+    color: "text-amber-600", 
+    bgColor: "bg-amber-100 dark:bg-amber-900/30",
+    borderColor: "border-amber-300 dark:border-amber-700",
+    icon: <Eye className="h-3 w-3" />,
+    score: 70,
+  },
+  low: { 
+    label: "Low", 
+    color: "text-red-600", 
+    bgColor: "bg-red-100 dark:bg-red-900/30",
+    borderColor: "border-red-300 dark:border-red-700",
+    icon: <AlertTriangle className="h-3 w-3" />,
+    score: 40,
+  },
 };
 
 const signatureConfig: Record<SignatureStatus, { icon: React.ReactNode; label: string; color: string }> = {
@@ -81,13 +113,15 @@ interface EditableFieldProps {
   onSave: (value: string) => void;
   onVerify: () => void;
   type?: "text" | "date" | "number";
+  highlightLowConfidence?: boolean;
 }
 
-function EditableField({ label, field, onSave, onVerify, type = "text" }: EditableFieldProps) {
+function EditableField({ label, field, onSave, onVerify, type = "text", highlightLowConfidence = true }: EditableFieldProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [editValue, setEditValue] = useState(String(field.value));
 
   const confidence = confidenceConfig[field.confidence];
+  const needsAttention = highlightLowConfidence && field.confidence === "low" && !field.verified;
 
   const handleSave = () => {
     onSave(editValue);
@@ -106,13 +140,50 @@ function EditableField({ label, field, onSave, onVerify, type = "text" }: Editab
   };
 
   return (
-    <div className="p-3 rounded-lg bg-muted/30 border border-transparent hover:border-border transition-colors">
+    <motion.div 
+      className={cn(
+        "p-3 rounded-lg border transition-all",
+        needsAttention 
+          ? "bg-red-50 dark:bg-red-900/10 border-red-200 dark:border-red-800 ring-1 ring-red-200 dark:ring-red-800" 
+          : "bg-muted/30 border-transparent hover:border-border"
+      )}
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.2 }}
+    >
       <div className="flex items-start justify-between gap-2 mb-1">
         <div className="flex items-center gap-2">
           <span className="text-xs text-muted-foreground uppercase tracking-wide">{label}</span>
-          <Badge variant="outline" className={cn("text-xs px-1.5 py-0", confidence.color)}>
-            {confidence.label}
-          </Badge>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Badge 
+                variant="outline" 
+                className={cn(
+                  "text-xs px-1.5 py-0 gap-1 cursor-help", 
+                  confidence.color,
+                  confidence.bgColor,
+                  confidence.borderColor
+                )}
+              >
+                {confidence.icon}
+                {confidence.label}
+              </Badge>
+            </TooltipTrigger>
+            <TooltipContent>
+              <p className="font-medium">Confidence: {confidence.label}</p>
+              <p className="text-xs text-muted-foreground">
+                {field.confidence === "high" && "Clearly readable, unambiguous data"}
+                {field.confidence === "medium" && "Partially readable, may need verification"}
+                {field.confidence === "low" && "Unclear or inferred, verification required"}
+              </p>
+            </TooltipContent>
+          </Tooltip>
+          {needsAttention && (
+            <Badge variant="destructive" className="text-xs px-1.5 py-0 animate-pulse">
+              <Zap className="h-3 w-3 mr-1" />
+              Needs Review
+            </Badge>
+          )}
         </div>
         <div className="flex items-center gap-1">
           {field.verified ? (
@@ -198,7 +269,110 @@ function EditableField({ label, field, onSave, onVerify, type = "text" }: Editab
           </motion.div>
         )}
       </AnimatePresence>
-    </div>
+    </motion.div>
+  );
+}
+
+// Confidence statistics component
+interface ConfidenceStats {
+  total: number;
+  high: number;
+  medium: number;
+  low: number;
+  verified: number;
+  averageScore: number;
+}
+
+function ConfidenceSummaryCard({ stats }: { stats: ConfidenceStats }) {
+  const getScoreColor = (score: number) => {
+    if (score >= 85) return "text-emerald-600";
+    if (score >= 70) return "text-amber-600";
+    return "text-red-600";
+  };
+
+  const getProgressColor = (score: number) => {
+    if (score >= 85) return "bg-emerald-500";
+    if (score >= 70) return "bg-amber-500";
+    return "bg-red-500";
+  };
+
+  return (
+    <Card className="bg-gradient-to-br from-primary/5 to-primary/10 border-primary/20">
+      <CardHeader className="pb-2">
+        <CardTitle className="text-base flex items-center gap-2">
+          <TrendingUp className="h-4 w-4 text-primary" />
+          Extraction Confidence
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div className="space-y-4">
+          {/* Overall Score */}
+          <div className="flex items-center gap-4">
+            <div className="text-center">
+              <motion.div 
+                className={cn("text-3xl font-bold", getScoreColor(stats.averageScore))}
+                initial={{ scale: 0 }}
+                animate={{ scale: 1 }}
+                transition={{ type: "spring", stiffness: 200 }}
+              >
+                {Math.round(stats.averageScore)}%
+              </motion.div>
+              <div className="text-xs text-muted-foreground">Overall</div>
+            </div>
+            <div className="flex-1">
+              <div className="h-2 bg-muted rounded-full overflow-hidden">
+                <motion.div 
+                  className={cn("h-full rounded-full", getProgressColor(stats.averageScore))}
+                  initial={{ width: 0 }}
+                  animate={{ width: `${stats.averageScore}%` }}
+                  transition={{ duration: 0.5, ease: "easeOut" }}
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Breakdown */}
+          <div className="grid grid-cols-4 gap-2 text-center">
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <div className="p-2 rounded-lg bg-emerald-100 dark:bg-emerald-900/30 cursor-help">
+                  <div className="text-lg font-bold text-emerald-600">{stats.high}</div>
+                  <div className="text-xs text-emerald-600/80">High</div>
+                </div>
+              </TooltipTrigger>
+              <TooltipContent>High confidence fields</TooltipContent>
+            </Tooltip>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <div className="p-2 rounded-lg bg-amber-100 dark:bg-amber-900/30 cursor-help">
+                  <div className="text-lg font-bold text-amber-600">{stats.medium}</div>
+                  <div className="text-xs text-amber-600/80">Medium</div>
+                </div>
+              </TooltipTrigger>
+              <TooltipContent>Medium confidence - verify recommended</TooltipContent>
+            </Tooltip>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <div className="p-2 rounded-lg bg-red-100 dark:bg-red-900/30 cursor-help">
+                  <div className="text-lg font-bold text-red-600">{stats.low}</div>
+                  <div className="text-xs text-red-600/80">Low</div>
+                </div>
+              </TooltipTrigger>
+              <TooltipContent>Low confidence - verification required</TooltipContent>
+            </Tooltip>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <div className="p-2 rounded-lg bg-primary/10 cursor-help">
+                  <div className="text-lg font-bold text-primary">{stats.verified}</div>
+                  <div className="text-xs text-primary/80">Verified</div>
+                </div>
+              </TooltipTrigger>
+              <TooltipContent>Fields verified by staff</TooltipContent>
+            </Tooltip>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
   );
 }
 
@@ -243,6 +417,68 @@ export function ExtractedDataTab({ submissionId, destinationCountry, extractedDa
       setData(extractedData);
     }
   }, [extractedData]);
+
+  // Calculate confidence statistics
+  const confidenceStats = useMemo<ConfidenceStats | null>(() => {
+    if (!data) return null;
+
+    const fields: ExtractedField<any>[] = [];
+    
+    // Collect all fields
+    if (data.microchip) {
+      fields.push(data.microchip.number, data.microchip.implantDate);
+    }
+    if (data.rabiesVaccination) {
+      fields.push(
+        data.rabiesVaccination.date,
+        data.rabiesVaccination.lotNumber,
+        data.rabiesVaccination.manufacturer,
+        data.rabiesVaccination.expirationDate
+      );
+    }
+    data.coreVaccines?.forEach(v => fields.push(v.date));
+    data.otherVaccines?.forEach(v => fields.push(v.date));
+    if (data.rnatt) {
+      fields.push(data.rnatt.date, data.rnatt.result, data.rnatt.lab);
+    }
+
+    const validFields = fields.filter(f => f && f.value);
+    const high = validFields.filter(f => f.confidence === "high").length;
+    const medium = validFields.filter(f => f.confidence === "medium").length;
+    const low = validFields.filter(f => f.confidence === "low").length;
+    const verified = validFields.filter(f => f.verified).length;
+    
+    const totalScore = validFields.reduce((sum, f) => sum + confidenceConfig[f.confidence].score, 0);
+    const averageScore = validFields.length > 0 ? totalScore / validFields.length : 0;
+
+    return {
+      total: validFields.length,
+      high,
+      medium,
+      low,
+      verified,
+      averageScore,
+    };
+  }, [data]);
+
+  // Get fields that need attention
+  const lowConfidenceFields = useMemo(() => {
+    if (!data) return [];
+    
+    const fields: { label: string; field: ExtractedField<any> }[] = [];
+    
+    if (data.microchip?.number?.confidence === "low" && !data.microchip.number.verified) {
+      fields.push({ label: "Microchip Number", field: data.microchip.number });
+    }
+    if (data.microchip?.implantDate?.confidence === "low" && !data.microchip.implantDate.verified) {
+      fields.push({ label: "Microchip Implant Date", field: data.microchip.implantDate });
+    }
+    if (data.rabiesVaccination?.date?.confidence === "low" && !data.rabiesVaccination.date.verified) {
+      fields.push({ label: "Rabies Vaccination Date", field: data.rabiesVaccination.date });
+    }
+    
+    return fields;
+  }, [data]);
 
   // Show processing state
   if (processingStatus === "processing") {
@@ -338,6 +574,11 @@ export function ExtractedDataTab({ submissionId, destinationCountry, extractedDa
 
   const requiresRNATT = ["Australia", "Japan", "New Zealand", "Singapore"].includes(destinationCountry);
 
+  const handleVerifyAllHigh = () => {
+    // In real app, this would batch verify all high-confidence unverified fields
+    toast.success("All high-confidence fields marked for verification");
+  };
+
   return (
     <div className="space-y-6">
       {/* Header with last processed info */}
@@ -351,6 +592,33 @@ export function ExtractedDataTab({ submissionId, destinationCountry, extractedDa
           Last processed: {format(data.lastProcessed, "MMM d, yyyy 'at' h:mm a")}
         </div>
       </div>
+
+      {/* Confidence Summary */}
+      {confidenceStats && <ConfidenceSummaryCard stats={confidenceStats} />}
+
+      {/* Low Confidence Alert */}
+      {lowConfidenceFields.length > 0 && (
+        <Card className="border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/10">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-base flex items-center gap-2 text-red-700 dark:text-red-400">
+              <AlertTriangle className="h-4 w-4" />
+              {lowConfidenceFields.length} Field{lowConfidenceFields.length > 1 ? "s" : ""} Need Verification
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-sm text-red-600 dark:text-red-400 mb-3">
+              These fields have low confidence scores and require manual review:
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {lowConfidenceFields.map(({ label }) => (
+                <Badge key={label} variant="outline" className="text-red-600 border-red-300">
+                  {label}
+                </Badge>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Flagged Issues Section */}
       {data.flaggedIssues.length > 0 && (
@@ -613,31 +881,54 @@ export function ExtractedDataTab({ submissionId, destinationCountry, extractedDa
         <CardContent className="py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
-              <div className="text-center">
-                <div className="text-2xl font-bold text-emerald-600">
-                  {Object.values(data).flat().filter((f: any) => f?.verified).length}
-                </div>
-                <div className="text-xs text-muted-foreground">Verified</div>
-              </div>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <div className="text-center cursor-help">
+                    <div className="text-2xl font-bold text-emerald-600">
+                      {confidenceStats?.verified || 0}
+                    </div>
+                    <div className="text-xs text-muted-foreground">Verified</div>
+                  </div>
+                </TooltipTrigger>
+                <TooltipContent>Fields manually verified by staff</TooltipContent>
+              </Tooltip>
               <Separator orientation="vertical" className="h-10" />
-              <div className="text-center">
-                <div className="text-2xl font-bold text-foreground">
-                  {2 + data.coreVaccines.length + (data.rnatt ? 3 : 0) + data.otherVaccines.length + 4}
-                </div>
-                <div className="text-xs text-muted-foreground">Total Fields</div>
-              </div>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <div className="text-center cursor-help">
+                    <div className="text-2xl font-bold text-foreground">
+                      {confidenceStats?.total || 0}
+                    </div>
+                    <div className="text-xs text-muted-foreground">Total Fields</div>
+                  </div>
+                </TooltipTrigger>
+                <TooltipContent>Total extracted data fields</TooltipContent>
+              </Tooltip>
               <Separator orientation="vertical" className="h-10" />
-              <div className="text-center">
-                <div className="text-2xl font-bold text-amber-600">
-                  {data.flaggedIssues.filter(i => i.severity !== "info").length}
-                </div>
-                <div className="text-xs text-muted-foreground">Issues</div>
-              </div>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <div className="text-center cursor-help">
+                    <div className="text-2xl font-bold text-amber-600">
+                      {data.flaggedIssues.filter(i => i.severity !== "info").length}
+                    </div>
+                    <div className="text-xs text-muted-foreground">Issues</div>
+                  </div>
+                </TooltipTrigger>
+                <TooltipContent>Warnings and errors requiring attention</TooltipContent>
+              </Tooltip>
             </div>
-            <Button variant="outline" size="sm">
-              <CheckCircle className="h-4 w-4 mr-2" />
-              Verify All
-            </Button>
+            <div className="flex gap-2">
+              {confidenceStats && confidenceStats.high > confidenceStats.verified && (
+                <Button variant="outline" size="sm" onClick={handleVerifyAllHigh}>
+                  <Zap className="h-4 w-4 mr-2" />
+                  Quick Verify ({confidenceStats.high - confidenceStats.verified})
+                </Button>
+              )}
+              <Button variant="outline" size="sm">
+                <CheckCircle className="h-4 w-4 mr-2" />
+                Verify All
+              </Button>
+            </div>
           </div>
         </CardContent>
       </Card>
