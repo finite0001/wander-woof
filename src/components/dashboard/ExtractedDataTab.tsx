@@ -1,0 +1,575 @@
+import { useState } from "react";
+import { format } from "date-fns";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  Check,
+  X,
+  Edit2,
+  Save,
+  AlertTriangle,
+  AlertCircle,
+  Info,
+  FileText,
+  Shield,
+  Syringe,
+  TestTube,
+  CheckCircle,
+  Clock,
+  ExternalLink,
+  BadgeCheck,
+  Sparkles,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import {
+  ExtractedMedicalData,
+  ExtractedField,
+  ConfidenceLevel,
+  SignatureStatus,
+  VaccineStatus,
+  TestResult,
+  FlaggedIssue,
+  mockExtractedData,
+} from "@/data/mockExtractedData";
+import { toast } from "sonner";
+
+interface ExtractedDataTabProps {
+  submissionId: string;
+  destinationCountry: string;
+}
+
+const confidenceConfig: Record<ConfidenceLevel, { label: string; color: string; bgColor: string }> = {
+  high: { label: "High", color: "text-emerald-600", bgColor: "bg-emerald-100 dark:bg-emerald-900/30" },
+  medium: { label: "Medium", color: "text-amber-600", bgColor: "bg-amber-100 dark:bg-amber-900/30" },
+  low: { label: "Low", color: "text-red-600", bgColor: "bg-red-100 dark:bg-red-900/30" },
+};
+
+const signatureConfig: Record<SignatureStatus, { icon: React.ReactNode; label: string; color: string }> = {
+  legible: { icon: <Check className="h-3.5 w-3.5" />, label: "Legible", color: "text-emerald-600" },
+  faded: { icon: <AlertTriangle className="h-3.5 w-3.5" />, label: "Faded", color: "text-amber-600" },
+  missing: { icon: <X className="h-3.5 w-3.5" />, label: "Missing", color: "text-red-600" },
+};
+
+const vaccineStatusConfig: Record<VaccineStatus, { label: string; color: string; bgColor: string }> = {
+  up_to_date: { label: "Up to Date", color: "text-emerald-600", bgColor: "bg-emerald-100 dark:bg-emerald-900/30" },
+  lapsed: { label: "Lapsed", color: "text-amber-600", bgColor: "bg-amber-100 dark:bg-amber-900/30" },
+  missing: { label: "Missing", color: "text-red-600", bgColor: "bg-red-100 dark:bg-red-900/30" },
+};
+
+const testResultConfig: Record<TestResult, { label: string; color: string; bgColor: string }> = {
+  pass: { label: "Pass (≥0.5 IU/mL)", color: "text-emerald-600", bgColor: "bg-emerald-100 dark:bg-emerald-900/30" },
+  fail: { label: "Fail (<0.5 IU/mL)", color: "text-red-600", bgColor: "bg-red-100 dark:bg-red-900/30" },
+  pending: { label: "Pending", color: "text-muted-foreground", bgColor: "bg-muted" },
+};
+
+interface EditableFieldProps {
+  label: string;
+  field: ExtractedField<string | number>;
+  onSave: (value: string) => void;
+  onVerify: () => void;
+  type?: "text" | "date" | "number";
+}
+
+function EditableField({ label, field, onSave, onVerify, type = "text" }: EditableFieldProps) {
+  const [isEditing, setIsEditing] = useState(false);
+  const [editValue, setEditValue] = useState(String(field.value));
+
+  const confidence = confidenceConfig[field.confidence];
+
+  const handleSave = () => {
+    onSave(editValue);
+    setIsEditing(false);
+    toast.success(`${label} updated`);
+  };
+
+  const handleCancel = () => {
+    setEditValue(String(field.value));
+    setIsEditing(false);
+  };
+
+  const handleVerify = () => {
+    onVerify();
+    toast.success(`${label} verified`);
+  };
+
+  return (
+    <div className="p-3 rounded-lg bg-muted/30 border border-transparent hover:border-border transition-colors">
+      <div className="flex items-start justify-between gap-2 mb-1">
+        <div className="flex items-center gap-2">
+          <span className="text-xs text-muted-foreground uppercase tracking-wide">{label}</span>
+          <Badge variant="outline" className={cn("text-xs px-1.5 py-0", confidence.color)}>
+            {confidence.label}
+          </Badge>
+        </div>
+        <div className="flex items-center gap-1">
+          {field.verified ? (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Badge variant="outline" className="text-xs px-1.5 py-0 text-emerald-600 border-emerald-300 bg-emerald-50 dark:bg-emerald-900/20">
+                  <BadgeCheck className="h-3 w-3 mr-1" />
+                  Verified
+                </Badge>
+              </TooltipTrigger>
+              <TooltipContent>
+                <p>Verified by {field.verifiedBy}</p>
+                <p className="text-xs text-muted-foreground">
+                  {field.verifiedAt && format(field.verifiedAt, "MMM d, yyyy 'at' h:mm a")}
+                </p>
+              </TooltipContent>
+            </Tooltip>
+          ) : (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-6 px-2 text-xs"
+              onClick={handleVerify}
+            >
+              <CheckCircle className="h-3 w-3 mr-1" />
+              Verify
+            </Button>
+          )}
+          {!isEditing && (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-6 w-6 p-0"
+              onClick={() => setIsEditing(true)}
+            >
+              <Edit2 className="h-3 w-3" />
+            </Button>
+          )}
+        </div>
+      </div>
+
+      <AnimatePresence mode="wait">
+        {isEditing ? (
+          <motion.div
+            key="editing"
+            initial={{ opacity: 0, y: -5 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -5 }}
+            className="flex items-center gap-2 mt-2"
+          >
+            <Input
+              type={type}
+              value={editValue}
+              onChange={(e) => setEditValue(e.target.value)}
+              className="h-8 text-sm"
+              autoFocus
+            />
+            <Button size="sm" className="h-8 px-2" onClick={handleSave}>
+              <Save className="h-3.5 w-3.5" />
+            </Button>
+            <Button size="sm" variant="ghost" className="h-8 px-2" onClick={handleCancel}>
+              <X className="h-3.5 w-3.5" />
+            </Button>
+          </motion.div>
+        ) : (
+          <motion.div
+            key="display"
+            initial={{ opacity: 0, y: 5 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 5 }}
+          >
+            <p className={cn(
+              "font-medium text-foreground",
+              type === "date" && "font-mono"
+            )}>
+              {type === "date" && field.value ? format(new Date(String(field.value)), "MMM d, yyyy") : String(field.value)}
+            </p>
+            <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
+              <FileText className="h-3 w-3" />
+              {field.source.filename}
+              {field.source.page && ` - Page ${field.source.page}`}
+            </p>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+function FlaggedIssueCard({ issue }: { issue: FlaggedIssue }) {
+  const severityConfig = {
+    error: { icon: <AlertCircle className="h-4 w-4" />, color: "text-red-600", bgColor: "bg-red-50 dark:bg-red-900/20", borderColor: "border-red-200 dark:border-red-800" },
+    warning: { icon: <AlertTriangle className="h-4 w-4" />, color: "text-amber-600", bgColor: "bg-amber-50 dark:bg-amber-900/20", borderColor: "border-amber-200 dark:border-amber-800" },
+    info: { icon: <Info className="h-4 w-4" />, color: "text-blue-600", bgColor: "bg-blue-50 dark:bg-blue-900/20", borderColor: "border-blue-200 dark:border-blue-800" },
+  };
+
+  const config = severityConfig[issue.severity];
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, x: -10 }}
+      animate={{ opacity: 1, x: 0 }}
+      className={cn("p-4 rounded-lg border", config.bgColor, config.borderColor)}
+    >
+      <div className="flex items-start gap-3">
+        <div className={cn("mt-0.5", config.color)}>{config.icon}</div>
+        <div className="flex-1">
+          <p className={cn("font-medium", config.color)}>{issue.message}</p>
+          {issue.actionRequired && (
+            <p className="text-sm text-muted-foreground mt-1">
+              <span className="font-medium">Action:</span> {issue.actionRequired}
+            </p>
+          )}
+        </div>
+      </div>
+    </motion.div>
+  );
+}
+
+export function ExtractedDataTab({ submissionId, destinationCountry }: ExtractedDataTabProps) {
+  const [data, setData] = useState<ExtractedMedicalData | null>(
+    mockExtractedData[submissionId] || null
+  );
+
+  if (!data) {
+    return (
+      <Card>
+        <CardContent className="py-12">
+          <div className="text-center">
+            <Sparkles className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+            <h3 className="text-lg font-semibold text-foreground mb-2">
+              No Extracted Data Available
+            </h3>
+            <p className="text-muted-foreground mb-4">
+              Upload medical records to begin AI-powered extraction
+            </p>
+            <Button variant="outline">
+              <FileText className="h-4 w-4 mr-2" />
+              View Uploaded Files
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  const handleFieldUpdate = (fieldPath: string) => (value: string) => {
+    // In real app, this would update the backend
+    console.log(`Updating ${fieldPath} to ${value}`);
+  };
+
+  const handleFieldVerify = (fieldPath: string) => () => {
+    // In real app, this would mark field as verified
+    console.log(`Verifying ${fieldPath}`);
+  };
+
+  const requiresRNATT = ["Australia", "Japan", "New Zealand", "Singapore"].includes(destinationCountry);
+
+  return (
+    <div className="space-y-6">
+      {/* Header with last processed info */}
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <Sparkles className="h-5 w-5 text-primary" />
+          <span className="font-medium text-foreground">AI Extraction Results</span>
+        </div>
+        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+          <Clock className="h-4 w-4" />
+          Last processed: {format(data.lastProcessed, "MMM d, yyyy 'at' h:mm a")}
+        </div>
+      </div>
+
+      {/* Flagged Issues Section */}
+      {data.flaggedIssues.length > 0 && (
+        <Card className="border-amber-200 dark:border-amber-800">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-lg flex items-center gap-2">
+              <AlertTriangle className="h-5 w-5 text-amber-600" />
+              Flagged Issues ({data.flaggedIssues.length})
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {data.flaggedIssues.map((issue) => (
+              <FlaggedIssueCard key={issue.id} issue={issue} />
+            ))}
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Microchip Information */}
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="text-lg flex items-center gap-2">
+            <Shield className="h-5 w-5 text-primary" />
+            Microchip Information
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid sm:grid-cols-2 gap-3">
+            <EditableField
+              label="Microchip Number"
+              field={data.microchip.number}
+              onSave={handleFieldUpdate("microchip.number")}
+              onVerify={handleFieldVerify("microchip.number")}
+            />
+            <EditableField
+              label="Implant Date"
+              field={data.microchip.implantDate}
+              onSave={handleFieldUpdate("microchip.implantDate")}
+              onVerify={handleFieldVerify("microchip.implantDate")}
+              type="date"
+            />
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Rabies Vaccination */}
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="text-lg flex items-center gap-2">
+            <Syringe className="h-5 w-5 text-primary" />
+            Rabies Vaccination
+            <Badge variant={data.rabiesVaccination.type === "booster" ? "secondary" : "outline"}>
+              {data.rabiesVaccination.type === "booster" ? "Booster" : "Primary"}
+            </Badge>
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid sm:grid-cols-2 gap-3">
+            <EditableField
+              label="Vaccination Date"
+              field={data.rabiesVaccination.date}
+              onSave={handleFieldUpdate("rabiesVaccination.date")}
+              onVerify={handleFieldVerify("rabiesVaccination.date")}
+              type="date"
+            />
+            <EditableField
+              label="Expiration Date"
+              field={data.rabiesVaccination.expirationDate}
+              onSave={handleFieldUpdate("rabiesVaccination.expirationDate")}
+              onVerify={handleFieldVerify("rabiesVaccination.expirationDate")}
+              type="date"
+            />
+            <EditableField
+              label="Lot Number"
+              field={data.rabiesVaccination.lotNumber}
+              onSave={handleFieldUpdate("rabiesVaccination.lotNumber")}
+              onVerify={handleFieldVerify("rabiesVaccination.lotNumber")}
+            />
+            <EditableField
+              label="Manufacturer"
+              field={data.rabiesVaccination.manufacturer}
+              onSave={handleFieldUpdate("rabiesVaccination.manufacturer")}
+              onVerify={handleFieldVerify("rabiesVaccination.manufacturer")}
+            />
+          </div>
+
+          {/* Signature Status */}
+          <div className="p-3 rounded-lg bg-muted/30 border">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <span className="text-xs text-muted-foreground uppercase tracking-wide">
+                  Veterinarian Signature
+                </span>
+              </div>
+              <div className={cn(
+                "flex items-center gap-1.5 px-2 py-1 rounded-full text-sm font-medium",
+                signatureConfig[data.rabiesVaccination.signatureStatus].color,
+                data.rabiesVaccination.signatureStatus === "legible" && "bg-emerald-100 dark:bg-emerald-900/30",
+                data.rabiesVaccination.signatureStatus === "faded" && "bg-amber-100 dark:bg-amber-900/30",
+                data.rabiesVaccination.signatureStatus === "missing" && "bg-red-100 dark:bg-red-900/30"
+              )}>
+                {signatureConfig[data.rabiesVaccination.signatureStatus].icon}
+                {signatureConfig[data.rabiesVaccination.signatureStatus].label}
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Core Vaccines */}
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="text-lg flex items-center gap-2">
+            <Syringe className="h-5 w-5 text-primary" />
+            Core Vaccines
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-3">
+            {data.coreVaccines.map((vaccine, index) => (
+              <div key={index} className="p-3 rounded-lg bg-muted/30 border">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="font-medium text-foreground">{vaccine.name}</span>
+                  <Badge className={cn(
+                    "text-xs",
+                    vaccineStatusConfig[vaccine.status].bgColor,
+                    vaccineStatusConfig[vaccine.status].color
+                  )} variant="outline">
+                    {vaccineStatusConfig[vaccine.status].label}
+                  </Badge>
+                </div>
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-muted-foreground">
+                    {format(new Date(vaccine.date.value), "MMM d, yyyy")}
+                  </span>
+                  <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                    <FileText className="h-3 w-3" />
+                    {vaccine.date.source.filename}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* RNATT Test (if required or present) */}
+      {(requiresRNATT || data.rnatt) && (
+        <Card className={cn(!data.rnatt && "border-red-200 dark:border-red-800")}>
+          <CardHeader className="pb-3">
+            <CardTitle className="text-lg flex items-center gap-2">
+              <TestTube className="h-5 w-5 text-primary" />
+              RNATT Test (Rabies Titer)
+              {requiresRNATT && (
+                <Badge variant="destructive" className="text-xs">Required</Badge>
+              )}
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            {data.rnatt ? (
+              <div className="space-y-4">
+                <div className="grid sm:grid-cols-2 gap-3">
+                  <EditableField
+                    label="Test Date"
+                    field={data.rnatt.date}
+                    onSave={handleFieldUpdate("rnatt.date")}
+                    onVerify={handleFieldVerify("rnatt.date")}
+                    type="date"
+                  />
+                  <div className="p-3 rounded-lg bg-muted/30 border">
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="text-xs text-muted-foreground uppercase tracking-wide">
+                        Result
+                      </span>
+                      <Badge className={cn(
+                        "text-xs",
+                        testResultConfig[data.rnatt.status].bgColor,
+                        testResultConfig[data.rnatt.status].color
+                      )} variant="outline">
+                        {testResultConfig[data.rnatt.status].label}
+                      </Badge>
+                    </div>
+                    <p className="font-medium text-foreground font-mono">
+                      {data.rnatt.result.value} IU/mL
+                    </p>
+                    <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
+                      <FileText className="h-3 w-3" />
+                      {data.rnatt.result.source.filename}
+                    </p>
+                  </div>
+                </div>
+                <EditableField
+                  label="Laboratory"
+                  field={data.rnatt.lab}
+                  onSave={handleFieldUpdate("rnatt.lab")}
+                  onVerify={handleFieldVerify("rnatt.lab")}
+                />
+              </div>
+            ) : (
+              <div className="p-6 text-center border-2 border-dashed border-red-200 dark:border-red-800 rounded-lg bg-red-50 dark:bg-red-900/10">
+                <AlertCircle className="h-8 w-8 text-red-500 mx-auto mb-3" />
+                <p className="font-medium text-red-700 dark:text-red-400 mb-1">
+                  No RNATT Test Found
+                </p>
+                <p className="text-sm text-red-600 dark:text-red-400">
+                  {destinationCountry} requires RNATT testing at least 180 days before travel
+                </p>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Other Vaccines */}
+      {data.otherVaccines.length > 0 && (
+        <Card>
+          <CardHeader className="pb-3">
+            <CardTitle className="text-lg flex items-center gap-2">
+              <Syringe className="h-5 w-5 text-primary" />
+              Other Vaccines
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-3">
+              {data.otherVaccines.map((vaccine, index) => (
+                <div key={index} className="p-3 rounded-lg bg-muted/30 border">
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="flex items-center gap-2">
+                      <span className="font-medium text-foreground">{vaccine.name}</span>
+                      {vaccine.required && (
+                        <Badge variant="outline" className="text-xs">Required</Badge>
+                      )}
+                    </div>
+                    <Badge className={cn(
+                      "text-xs",
+                      vaccineStatusConfig[vaccine.status].bgColor,
+                      vaccineStatusConfig[vaccine.status].color
+                    )} variant="outline">
+                      {vaccineStatusConfig[vaccine.status].label}
+                    </Badge>
+                  </div>
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-muted-foreground">
+                      {format(new Date(vaccine.date.value), "MMM d, yyyy")}
+                    </span>
+                    <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                      <FileText className="h-3 w-3" />
+                      {vaccine.date.source.filename}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Data Quality Summary */}
+      <Card className="bg-muted/30">
+        <CardContent className="py-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              <div className="text-center">
+                <div className="text-2xl font-bold text-emerald-600">
+                  {Object.values(data).flat().filter((f: any) => f?.verified).length}
+                </div>
+                <div className="text-xs text-muted-foreground">Verified</div>
+              </div>
+              <Separator orientation="vertical" className="h-10" />
+              <div className="text-center">
+                <div className="text-2xl font-bold text-foreground">
+                  {2 + data.coreVaccines.length + (data.rnatt ? 3 : 0) + data.otherVaccines.length + 4}
+                </div>
+                <div className="text-xs text-muted-foreground">Total Fields</div>
+              </div>
+              <Separator orientation="vertical" className="h-10" />
+              <div className="text-center">
+                <div className="text-2xl font-bold text-amber-600">
+                  {data.flaggedIssues.filter(i => i.severity !== "info").length}
+                </div>
+                <div className="text-xs text-muted-foreground">Issues</div>
+              </div>
+            </div>
+            <Button variant="outline" size="sm">
+              <CheckCircle className="h-4 w-4 mr-2" />
+              Verify All
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
