@@ -15,7 +15,7 @@ import TravelDetailsStep from "@/components/forms/TravelDetailsStep";
 import DocumentUploadStep from "@/components/forms/DocumentUploadStep";
 import { Button } from "@/components/ui/button";
 import { useSubmissions } from "@/context/SubmissionContext";
-import { parseMedicalRecords } from "@/utils/mockAIExtraction";
+import { parseMedicalRecords } from "@/utils/aiExtraction";
 import {
   intakeFormSchema,
   IntakeFormData,
@@ -131,16 +131,19 @@ const CustomerIntake = () => {
 
       // Trigger AI extraction in background if files were uploaded
       if (uploadedFiles.length > 0) {
-        parseMedicalRecords(uploadedFiles)
+        const petInfo = { petName: data.petName, species: data.species };
+        parseMedicalRecords(uploadedFiles, petInfo)
           .then((extractedData) => {
             updateExtractedData(submission.id, extractedData);
             console.log("=== AI EXTRACTION COMPLETE ===");
             console.log("Extracted data:", extractedData);
             console.log("==============================");
+            toast.success("Medical records processed successfully!");
           })
           .catch((error) => {
             console.error("AI extraction failed:", error);
             updateProcessingStatus(submission.id, "error");
+            toast.error("Failed to process medical records. Please try again later.");
           });
       }
     } catch (error) {
