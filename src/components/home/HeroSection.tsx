@@ -56,8 +56,12 @@ const HeroSection = () => {
                 <ArrowRight className="w-5 h-5 ml-1" />
               </Link>
             </Button>
-            <Button asChild variant="heroOutline" size="lg">
-              <Link to="/">Learn More</Link>
+            <Button 
+              variant="heroOutline" 
+              size="lg"
+              onClick={() => document.getElementById('process-section')?.scrollIntoView({ behavior: 'smooth' })}
+            >
+              Learn More
             </Button>
           </motion.div>
 
