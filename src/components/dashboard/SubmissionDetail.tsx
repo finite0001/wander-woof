@@ -274,6 +274,8 @@ export function SubmissionDetail({ submission, onStatusChange }: SubmissionDetai
                 <ExtractedDataTab
                   submissionId={submission.id}
                   destinationCountry={submission.destinationCountry}
+                  extractedData={submission.extractedData}
+                  processingStatus={submission.processingStatus}
                 />
               </motion.div>
             </TabsContent>

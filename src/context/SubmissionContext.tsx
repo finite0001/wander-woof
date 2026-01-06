@@ -1,7 +1,9 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from "react";
 import { IntakeFormData, UploadedFile } from "@/types/intake";
+import { ExtractedMedicalData } from "@/data/mockExtractedData";
 
 export type SubmissionStatus = "new" | "in_review" | "completed";
+export type ProcessingStatus = "idle" | "processing" | "complete" | "error";
 
 export interface Submission {
   id: string;
@@ -33,18 +35,21 @@ export interface Submission {
   
   // Status & metadata
   status: SubmissionStatus;
+  processingStatus: ProcessingStatus;
   createdAt: Date;
   updatedAt: Date;
   
   // Susan's data
   notes: string[];
-  extractedData?: Record<string, unknown>;
+  extractedData?: ExtractedMedicalData;
 }
 
 interface SubmissionContextType {
   submissions: Submission[];
   addSubmission: (formData: IntakeFormData, files: UploadedFile[]) => Submission;
   updateSubmissionStatus: (id: string, status: SubmissionStatus) => void;
+  updateProcessingStatus: (id: string, status: ProcessingStatus) => void;
+  updateExtractedData: (id: string, data: ExtractedMedicalData) => void;
   addNote: (id: string, note: string) => void;
   getSubmission: (id: string) => Submission | undefined;
   deleteSubmission: (id: string) => void;
@@ -145,6 +150,7 @@ export function SubmissionProvider({ children }: { children: ReactNode }) {
         uploadedAt: now,
       })),
       status: "new",
+      processingStatus: files.length > 0 ? "processing" : "idle",
       createdAt: now,
       updatedAt: now,
       notes: [],
@@ -159,6 +165,26 @@ export function SubmissionProvider({ children }: { children: ReactNode }) {
       prev.map(sub =>
         sub.id === id
           ? { ...sub, status, updatedAt: new Date() }
+          : sub
+      )
+    );
+  };
+
+  const updateProcessingStatus = (id: string, processingStatus: ProcessingStatus) => {
+    setSubmissions(prev =>
+      prev.map(sub =>
+        sub.id === id
+          ? { ...sub, processingStatus, updatedAt: new Date() }
+          : sub
+      )
+    );
+  };
+
+  const updateExtractedData = (id: string, extractedData: ExtractedMedicalData) => {
+    setSubmissions(prev =>
+      prev.map(sub =>
+        sub.id === id
+          ? { ...sub, extractedData, processingStatus: "complete" as ProcessingStatus, updatedAt: new Date() }
           : sub
       )
     );
@@ -188,6 +214,8 @@ export function SubmissionProvider({ children }: { children: ReactNode }) {
         submissions,
         addSubmission,
         updateSubmissionStatus,
+        updateProcessingStatus,
+        updateExtractedData,
         addNote,
         getSubmission,
         deleteSubmission,

@@ -15,6 +15,7 @@ import TravelDetailsStep from "@/components/forms/TravelDetailsStep";
 import DocumentUploadStep from "@/components/forms/DocumentUploadStep";
 import { Button } from "@/components/ui/button";
 import { useSubmissions } from "@/context/SubmissionContext";
+import { parseMedicalRecords } from "@/utils/mockAIExtraction";
 import {
   intakeFormSchema,
   IntakeFormData,
@@ -25,7 +26,7 @@ const TOTAL_STEPS = 4;
 
 const CustomerIntake = () => {
   const navigate = useNavigate();
-  const { addSubmission } = useSubmissions();
+  const { addSubmission, updateExtractedData, updateProcessingStatus } = useSubmissions();
   const [currentStep, setCurrentStep] = useState(0);
   const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -125,8 +126,23 @@ const CustomerIntake = () => {
 
       toast.success("Application submitted successfully!");
 
-      // Navigate to submission received page
+      // Navigate to submission received page immediately
       navigate(`/submitted?id=${submission.id}`);
+
+      // Trigger AI extraction in background if files were uploaded
+      if (uploadedFiles.length > 0) {
+        parseMedicalRecords(uploadedFiles)
+          .then((extractedData) => {
+            updateExtractedData(submission.id, extractedData);
+            console.log("=== AI EXTRACTION COMPLETE ===");
+            console.log("Extracted data:", extractedData);
+            console.log("==============================");
+          })
+          .catch((error) => {
+            console.error("AI extraction failed:", error);
+            updateProcessingStatus(submission.id, "error");
+          });
+      }
     } catch (error) {
       console.error("Submission error:", error);
       toast.error("Failed to submit application. Please try again.");

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { format } from "date-fns";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -42,9 +42,13 @@ import {
 } from "@/data/mockExtractedData";
 import { toast } from "sonner";
 
+import { ProcessingStatus } from "@/context/SubmissionContext";
+
 interface ExtractedDataTabProps {
   submissionId: string;
   destinationCountry: string;
+  extractedData?: ExtractedMedicalData;
+  processingStatus?: ProcessingStatus;
 }
 
 const confidenceConfig: Record<ConfidenceLevel, { label: string; color: string; bgColor: string }> = {
@@ -228,10 +232,77 @@ function FlaggedIssueCard({ issue }: { issue: FlaggedIssue }) {
   );
 }
 
-export function ExtractedDataTab({ submissionId, destinationCountry }: ExtractedDataTabProps) {
-  const [data, setData] = useState<ExtractedMedicalData | null>(
-    mockExtractedData[submissionId] || null
-  );
+export function ExtractedDataTab({ submissionId, destinationCountry, extractedData, processingStatus }: ExtractedDataTabProps) {
+  // Use provided extracted data, fall back to mock data for demo
+  const initialData = extractedData || mockExtractedData[submissionId] || null;
+  const [data, setData] = useState<ExtractedMedicalData | null>(initialData);
+
+  // Update when extractedData prop changes
+  useEffect(() => {
+    if (extractedData) {
+      setData(extractedData);
+    }
+  }, [extractedData]);
+
+  // Show processing state
+  if (processingStatus === "processing") {
+    return (
+      <Card>
+        <CardContent className="py-12">
+          <div className="text-center">
+            <motion.div
+              animate={{ rotate: 360 }}
+              transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
+              className="inline-block"
+            >
+              <Sparkles className="h-12 w-12 text-primary mx-auto mb-4" />
+            </motion.div>
+            <h3 className="text-lg font-semibold text-foreground mb-2">
+              AI Processing Medical Records...
+            </h3>
+            <p className="text-muted-foreground mb-4">
+              Extracting vaccination dates, microchip data, and more
+            </p>
+            <div className="max-w-xs mx-auto">
+              <motion.div 
+                className="h-2 bg-muted rounded-full overflow-hidden"
+              >
+                <motion.div
+                  className="h-full bg-primary rounded-full"
+                  initial={{ width: "0%" }}
+                  animate={{ width: "100%" }}
+                  transition={{ duration: 3, ease: "easeInOut" }}
+                />
+              </motion.div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  // Show error state
+  if (processingStatus === "error") {
+    return (
+      <Card className="border-red-200 dark:border-red-800">
+        <CardContent className="py-12">
+          <div className="text-center">
+            <AlertCircle className="h-12 w-12 text-red-500 mx-auto mb-4" />
+            <h3 className="text-lg font-semibold text-foreground mb-2">
+              Extraction Failed
+            </h3>
+            <p className="text-muted-foreground mb-4">
+              There was an error processing the medical records. Please try re-uploading.
+            </p>
+            <Button variant="outline">
+              <FileText className="h-4 w-4 mr-2" />
+              Re-upload Documents
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
 
   if (!data) {
     return (

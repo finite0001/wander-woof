@@ -24,6 +24,7 @@ function toMockSubmission(sub: Submission): MockSubmission {
     travelDate: sub.travelDate,
     submissionDate: sub.createdAt,
     status: sub.status,
+    processingStatus: sub.processingStatus,
     microchipNumber: sub.microchipNumber,
     notes: sub.notes,
     uploadedFiles: sub.uploadedFiles.map(f => ({
@@ -32,6 +33,7 @@ function toMockSubmission(sub: Submission): MockSubmission {
       type: f.type,
       uploadedAt: f.uploadedAt,
     })),
+    extractedData: sub.extractedData,
   };
 }
 
