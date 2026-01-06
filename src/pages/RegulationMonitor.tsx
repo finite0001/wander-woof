@@ -24,6 +24,28 @@ import { ToggleSourceActive } from "@/components/monitor/ToggleSourceActive";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
 
+const COUNTRY_FLAGS: Record<string, string> = {
+  "Australia": "🇦🇺",
+  "Brazil": "🇧🇷",
+  "Canada": "🇨🇦",
+  "France": "🇫🇷",
+  "Germany": "🇩🇪",
+  "Ireland": "🇮🇪",
+  "Japan": "🇯🇵",
+  "Mexico": "🇲🇽",
+  "New Zealand": "🇳🇿",
+  "Singapore": "🇸🇬",
+  "South Africa": "🇿🇦",
+  "Spain": "🇪🇸",
+  "United Arab Emirates": "🇦🇪",
+  "United Kingdom": "🇬🇧",
+  "United States": "🇺🇸",
+};
+
+const getCountryFlag = (country: string): string => {
+  return COUNTRY_FLAGS[country] || "🌍";
+};
+
 type RegulationSource = {
   id: string;
   country: string;
@@ -181,7 +203,7 @@ export default function RegulationMonitor() {
                   <Card key={country}>
                     <CardHeader className="pb-3">
                       <CardTitle className="flex items-center gap-2">
-                        <Globe className="h-5 w-5 text-primary" />
+                        <span className="text-2xl" role="img" aria-label={`${country} flag`}>{getCountryFlag(country)}</span>
                         {country}
                       </CardTitle>
                       <CardDescription>
