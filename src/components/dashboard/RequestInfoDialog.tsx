@@ -13,17 +13,20 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 
 interface RequestInfoDialogProps {
   isOpen: boolean;
   onClose: () => void;
+  submissionId: string;
   ownerEmail: string;
   ownerName: string;
   petName: string;
   uploadedFiles: Array<{ id: string; name: string; type: string }>;
+  onRequestSent?: () => void;
 }
 
-const STANDARD_ITEMS = [
+export const STANDARD_ITEMS = [
   { id: "vaccination_records", label: "Vaccination Records", icon: Syringe },
   { id: "rabies_certificate", label: "Rabies Certificate", icon: FileText },
   { id: "health_certificate", label: "Health Certificate", icon: Stethoscope },
@@ -32,13 +35,22 @@ const STANDARD_ITEMS = [
   { id: "parasite_treatment", label: "Parasite Treatment Records", icon: FileText },
 ];
 
+export function getItemLabel(itemId: string, uploadedFiles?: Array<{ id: string; name: string }>) {
+  const standardItem = STANDARD_ITEMS.find((item) => item.id === itemId);
+  if (standardItem) return standardItem.label;
+  const uploadedFile = uploadedFiles?.find((file) => file.id === itemId);
+  return uploadedFile ? uploadedFile.name : itemId;
+}
+
 export function RequestInfoDialog({
   isOpen,
   onClose,
+  submissionId,
   ownerEmail,
   ownerName,
   petName,
   uploadedFiles,
+  onRequestSent,
 }: RequestInfoDialogProps) {
   const [selectedItems, setSelectedItems] = useState<string[]>([]);
   const [additionalMessage, setAdditionalMessage] = useState("");
@@ -60,27 +72,40 @@ export function RequestInfoDialog({
 
     setIsSending(true);
 
-    // Simulate sending email
-    await new Promise((resolve) => setTimeout(resolve, 1000));
+    try {
+      // Get current user
+      const { data: { user } } = await supabase.auth.getUser();
 
-    const selectedLabels = selectedItems.map((id) => {
-      const standardItem = STANDARD_ITEMS.find((item) => item.id === id);
-      if (standardItem) return standardItem.label;
-      const uploadedFile = uploadedFiles.find((file) => file.id === id);
-      return uploadedFile ? uploadedFile.name : id;
-    });
+      // Save request to database
+      const { error } = await supabase.from("information_requests").insert({
+        submission_id: submissionId,
+        requested_by: user?.id,
+        requested_items: selectedItems,
+        additional_message: additionalMessage || null,
+        sent_to_email: ownerEmail,
+      });
 
-    toast.success(
-      `Information request sent to ${ownerEmail}`,
-      {
-        description: `Requested: ${selectedLabels.join(", ")}`,
-      }
-    );
+      if (error) throw error;
 
-    setIsSending(false);
-    setSelectedItems([]);
-    setAdditionalMessage("");
-    onClose();
+      const selectedLabels = selectedItems.map((id) => getItemLabel(id, uploadedFiles));
+
+      toast.success(
+        `Information request sent to ${ownerEmail}`,
+        {
+          description: `Requested: ${selectedLabels.join(", ")}`,
+        }
+      );
+
+      setSelectedItems([]);
+      setAdditionalMessage("");
+      onRequestSent?.();
+      onClose();
+    } catch (error) {
+      console.error("Error saving request:", error);
+      toast.error("Failed to save request. Please try again.");
+    } finally {
+      setIsSending(false);
+    }
   };
 
   const handleClose = () => {

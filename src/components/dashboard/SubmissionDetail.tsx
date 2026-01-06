@@ -31,6 +31,7 @@ import { ExtractedDataTab } from "@/components/dashboard/ExtractedDataTab";
 import { CertificatePreview } from "@/components/dashboard/CertificatePreview";
 import { DocumentViewer, FileCard } from "@/components/dashboard/DocumentViewer";
 import { RequestInfoDialog } from "@/components/dashboard/RequestInfoDialog";
+import { RequestHistory } from "@/components/dashboard/RequestHistory";
 import TimelineCalculator from "@/components/timeline/TimelineCalculator";
 import { calculateTimeline } from "@/utils/timelineCalculator";
 import {
@@ -51,6 +52,7 @@ export function SubmissionDetail({ submission, onStatusChange }: SubmissionDetai
   const [notes, setNotes] = useState(submission.notes);
   const [viewingFile, setViewingFile] = useState<typeof submission.uploadedFiles[0] | null>(null);
   const [isRequestInfoOpen, setIsRequestInfoOpen] = useState(false);
+  const [requestHistoryRefresh, setRequestHistoryRefresh] = useState(0);
 
   const urgency = getUrgencyLevel(submission.travelDate);
   const daysUntil = getDaysUntilTravel(submission.travelDate);
@@ -358,6 +360,13 @@ export function SubmissionDetail({ submission, onStatusChange }: SubmissionDetai
                 animate={{ opacity: 1, y: 0 }}
                 className="space-y-4"
               >
+                {/* Request History */}
+                <RequestHistory
+                  submissionId={submission.id}
+                  uploadedFiles={submission.uploadedFiles}
+                  refreshTrigger={requestHistoryRefresh}
+                />
+
                 {/* Add Note */}
                 <Card>
                   <CardHeader className="pb-2">
@@ -428,10 +437,12 @@ export function SubmissionDetail({ submission, onStatusChange }: SubmissionDetai
       <RequestInfoDialog
         isOpen={isRequestInfoOpen}
         onClose={() => setIsRequestInfoOpen(false)}
+        submissionId={submission.id}
         ownerEmail={submission.ownerEmail}
         ownerName={submission.ownerName}
         petName={submission.petName}
         uploadedFiles={submission.uploadedFiles}
+        onRequestSent={() => setRequestHistoryRefresh((prev) => prev + 1)}
       />
     </div>
   );

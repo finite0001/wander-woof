@@ -38,6 +38,36 @@ export type Database = {
         }
         Relationships: []
       }
+      information_requests: {
+        Row: {
+          additional_message: string | null
+          created_at: string
+          id: string
+          requested_by: string | null
+          requested_items: string[]
+          sent_to_email: string
+          submission_id: string
+        }
+        Insert: {
+          additional_message?: string | null
+          created_at?: string
+          id?: string
+          requested_by?: string | null
+          requested_items: string[]
+          sent_to_email: string
+          submission_id: string
+        }
+        Update: {
+          additional_message?: string | null
+          created_at?: string
+          id?: string
+          requested_by?: string | null
+          requested_items?: string[]
+          sent_to_email?: string
+          submission_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
