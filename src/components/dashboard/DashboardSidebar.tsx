@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { format } from "date-fns";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
@@ -12,10 +12,12 @@ import {
   ChevronDown,
   Menu,
   X,
+  Search,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   DropdownMenu,
@@ -166,26 +168,49 @@ function SidebarContent({
 }: DashboardSidebarProps & { onMobileSelect?: () => void }) {
   const [filter, setFilter] = useState<FilterStatus>("all");
   const [sort, setSort] = useState<SortOption>("newest");
+  const [searchQuery, setSearchQuery] = useState("");
 
-  // Filter submissions
-  const filteredSubmissions = submissions.filter((sub) => {
-    if (filter === "all") return true;
-    return sub.status === filter;
-  });
+  // Search and filter submissions
+  const filteredSubmissions = useMemo(() => {
+    return submissions.filter((sub) => {
+      // Status filter
+      if (filter !== "all" && sub.status !== filter) return false;
+      
+      // Search filter
+      if (searchQuery.trim()) {
+        const query = searchQuery.toLowerCase();
+        const searchableFields = [
+          sub.petName,
+          sub.ownerName,
+          sub.ownerEmail,
+          sub.destinationCountry,
+          sub.petBreed,
+          sub.petSpecies,
+          sub.microchipNumber,
+        ].map(f => f?.toLowerCase() || "");
+        
+        return searchableFields.some(field => field.includes(query));
+      }
+      
+      return true;
+    });
+  }, [submissions, filter, searchQuery]);
 
   // Sort submissions
-  const sortedSubmissions = [...filteredSubmissions].sort((a, b) => {
-    switch (sort) {
-      case "newest":
-        return b.submissionDate.getTime() - a.submissionDate.getTime();
-      case "travel_date":
-        return a.travelDate.getTime() - b.travelDate.getTime();
-      case "country":
-        return a.destinationCountry.localeCompare(b.destinationCountry);
-      default:
-        return 0;
-    }
-  });
+  const sortedSubmissions = useMemo(() => {
+    return [...filteredSubmissions].sort((a, b) => {
+      switch (sort) {
+        case "newest":
+          return b.submissionDate.getTime() - a.submissionDate.getTime();
+        case "travel_date":
+          return a.travelDate.getTime() - b.travelDate.getTime();
+        case "country":
+          return a.destinationCountry.localeCompare(b.destinationCountry);
+        default:
+          return 0;
+      }
+    });
+  }, [filteredSubmissions, sort]);
 
   const counts = {
     all: submissions.length,
@@ -197,8 +222,30 @@ function SidebarContent({
   return (
     <div className="flex flex-col h-full">
       {/* Header */}
-      <div className="p-4 border-b">
-        <h2 className="font-semibold text-foreground mb-3" id="sidebar-title">Submissions</h2>
+      <div className="p-4 border-b space-y-3">
+        <h2 className="font-semibold text-foreground" id="sidebar-title">Submissions</h2>
+        
+        {/* Search Input */}
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Input
+            type="search"
+            placeholder="Search pet, owner, country..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="pl-9 h-9"
+          />
+          {searchQuery && (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7 p-0"
+              onClick={() => setSearchQuery("")}
+            >
+              <X className="h-3.5 w-3.5" />
+            </Button>
+          )}
+        </div>
         
         {/* Filter and Sort Controls */}
         <div className="flex gap-2">
@@ -281,7 +328,19 @@ function SidebarContent({
           ))}
 
           {sortedSubmissions.length === 0 && (
-            <NoSubmissionsEmpty />
+            <div className="p-4 text-center text-muted-foreground">
+              {searchQuery ? (
+                <div className="space-y-2">
+                  <Search className="h-8 w-8 mx-auto opacity-50" />
+                  <p className="text-sm">No results for "{searchQuery}"</p>
+                  <Button variant="link" size="sm" onClick={() => setSearchQuery("")}>
+                    Clear search
+                  </Button>
+                </div>
+              ) : (
+                <NoSubmissionsEmpty />
+              )}
+            </div>
           )}
         </nav>
       </ScrollArea>
