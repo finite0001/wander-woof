@@ -22,7 +22,7 @@ const HeroSection = () => {
           >
             <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-accent/10 text-accent text-sm font-medium mb-6">
               <Shield className="w-4 h-4" />
-              USDA-Accredited Support
+              DVM-Led • USDA-Accredited
             </span>
           </motion.div>
 
@@ -42,7 +42,7 @@ const HeroSection = () => {
             transition={{ duration: 0.5, delay: 0.2 }}
             className="text-lg md:text-xl text-muted-foreground mb-8 max-w-2xl mx-auto"
           >
-            Save hours per certificate. We handle compliance review, documentation prep, and USDA endorsement coordination—so you can focus on patient care.
+            The only veterinarian-owned export certificate service. We handle compliance review, documentation prep, and USDA endorsement coordination—so you can focus on patient care.
           </motion.p>
 
           <motion.div

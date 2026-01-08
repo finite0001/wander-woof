@@ -2,10 +2,10 @@ import { motion } from "framer-motion";
 import { Stethoscope, Globe, Award, Users } from "lucide-react";
 
 const stats = [
-  { icon: Users, value: "150+", label: "Accredited Practices Served" },
+  { icon: Stethoscope, value: "DVM", label: "Veterinarian-Owned" },
+  { icon: Users, value: "150+", label: "Practices Served" },
   { icon: Award, value: "2,500+", label: "Certificates Endorsed" },
   { icon: Globe, value: "14+", label: "Countries Supported" },
-  { icon: Stethoscope, value: "100%", label: "USDA Compliance Rate" },
 ];
 
 const TrustSection = () => {

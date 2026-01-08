@@ -25,10 +25,10 @@ const CTASection = () => {
           </div>
 
           <h2 className="text-3xl md:text-4xl font-bold text-primary-foreground mb-4">
-            Partner With Us
+            Partner With a Fellow DVM
           </h2>
           <p className="text-primary-foreground/80 text-lg mb-8 max-w-xl mx-auto">
-            Offload export certificate complexity to our team. We'll handle compliance, documentation, and USDA coordination for your practice.
+            Refer your export cases to a veterinarian-owned practice. We handle compliance, documentation, and USDA coordination with the clinical expertise you expect.
           </p>
 
           <Button asChild size="xl" className="bg-primary-foreground text-primary hover:bg-primary-foreground/90 shadow-lg hover:shadow-xl transition-all">

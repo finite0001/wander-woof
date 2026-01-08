@@ -37,10 +37,10 @@ const TestimonialsSection = () => {
           className="text-center mb-12"
         >
           <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
-            Trusted by Veterinary Practices
+            Why DVMs Refer to a Fellow DVM
           </h2>
           <p className="text-muted-foreground max-w-2xl mx-auto">
-            Hear from DVMs who partner with us for their international export cases.
+            Veterinarians trust Dr. Edler because she speaks their language—and understands the clinical details that matter.
           </p>
         </motion.div>
 
