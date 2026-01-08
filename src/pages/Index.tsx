@@ -2,6 +2,7 @@ import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import HeroSection from "@/components/home/HeroSection";
 import ProcessSection from "@/components/home/ProcessSection";
+import DVMDifferentiatorSection from "@/components/home/DVMDifferentiatorSection";
 import TrustSection from "@/components/home/TrustSection";
 import CountriesSection from "@/components/home/CountriesSection";
 import TestimonialsSection from "@/components/home/TestimonialsSection";
@@ -16,6 +17,7 @@ const Index = () => {
       <Header />
       <main id="main-content" className="flex-1" role="main">
         <HeroSection />
+        <DVMDifferentiatorSection />
         <ProcessSection />
         <CountriesSection />
         <TrustSection />
