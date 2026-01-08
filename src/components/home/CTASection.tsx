@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import { ArrowRight, PawPrint } from "lucide-react";
+import { ArrowRight, Handshake } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const CTASection = () => {
@@ -21,19 +21,19 @@ const CTASection = () => {
           className="max-w-3xl mx-auto text-center"
         >
           <div className="w-16 h-16 rounded-2xl bg-primary-foreground/10 flex items-center justify-center mx-auto mb-6">
-            <PawPrint className="w-8 h-8 text-primary-foreground" />
+            <Handshake className="w-8 h-8 text-primary-foreground" />
           </div>
 
           <h2 className="text-3xl md:text-4xl font-bold text-primary-foreground mb-4">
-            Ready to Travel with Your Pet?
+            Partner With Us
           </h2>
           <p className="text-primary-foreground/80 text-lg mb-8 max-w-xl mx-auto">
-            Start your certificate application today. Our team will guide you through every step of the process.
+            Offload export certificate complexity to our team. We'll handle compliance, documentation, and USDA coordination for your practice.
           </p>
 
           <Button asChild size="xl" className="bg-primary-foreground text-primary hover:bg-primary-foreground/90 shadow-lg hover:shadow-xl transition-all">
             <Link to="/intake">
-              Start Your Application
+              Start Referring Cases
               <ArrowRight className="w-5 h-5 ml-1" />
             </Link>
           </Button>
