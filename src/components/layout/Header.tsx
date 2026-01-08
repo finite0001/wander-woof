@@ -28,6 +28,7 @@ const Header = () => {
 
   const navLinks = [
     { to: "/", label: "Home" },
+    { to: "/about", label: "About" },
     { to: "/pricing", label: "Pricing" },
     { to: "/intake", label: "Submit Case" },
     { to: "/timeline", label: "Timeline" },
