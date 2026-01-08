@@ -19,6 +19,8 @@ export const DESTINATION_COUNTRIES = [
 
 export const TRAVEL_PURPOSES = ["Relocation", "Vacation", "Other"] as const;
 
+export const TRAVEL_MODES = ["Air", "Ground", "Sea"] as const;
+
 export const petInfoSchema = z.object({
   petName: z.string().min(1, "Pet name is required").max(50, "Pet name must be less than 50 characters"),
   species: z.enum(["Dog", "Cat", "Ferret"], { required_error: "Please select a species" }),
@@ -41,15 +43,18 @@ export const ownerInfoSchema = z.object({
     .min(1, "Phone number is required")
     .regex(/^[\d\s\-\+\(\)]+$/, "Please enter a valid phone number")
     .min(10, "Phone number must be at least 10 digits"),
-  address: z.string().min(1, "Address is required").max(500, "Address must be less than 500 characters"),
+  originAddress: z.string().min(1, "Origin address is required").max(500, "Address must be less than 500 characters"),
 });
 
 export const travelDetailsSchema = z.object({
   destinationCountry: z.enum(DESTINATION_COUNTRIES, { required_error: "Please select a destination country" }),
+  destinationAddress: z.string().min(1, "Destination address is required").max(500, "Address must be less than 500 characters"),
   travelDate: z
     .date({ required_error: "Travel date is required" })
     .refine((date) => date > new Date(), "Travel date must be in the future"),
   travelPurpose: z.enum(TRAVEL_PURPOSES).optional(),
+  travelMode: z.enum(TRAVEL_MODES, { required_error: "Please select travel mode" }),
+  isDirectFlight: z.boolean().default(true),
 });
 
 export const intakeFormSchema = petInfoSchema.merge(ownerInfoSchema).merge(travelDetailsSchema);

@@ -66,21 +66,21 @@ const OwnerInfoStep = ({ form }: OwnerInfoStepProps) => {
           )}
         </div>
 
-        {/* Address */}
+        {/* Origin Address */}
         <div className="space-y-2">
-          <Label htmlFor="address">Current Address *</Label>
+          <Label htmlFor="originAddress">Origin Address (Departure Location) *</Label>
           <Textarea
-            id="address"
-            placeholder="Street address, city, state, ZIP code"
+            id="originAddress"
+            placeholder="Street address, city, state, ZIP code where pet is departing from"
             rows={3}
-            {...register("address")}
-            className={errors.address ? "border-destructive" : ""}
+            {...register("originAddress")}
+            className={errors.originAddress ? "border-destructive" : ""}
           />
-          {errors.address && (
-            <p className="text-sm text-destructive">{errors.address.message}</p>
+          {errors.originAddress && (
+            <p className="text-sm text-destructive">{errors.originAddress.message}</p>
           )}
           <p className="text-xs text-muted-foreground">
-            This will appear on your export health certificate
+            This will appear on your export health certificate as the origin address
           </p>
         </div>
       </div>
