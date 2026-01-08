@@ -298,6 +298,8 @@ export function SubmissionDetail({ submission, onStatusChange }: SubmissionDetai
                 <ExtractedDataTab
                   submissionId={submission.id}
                   destinationCountry={submission.destinationCountry}
+                  travelDate={submission.travelDate}
+                  microchipNumber={submission.microchipNumber}
                   extractedData={submission.extractedData}
                   processingStatus={submission.processingStatus}
                 />
