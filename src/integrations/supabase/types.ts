@@ -194,13 +194,16 @@ export type Database = {
         Row: {
           created_at: string
           date_of_birth: string
+          destination_address: string | null
           destination_country: string
           extracted_data: Json | null
           id: string
+          is_direct_flight: boolean | null
           is_neutered: boolean
           microchip_date: string
           microchip_number: string
           notes: string[]
+          origin_address: string | null
           owner_address: string
           owner_email: string
           owner_name: string
@@ -213,6 +216,7 @@ export type Database = {
           sex: string
           status: Database["public"]["Enums"]["submission_status"]
           travel_date: string
+          travel_mode: string | null
           travel_purpose: string | null
           updated_at: string
           uploaded_files: Json
@@ -220,13 +224,16 @@ export type Database = {
         Insert: {
           created_at?: string
           date_of_birth: string
+          destination_address?: string | null
           destination_country: string
           extracted_data?: Json | null
           id: string
+          is_direct_flight?: boolean | null
           is_neutered?: boolean
           microchip_date: string
           microchip_number: string
           notes?: string[]
+          origin_address?: string | null
           owner_address: string
           owner_email: string
           owner_name: string
@@ -239,6 +246,7 @@ export type Database = {
           sex: string
           status?: Database["public"]["Enums"]["submission_status"]
           travel_date: string
+          travel_mode?: string | null
           travel_purpose?: string | null
           updated_at?: string
           uploaded_files?: Json
@@ -246,13 +254,16 @@ export type Database = {
         Update: {
           created_at?: string
           date_of_birth?: string
+          destination_address?: string | null
           destination_country?: string
           extracted_data?: Json | null
           id?: string
+          is_direct_flight?: boolean | null
           is_neutered?: boolean
           microchip_date?: string
           microchip_number?: string
           notes?: string[]
+          origin_address?: string | null
           owner_address?: string
           owner_email?: string
           owner_name?: string
@@ -265,6 +276,7 @@ export type Database = {
           sex?: string
           status?: Database["public"]["Enums"]["submission_status"]
           travel_date?: string
+          travel_mode?: string | null
           travel_purpose?: string | null
           updated_at?: string
           uploaded_files?: Json

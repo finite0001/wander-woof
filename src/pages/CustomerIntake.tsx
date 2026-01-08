@@ -46,10 +46,13 @@ const CustomerIntake = () => {
       ownerName: "",
       email: "",
       phone: "",
-      address: "",
+      originAddress: "",
       destinationCountry: undefined,
+      destinationAddress: "",
       travelDate: undefined,
       travelPurpose: undefined,
+      travelMode: undefined,
+      isDirectFlight: true,
     },
     mode: "onBlur",
   });
@@ -70,10 +73,10 @@ const CustomerIntake = () => {
         ]);
         break;
       case 1:
-        isValid = await form.trigger(["ownerName", "email", "phone", "address"]);
+        isValid = await form.trigger(["ownerName", "email", "phone", "originAddress"]);
         break;
       case 2:
-        isValid = await form.trigger(["destinationCountry", "travelDate"]);
+        isValid = await form.trigger(["destinationCountry", "destinationAddress", "travelDate", "travelMode"]);
         break;
       case 3:
         isValid = true; // Documents are optional

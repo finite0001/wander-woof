@@ -343,15 +343,6 @@ export function SubmissionDetail({ submission, onStatusChange }: SubmissionDetai
               </motion.div>
             </TabsContent>
 
-            {/* Certificate Tab */}
-            <TabsContent value="certificate" className="mt-0">
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-              >
-                <CertificatePreview submission={submission} />
-              </motion.div>
-            </TabsContent>
 
             {/* Notes Tab */}
             <TabsContent value="notes" className="mt-0">

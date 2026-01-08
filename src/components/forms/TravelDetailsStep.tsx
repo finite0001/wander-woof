@@ -1,11 +1,13 @@
 import { UseFormReturn } from "react-hook-form";
 import { format, addDays, differenceInDays } from "date-fns";
-import { CalendarIcon, AlertTriangle, Globe, MapPin } from "lucide-react";
-import { IntakeFormData, DESTINATION_COUNTRIES, TRAVEL_PURPOSES } from "@/types/intake";
+import { CalendarIcon, AlertTriangle, Globe, MapPin, Plane, Car, Ship } from "lucide-react";
+import { IntakeFormData, DESTINATION_COUNTRIES, TRAVEL_PURPOSES, TRAVEL_MODES } from "@/types/intake";
 import { cn } from "@/lib/utils";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
+import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
   Select,
@@ -22,11 +24,19 @@ interface TravelDetailsStepProps {
   form: UseFormReturn<IntakeFormData>;
 }
 
+const travelModeIcons = {
+  Air: Plane,
+  Ground: Car,
+  Sea: Ship,
+};
+
 const TravelDetailsStep = ({ form }: TravelDetailsStepProps) => {
-  const { formState: { errors }, setValue, watch } = form;
+  const { formState: { errors }, setValue, watch, register } = form;
   const travelDate = watch("travelDate");
   const destinationCountry = watch("destinationCountry");
   const travelPurpose = watch("travelPurpose");
+  const travelMode = watch("travelMode");
+  const isDirectFlight = watch("isDirectFlight");
   const species = watch("species");
 
   const daysUntilTravel = travelDate ? differenceInDays(travelDate, new Date()) : null;
@@ -97,6 +107,21 @@ const TravelDetailsStep = ({ form }: TravelDetailsStepProps) => {
             )}
           </div>
 
+          {/* Destination Address */}
+          <div className="space-y-2">
+            <Label htmlFor="destinationAddress">Destination Address *</Label>
+            <Textarea
+              id="destinationAddress"
+              placeholder="Full address where pet will be arriving"
+              rows={2}
+              {...register("destinationAddress")}
+              className={errors.destinationAddress ? "border-destructive" : ""}
+            />
+            {errors.destinationAddress && (
+              <p className="text-sm text-destructive">{errors.destinationAddress.message}</p>
+            )}
+          </div>
+
           {/* Travel Date */}
           <div className="space-y-2">
             <Label>Travel Date *</Label>
@@ -151,6 +176,54 @@ const TravelDetailsStep = ({ form }: TravelDetailsStepProps) => {
                 <strong>Tight timeline:</strong> We recommend at least {(countryInfo?.minDays || 30) + 14} days for {destinationCountry}. We'll prioritize your application.
               </AlertDescription>
             </Alert>
+          )}
+
+          {/* Travel Mode */}
+          <div className="space-y-2">
+            <Label>Mode of Travel *</Label>
+            <Select
+              value={travelMode}
+              onValueChange={(value) => setValue("travelMode", value as typeof TRAVEL_MODES[number])}
+            >
+              <SelectTrigger className={cn(errors.travelMode && "border-destructive")}>
+                <SelectValue placeholder="Select travel mode" />
+              </SelectTrigger>
+              <SelectContent className="bg-popover">
+                {TRAVEL_MODES.map((mode) => {
+                  const Icon = travelModeIcons[mode];
+                  return (
+                    <SelectItem key={mode} value={mode}>
+                      <div className="flex items-center gap-2">
+                        <Icon className="w-4 h-4" />
+                        <span>{mode}</span>
+                      </div>
+                    </SelectItem>
+                  );
+                })}
+              </SelectContent>
+            </Select>
+            {errors.travelMode && (
+              <p className="text-sm text-destructive">{errors.travelMode.message}</p>
+            )}
+          </div>
+
+          {/* Direct Flight Toggle (only show for Air travel) */}
+          {travelMode === "Air" && (
+            <div className="flex items-center justify-between p-4 rounded-lg border bg-muted/30">
+              <div className="space-y-0.5">
+                <Label htmlFor="isDirectFlight">Direct Flight</Label>
+                <p className="text-xs text-muted-foreground">
+                  {isDirectFlight 
+                    ? "Flying directly to destination" 
+                    : "Has layovers or connecting flights (may require additional documentation)"}
+                </p>
+              </div>
+              <Switch
+                id="isDirectFlight"
+                checked={isDirectFlight}
+                onCheckedChange={(checked) => setValue("isDirectFlight", checked)}
+              />
+            </div>
           )}
 
           {/* Purpose of Travel */}
