@@ -1,0 +1,204 @@
+import { motion } from "framer-motion";
+import { GraduationCap, Award, MapPin, Mail, Clock, CheckCircle2 } from "lucide-react";
+import Header from "@/components/layout/Header";
+import Footer from "@/components/layout/Footer";
+import { Button } from "@/components/ui/button";
+import { SEO } from "@/components/SEO";
+import { Link } from "react-router-dom";
+
+const credentials = [
+  { label: "DVM", value: "Colorado State University, 2012" },
+  { label: "USDA Accredited", value: "Category II Accreditation" },
+  { label: "License", value: "Colorado Veterinary Medical Board" },
+  { label: "Practice", value: "12+ Years Clinical Experience" },
+];
+
+const specializations = [
+  "International Pet Travel Certification",
+  "USDA Export Health Certificates",
+  "EU Pet Passport Requirements",
+  "Rabies Titer (FAVN/RNATT) Coordination",
+  "High-Requirement Destinations (Japan, Australia, UK)",
+  "Multi-Species Export Documentation",
+];
+
+const About = () => {
+  return (
+    <div className="min-h-screen flex flex-col">
+      <SEO
+        title="About Dr. Susan Edler, DVM | Wanderwoof"
+        description="Dr. Susan Edler is a USDA-accredited veterinarian specializing in international pet travel certification with 12+ years of clinical experience."
+        canonical="/about"
+      />
+      <Header />
+      <main id="main-content" className="flex-1 pt-24 pb-20" role="main">
+        <div className="container mx-auto px-4">
+          {/* Hero Section */}
+          <div className="max-w-4xl mx-auto">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
+              className="grid md:grid-cols-3 gap-8 mb-16"
+            >
+              {/* Photo Placeholder */}
+              <div className="md:col-span-1">
+                <div className="aspect-square rounded-2xl bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center shadow-card">
+                  <div className="text-center p-6">
+                    <div className="w-24 h-24 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4">
+                      <GraduationCap className="w-12 h-12 text-primary" />
+                    </div>
+                    <p className="text-sm text-muted-foreground">Professional photo</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Bio Content */}
+              <div className="md:col-span-2">
+                <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-2">
+                  Dr. Susan Edler, DVM
+                </h1>
+                <p className="text-lg text-primary font-medium mb-4">
+                  USDA-Accredited Veterinarian
+                </p>
+                <div className="flex flex-wrap gap-4 text-sm text-muted-foreground mb-6">
+                  <span className="flex items-center gap-1">
+                    <MapPin className="w-4 h-4" />
+                    Colorado, USA
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <Award className="w-4 h-4" />
+                    Category II Accredited
+                  </span>
+                </div>
+                <p className="text-muted-foreground leading-relaxed mb-6">
+                  Dr. Edler founded Wanderwoof to help veterinary practices navigate the 
+                  complex requirements of international pet travel. With over a decade of 
+                  clinical experience and specialized training in USDA export protocols, 
+                  she provides reliable, efficient certificate support that reduces 
+                  administrative burden for referring practices.
+                </p>
+                <p className="text-muted-foreground leading-relaxed">
+                  Her practice focuses exclusively on export health certification, ensuring 
+                  deep expertise in destination-specific requirements, timing protocols, 
+                  and USDA endorsement procedures. This specialization allows referring 
+                  veterinarians to confidently delegate complex international cases while 
+                  maintaining compliance.
+                </p>
+              </div>
+            </motion.div>
+
+            {/* Credentials Grid */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.1 }}
+              className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-16"
+            >
+              {credentials.map((cred) => (
+                <div
+                  key={cred.label}
+                  className="bg-card rounded-xl p-4 shadow-card text-center"
+                >
+                  <div className="text-xs font-semibold text-accent uppercase tracking-wider mb-1">
+                    {cred.label}
+                  </div>
+                  <div className="text-sm text-foreground font-medium">
+                    {cred.value}
+                  </div>
+                </div>
+              ))}
+            </motion.div>
+
+            {/* Specializations */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.2 }}
+              className="bg-card rounded-2xl p-8 shadow-card mb-16"
+            >
+              <h2 className="text-2xl font-bold text-foreground mb-6">
+                Areas of Specialization
+              </h2>
+              <div className="grid md:grid-cols-2 gap-4">
+                {specializations.map((spec) => (
+                  <div key={spec} className="flex items-start gap-3">
+                    <CheckCircle2 className="w-5 h-5 text-accent flex-shrink-0 mt-0.5" />
+                    <span className="text-muted-foreground">{spec}</span>
+                  </div>
+                ))}
+              </div>
+            </motion.div>
+
+            {/* Why Partner Section */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.3 }}
+              className="mb-16"
+            >
+              <h2 className="text-2xl font-bold text-foreground mb-6 text-center">
+                Why Practices Partner With Us
+              </h2>
+              <div className="grid md:grid-cols-3 gap-6">
+                <div className="text-center p-6">
+                  <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mx-auto mb-4">
+                    <Clock className="w-6 h-6 text-primary" />
+                  </div>
+                  <h3 className="font-semibold text-foreground mb-2">Save Staff Time</h3>
+                  <p className="text-sm text-muted-foreground">
+                    Redirect 2+ hours per case from paperwork to patient care
+                  </p>
+                </div>
+                <div className="text-center p-6">
+                  <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mx-auto mb-4">
+                    <Award className="w-6 h-6 text-primary" />
+                  </div>
+                  <h3 className="font-semibold text-foreground mb-2">Reduce Risk</h3>
+                  <p className="text-sm text-muted-foreground">
+                    Expert compliance review catches gaps before USDA submission
+                  </p>
+                </div>
+                <div className="text-center p-6">
+                  <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mx-auto mb-4">
+                    <Mail className="w-6 h-6 text-primary" />
+                  </div>
+                  <h3 className="font-semibold text-foreground mb-2">Direct Communication</h3>
+                  <p className="text-sm text-muted-foreground">
+                    DVM-to-DVM support for complex cases and questions
+                  </p>
+                </div>
+              </div>
+            </motion.div>
+
+            {/* CTA */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.4 }}
+              className="text-center bg-primary/5 rounded-2xl p-8"
+            >
+              <h2 className="text-2xl font-bold text-foreground mb-4">
+                Ready to Partner?
+              </h2>
+              <p className="text-muted-foreground mb-6 max-w-lg mx-auto">
+                Submit your first case or reach out with questions about our process.
+              </p>
+              <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                <Button asChild>
+                  <Link to="/intake">Submit a Case</Link>
+                </Button>
+                <Button variant="outline" asChild>
+                  <a href="mailto:hello@wanderwoof.com">Contact Dr. Edler</a>
+                </Button>
+              </div>
+            </motion.div>
+          </div>
+        </div>
+      </main>
+      <Footer />
+    </div>
+  );
+};
+
+export default About;
