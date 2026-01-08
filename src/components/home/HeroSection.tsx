@@ -21,7 +21,7 @@ const HeroSection = () => {
           >
             <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-accent/10 text-accent text-sm font-medium mb-6">
               <Shield className="w-4 h-4" />
-              DVM-Backed Certification
+              USDA-Accredited Support
             </span>
           </motion.div>
 
@@ -31,8 +31,8 @@ const HeroSection = () => {
             transition={{ duration: 0.5, delay: 0.1 }}
             className="text-4xl md:text-5xl lg:text-6xl font-extrabold text-foreground leading-tight mb-6"
           >
-            Expert Pet Travel{" "}
-            <span className="text-primary">Certification</span>
+            USDA Export Certificate{" "}
+            <span className="text-primary">Support for DVMs</span>
           </motion.h1>
 
           <motion.p
@@ -41,7 +41,7 @@ const HeroSection = () => {
             transition={{ duration: 0.5, delay: 0.2 }}
             className="text-lg md:text-xl text-muted-foreground mb-8 max-w-2xl mx-auto"
           >
-            DVM-backed international travel certificates for your pet. We review your veterinary records and prepare compliant export health documentation.
+            Save hours per certificate. We handle compliance review, documentation prep, and USDA endorsement coordination—so you can focus on patient care.
           </motion.p>
 
           <motion.div
@@ -52,7 +52,7 @@ const HeroSection = () => {
           >
             <Button asChild variant="hero" size="xl">
               <Link to="/intake">
-                Start Your Pet's Certificate
+                Submit a Case
                 <ArrowRight className="w-5 h-5 ml-1" />
               </Link>
             </Button>
@@ -61,7 +61,7 @@ const HeroSection = () => {
               size="lg"
               onClick={() => document.getElementById('process-section')?.scrollIntoView({ behavior: 'smooth' })}
             >
-              Learn More
+              How It Works
             </Button>
           </motion.div>
 
@@ -72,16 +72,16 @@ const HeroSection = () => {
             className="flex flex-wrap items-center justify-center gap-6 text-sm text-muted-foreground"
           >
             <div className="flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-accent" />
-              14+ Countries Supported
-            </div>
-            <div className="flex items-center gap-2">
               <Clock className="w-4 h-4 text-accent" />
-              Fast Turnaround
+              Save 2+ Hours Per Case
             </div>
             <div className="flex items-center gap-2">
               <Shield className="w-4 h-4 text-accent" />
-              Licensed Veterinarian
+              Reduce Compliance Risk
+            </div>
+            <div className="flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-accent" />
+              14+ Destination Countries
             </div>
           </motion.div>
         </div>
