@@ -17,10 +17,32 @@ const Footer = () => {
             Made with <Heart className="w-4 h-4 text-accent fill-accent" /> by Dr. Susan Edler, DVM
           </p>
 
-          <div className="flex items-center gap-4 text-sm text-muted-foreground">
-            <Link to="/" className="hover:text-foreground transition-colors">Privacy</Link>
-            <Link to="/" className="hover:text-foreground transition-colors">Terms</Link>
-            <Link to="/" className="hover:text-foreground transition-colors">Contact</Link>
+          <div className="flex flex-col md:flex-row items-center gap-4 text-sm text-muted-foreground">
+            <span className="text-xs font-medium text-muted-foreground/70">Official Resources:</span>
+            <a 
+              href="https://www.aphis.usda.gov/pet-travel" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="hover:text-foreground transition-colors"
+            >
+              USDA Pet Travel
+            </a>
+            <a 
+              href="https://www.aphis.usda.gov/aphis/pet-travel/vet-endorsement" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="hover:text-foreground transition-colors"
+            >
+              APHIS Endorsement
+            </a>
+            <a 
+              href="https://www.aphis.usda.gov/aphis/pet-travel/by-country" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="hover:text-foreground transition-colors"
+            >
+              Country Requirements
+            </a>
           </div>
         </div>
       </div>
