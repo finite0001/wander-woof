@@ -2,10 +2,11 @@ import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { ArrowRight, Shield, Clock, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import heroIllustration from "@/assets/hero-illustration.png";
 
 const HeroSection = () => {
   return (
-    <section className="relative pt-32 pb-20 md:pt-40 md:pb-32 overflow-hidden">
+    <section className="relative pt-24 pb-16 md:pt-32 md:pb-24 overflow-hidden">
       {/* Background decoration */}
       <div className="absolute inset-0 -z-10">
         <div className="absolute top-20 right-10 w-72 h-72 bg-primary/5 rounded-full blur-3xl" />
@@ -69,7 +70,7 @@ const HeroSection = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.4 }}
-            className="flex flex-wrap items-center justify-center gap-6 text-sm text-muted-foreground"
+            className="flex flex-wrap items-center justify-center gap-6 text-sm text-muted-foreground mb-12"
           >
             <div className="flex items-center gap-2">
               <Clock className="w-4 h-4 text-accent" />
@@ -83,6 +84,20 @@ const HeroSection = () => {
               <CheckCircle2 className="w-4 h-4 text-accent" />
               14+ Destination Countries
             </div>
+          </motion.div>
+
+          {/* Hero Illustration */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.6, delay: 0.5 }}
+            className="max-w-3xl mx-auto"
+          >
+            <img
+              src={heroIllustration}
+              alt="Dog and cat with pet passports ready for international travel"
+              className="w-full h-auto rounded-2xl shadow-lg"
+            />
           </motion.div>
         </div>
       </div>
