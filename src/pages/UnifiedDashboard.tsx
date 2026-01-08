@@ -6,6 +6,7 @@ import {
   AlertTriangle,
   CheckCircle2,
   Clock,
+  Download,
   FileText,
   ShieldCheck,
   Syringe,
@@ -29,8 +30,10 @@ import { useSubmissions, Submission } from "@/context/SubmissionContext";
 import { calculateTimeline, TimelineResult, Milestone } from "@/utils/timelineCalculator";
 import { matchComplianceRequirements, ComplianceMatchResult, ComplianceItem, ComplianceStatus } from "@/utils/complianceMatcher";
 import { detectVaccineLapses, VaccineCoverageResult, VaccineLapse } from "@/utils/vaccineLapseDetector";
+import { generateDashboardPdf } from "@/utils/dashboardPdfGenerator";
 import { mockSubmissions, MockSubmission } from "@/data/mockSubmissions";
 import { mockExtractedData } from "@/data/mockExtractedData";
+import { toast } from "sonner";
 
 // Convert context submission to mock format
 function toMockSubmission(sub: Submission): MockSubmission {
@@ -126,6 +129,25 @@ export default function UnifiedDashboard() {
 
   const toggleSection = (section: keyof typeof expandedSections) => {
     setExpandedSections((prev) => ({ ...prev, [section]: !prev[section] }));
+  };
+
+  // Export PDF handler
+  const handleExportPdf = () => {
+    if (!dashboardData) return;
+    
+    try {
+      generateDashboardPdf({
+        submission: dashboardData.submission,
+        timeline: dashboardData.timeline,
+        compliance: dashboardData.compliance,
+        vaccineCoverage: dashboardData.vaccineCoverage,
+        overallStatus: overallStatus as "ready" | "attention" | "critical" | "unknown",
+      });
+      toast.success("PDF report downloaded successfully");
+    } catch (error) {
+      console.error("Failed to generate PDF:", error);
+      toast.error("Failed to generate PDF report");
+    }
   };
 
   // Helper to determine status color
@@ -302,8 +324,12 @@ export default function UnifiedDashboard() {
                 )}
               </CollapsibleSection>
 
-              {/* Link to full review */}
-              <div className="flex justify-end">
+              {/* Action buttons */}
+              <div className="flex justify-end gap-3">
+                <Button variant="outline" onClick={handleExportPdf}>
+                  <Download className="mr-2 h-4 w-4" />
+                  Export PDF Report
+                </Button>
                 <Button asChild variant="outline">
                   <Link to={`/review?id=${dashboardData.submission.id}`}>
                     View Full Submission Details
