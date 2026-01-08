@@ -1,24 +1,24 @@
 import { motion } from "framer-motion";
-import { FileText, Search, FileCheck } from "lucide-react";
+import { Upload, ClipboardCheck, Stamp } from "lucide-react";
 
 const steps = [
   {
-    icon: FileText,
+    icon: Upload,
     step: "01",
-    title: "Submit Records",
-    description: "Upload your pet's medical records, microchip info, and travel details. Our AI assistant helps organize everything.",
+    title: "Submit Case",
+    description: "Upload patient records, vaccination history, and travel details. We handle the documentation formatting and organization.",
   },
   {
-    icon: Search,
+    icon: ClipboardCheck,
     step: "02",
-    title: "Expert Review",
-    description: "Dr. Edler personally reviews all records, validates compliance, and identifies any missing requirements.",
+    title: "Compliance Review",
+    description: "We verify destination-specific requirements, flag gaps in vaccination timing, and ensure all documentation meets USDA standards.",
   },
   {
-    icon: FileCheck,
+    icon: Stamp,
     step: "03",
-    title: "Receive Certificates",
-    description: "Get your signed export health certificates, timeline checklist, and step-by-step travel guidance.",
+    title: "USDA Endorsement",
+    description: "We coordinate endorsement scheduling, prepare final certificates, and return completed documents ready for client handoff.",
   },
 ];
 
@@ -34,10 +34,10 @@ const ProcessSection = () => {
           className="text-center mb-16"
         >
           <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
-            Simple 3-Step Process
+            How It Works
           </h2>
           <p className="text-muted-foreground max-w-2xl mx-auto">
-            From submission to certification, we handle the complexity of international pet travel requirements.
+            We handle the complexity of international export requirements so you can focus on patient care.
           </p>
         </motion.div>
 
