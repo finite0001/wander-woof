@@ -17,7 +17,6 @@ import {
   StickyNote,
   AlertTriangle,
   Plus,
-  Award,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -28,7 +27,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { ComplianceChecklist } from "@/components/checklist/ComplianceChecklist";
 import { ExtractedDataTab } from "@/components/dashboard/ExtractedDataTab";
-import { CertificatePreview } from "@/components/dashboard/CertificatePreview";
+
 import { DocumentViewer, FileCard } from "@/components/dashboard/DocumentViewer";
 import { RequestInfoDialog } from "@/components/dashboard/RequestInfoDialog";
 import { RequestHistory } from "@/components/dashboard/RequestHistory";
@@ -233,10 +232,6 @@ export function SubmissionDetail({ submission, onStatusChange }: SubmissionDetai
             <TabsTrigger value="timeline" className="gap-2">
               <Calendar className="h-4 w-4" />
               Timeline
-            </TabsTrigger>
-            <TabsTrigger value="certificate" className="gap-2">
-              <Award className="h-4 w-4" />
-              Certificate
             </TabsTrigger>
             <TabsTrigger value="notes" className="gap-2">
               <StickyNote className="h-4 w-4" />
