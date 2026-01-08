@@ -3,6 +3,9 @@ import Footer from "@/components/layout/Footer";
 import HeroSection from "@/components/home/HeroSection";
 import ProcessSection from "@/components/home/ProcessSection";
 import TrustSection from "@/components/home/TrustSection";
+import CountriesSection from "@/components/home/CountriesSection";
+import TestimonialsSection from "@/components/home/TestimonialsSection";
+import FAQSection from "@/components/home/FAQSection";
 import CTASection from "@/components/home/CTASection";
 import { SEO } from "@/components/SEO";
 
@@ -14,7 +17,10 @@ const Index = () => {
       <main id="main-content" className="flex-1" role="main">
         <HeroSection />
         <ProcessSection />
+        <CountriesSection />
         <TrustSection />
+        <TestimonialsSection />
+        <FAQSection />
         <CTASection />
       </main>
       <Footer />
