@@ -19,7 +19,10 @@ import {
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 
+import { LayoutDashboard } from "lucide-react";
+
 const adminNavItems = [
+  { title: "Unified Dashboard", url: "/unified", icon: LayoutDashboard },
   { title: "Submissions", url: "/review", icon: FileText },
   { title: "Regulation Monitor", url: "/monitor", icon: Radar },
 ];

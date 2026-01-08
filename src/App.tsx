@@ -16,6 +16,7 @@ const Index = lazy(() => import("./pages/Index"));
 const Auth = lazy(() => import("./pages/Auth"));
 const CustomerIntake = lazy(() => import("./pages/CustomerIntake"));
 const ReviewDashboard = lazy(() => import("./pages/ReviewDashboard"));
+const UnifiedDashboard = lazy(() => import("./pages/UnifiedDashboard"));
 const MySubmissions = lazy(() => import("./pages/MySubmissions"));
 const TimelineResults = lazy(() => import("./pages/TimelineResults"));
 const CustomerResults = lazy(() => import("./pages/CustomerResults"));
@@ -61,6 +62,11 @@ const AnimatedRoutes = () => {
         <Route path="/monitor" element={
           <ProtectedRoute requireAdmin>
             <PageWrapper><RegulationMonitor /></PageWrapper>
+          </ProtectedRoute>
+        } />
+        <Route path="/unified" element={
+          <ProtectedRoute requireAdmin>
+            <PageWrapper><UnifiedDashboard /></PageWrapper>
           </ProtectedRoute>
         } />
         <Route path="/my-submissions" element={
