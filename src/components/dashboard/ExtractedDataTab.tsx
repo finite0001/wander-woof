@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
-import { format } from "date-fns";
+import { format, parseISO } from "date-fns";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Check,
@@ -21,6 +21,9 @@ import {
   TrendingUp,
   Eye,
   Zap,
+  ClipboardCheck,
+  Calendar,
+  MapPin,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -45,12 +48,21 @@ import {
   mockExtractedData,
 } from "@/data/mockExtractedData";
 import { toast } from "sonner";
+import { 
+  matchComplianceRequirements, 
+  ComplianceMatchResult, 
+  ComplianceItem, 
+  ComplianceStatus 
+} from "@/utils/complianceMatcher";
 
 import { ProcessingStatus } from "@/context/SubmissionContext";
 
 interface ExtractedDataTabProps {
   submissionId: string;
   destinationCountry: string;
+  travelDate: Date | string;
+  microchipNumber?: string;
+  microchipDate?: string;
   extractedData?: ExtractedMedicalData;
   processingStatus?: ProcessingStatus;
 }
@@ -406,7 +418,215 @@ function FlaggedIssueCard({ issue }: { issue: FlaggedIssue }) {
   );
 }
 
-export function ExtractedDataTab({ submissionId, destinationCountry, extractedData, processingStatus }: ExtractedDataTabProps) {
+// Compliance Status Badge Component
+const complianceStatusConfig: Record<ComplianceStatus, { 
+  label: string; 
+  color: string; 
+  bgColor: string;
+  icon: React.ReactNode;
+}> = {
+  compliant: { 
+    label: "Compliant", 
+    color: "text-emerald-600", 
+    bgColor: "bg-emerald-100 dark:bg-emerald-900/30",
+    icon: <CheckCircle className="h-4 w-4" />
+  },
+  non_compliant: { 
+    label: "Non-Compliant", 
+    color: "text-red-600", 
+    bgColor: "bg-red-100 dark:bg-red-900/30",
+    icon: <X className="h-4 w-4" />
+  },
+  needs_review: { 
+    label: "Needs Review", 
+    color: "text-amber-600", 
+    bgColor: "bg-amber-100 dark:bg-amber-900/30",
+    icon: <AlertTriangle className="h-4 w-4" />
+  },
+  pending: { 
+    label: "Pending", 
+    color: "text-muted-foreground", 
+    bgColor: "bg-muted",
+    icon: <Clock className="h-4 w-4" />
+  },
+  not_applicable: { 
+    label: "N/A", 
+    color: "text-muted-foreground", 
+    bgColor: "bg-muted",
+    icon: <Info className="h-4 w-4" />
+  },
+};
+
+function ComplianceDashboard({ result }: { result: ComplianceMatchResult }) {
+  const categoryIcons: Record<string, React.ReactNode> = {
+    documentation: <FileText className="h-4 w-4" />,
+    vaccination: <Syringe className="h-4 w-4" />,
+    testing: <TestTube className="h-4 w-4" />,
+    treatment: <Syringe className="h-4 w-4" />,
+    timing: <Calendar className="h-4 w-4" />,
+  };
+
+  const overallConfig = complianceStatusConfig[result.overallStatus];
+
+  return (
+    <Card className="border-primary/20 bg-gradient-to-br from-primary/5 to-background">
+      <CardHeader className="pb-3">
+        <div className="flex items-center justify-between">
+          <CardTitle className="text-lg flex items-center gap-2">
+            <ClipboardCheck className="h-5 w-5 text-primary" />
+            Compliance Status — {result.country}
+          </CardTitle>
+          <Badge 
+            variant="outline" 
+            className={cn(
+              "text-sm px-3 py-1 gap-1.5",
+              overallConfig.color,
+              overallConfig.bgColor
+            )}
+          >
+            {overallConfig.icon}
+            {overallConfig.label}
+          </Badge>
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {/* Progress Bar */}
+        <div className="space-y-2">
+          <div className="flex items-center justify-between text-sm">
+            <span className="text-muted-foreground">Completion</span>
+            <span className="font-medium">{result.completionPercentage}%</span>
+          </div>
+          <div className="h-2 bg-muted rounded-full overflow-hidden">
+            <motion.div 
+              className={cn(
+                "h-full rounded-full",
+                result.completionPercentage >= 80 ? "bg-emerald-500" :
+                result.completionPercentage >= 50 ? "bg-amber-500" : "bg-red-500"
+              )}
+              initial={{ width: 0 }}
+              animate={{ width: `${result.completionPercentage}%` }}
+              transition={{ duration: 0.5, ease: "easeOut" }}
+            />
+          </div>
+        </div>
+
+        {/* Critical Blockers */}
+        {result.criticalBlockers.length > 0 && (
+          <div className="p-3 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800">
+            <div className="flex items-center gap-2 text-red-600 font-medium mb-2">
+              <AlertCircle className="h-4 w-4" />
+              {result.criticalBlockers.length} Critical Blocker{result.criticalBlockers.length > 1 ? 's' : ''}
+            </div>
+            <div className="space-y-1">
+              {result.criticalBlockers.map((blocker) => (
+                <div key={blocker.id} className="text-sm text-red-600 dark:text-red-400">
+                  • {blocker.requirement}: {blocker.details}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Upcoming Deadlines */}
+        {result.upcomingDeadlines.length > 0 && (
+          <div className="p-3 rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800">
+            <div className="flex items-center gap-2 text-amber-600 font-medium mb-2">
+              <Calendar className="h-4 w-4" />
+              Upcoming Deadlines
+            </div>
+            <div className="space-y-1">
+              {result.upcomingDeadlines.slice(0, 3).map((item) => (
+                <div key={item.id} className="text-sm text-amber-700 dark:text-amber-400 flex items-center gap-2">
+                  <span className="font-medium">{item.requirement}:</span>
+                  {item.dueDate && format(item.dueDate, "MMM d, yyyy")}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Compliance Items Grid */}
+        <div className="grid gap-2">
+          {result.items.map((item) => {
+            const statusConfig = complianceStatusConfig[item.status];
+            const categoryIcon = categoryIcons[item.category] || <FileText className="h-4 w-4" />;
+            
+            return (
+              <motion.div
+                key={item.id}
+                initial={{ opacity: 0, y: 5 }}
+                animate={{ opacity: 1, y: 0 }}
+                className={cn(
+                  "p-3 rounded-lg border transition-all",
+                  item.status === "compliant" && "bg-emerald-50/50 dark:bg-emerald-900/10 border-emerald-200 dark:border-emerald-800",
+                  item.status === "non_compliant" && "bg-red-50/50 dark:bg-red-900/10 border-red-200 dark:border-red-800",
+                  item.status === "needs_review" && "bg-amber-50/50 dark:bg-amber-900/10 border-amber-200 dark:border-amber-800",
+                  item.status === "pending" && "bg-muted/30 border-border",
+                  item.status === "not_applicable" && "bg-muted/30 border-border opacity-60"
+                )}
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-start gap-3 flex-1">
+                    <div className={cn("mt-0.5", statusConfig.color)}>
+                      {categoryIcon}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 mb-1">
+                        <span className="font-medium text-sm text-foreground">
+                          {item.requirement}
+                        </span>
+                        <Badge 
+                          variant="outline" 
+                          className={cn(
+                            "text-xs px-1.5 py-0 gap-1",
+                            statusConfig.color,
+                            statusConfig.bgColor
+                          )}
+                        >
+                          {statusConfig.icon}
+                          {statusConfig.label}
+                        </Badge>
+                      </div>
+                      <p className="text-sm text-muted-foreground">
+                        {item.details}
+                      </p>
+                      {item.extractedValue && (
+                        <p className="text-xs text-muted-foreground mt-1">
+                          <span className="font-medium">Extracted:</span> {item.extractedValue}
+                        </p>
+                      )}
+                      {item.actionRequired && (
+                        <p className="text-xs text-amber-600 dark:text-amber-400 mt-1 flex items-center gap-1">
+                          <AlertTriangle className="h-3 w-3" />
+                          {item.actionRequired}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                  {item.dueDate && (
+                    <div className="text-right shrink-0">
+                      <div className="text-xs text-muted-foreground">Due</div>
+                      <div className="text-xs font-medium">
+                        {format(item.dueDate, "MMM d")}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </motion.div>
+            );
+          })}
+        </div>
+
+        <div className="text-xs text-muted-foreground flex items-center gap-1 pt-2 border-t">
+          <Clock className="h-3 w-3" />
+          Last checked: {format(result.lastChecked, "MMM d, yyyy 'at' h:mm a")}
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+export function ExtractedDataTab({ submissionId, destinationCountry, travelDate, microchipNumber, microchipDate, extractedData, processingStatus }: ExtractedDataTabProps) {
   // Use provided extracted data, fall back to mock data for demo
   const initialData = extractedData || mockExtractedData[submissionId] || null;
   const [data, setData] = useState<ExtractedMedicalData | null>(initialData);
@@ -417,6 +637,22 @@ export function ExtractedDataTab({ submissionId, destinationCountry, extractedDa
       setData(extractedData);
     }
   }, [extractedData]);
+
+  // Calculate compliance match result
+  const complianceResult = useMemo<ComplianceMatchResult | null>(() => {
+    const parsedTravelDate = typeof travelDate === "string" ? parseISO(travelDate) : travelDate;
+    const parsedMicrochipDate = microchipDate 
+      ? (typeof microchipDate === "string" ? parseISO(microchipDate) : microchipDate) 
+      : undefined;
+    
+    return matchComplianceRequirements(
+      data,
+      destinationCountry,
+      parsedTravelDate,
+      microchipNumber,
+      parsedMicrochipDate
+    );
+  }, [data, destinationCountry, travelDate, microchipNumber, microchipDate]);
 
   // Calculate confidence statistics
   const confidenceStats = useMemo<ConfidenceStats | null>(() => {
@@ -595,6 +831,9 @@ export function ExtractedDataTab({ submissionId, destinationCountry, extractedDa
 
       {/* Confidence Summary */}
       {confidenceStats && <ConfidenceSummaryCard stats={confidenceStats} />}
+
+      {/* Compliance Dashboard */}
+      {complianceResult && <ComplianceDashboard result={complianceResult} />}
 
       {/* Low Confidence Alert */}
       {lowConfidenceFields.length > 0 && (
