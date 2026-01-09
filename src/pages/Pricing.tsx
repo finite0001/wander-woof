@@ -11,8 +11,13 @@ const pricingTiers = [
     name: "Tier 1",
     price: "$75",
     description: "Standard destination countries",
+    countries: [
+      "Canada", "Mexico", "Costa Rica", "France", "Germany", "Spain", 
+      "Ireland", "Italy", "Netherlands", "Belgium", "Austria", "Portugal",
+      "Greece", "Sweden", "Norway", "Denmark", "Finland", "Switzerland"
+    ],
     features: [
-      "Single destination country",
+      "EU & Americas destinations",
       "Compliance review & gap analysis",
       "Documentation preparation",
       "USDA endorsement coordination",
@@ -25,9 +30,13 @@ const pricingTiers = [
     name: "Tier 2",
     price: "$125",
     description: "Complex destination countries",
+    countries: [
+      "United Kingdom", "China", "Philippines", "Thailand", "South Korea",
+      "Taiwan", "Hong Kong", "Israel", "United Arab Emirates", "South Africa"
+    ],
     features: [
+      "Additional documentation requirements",
       "Multi-step compliance protocols",
-      "Titer test verification",
       "Extended documentation review",
       "USDA endorsement coordination",
       "Priority support",
@@ -37,16 +46,19 @@ const pricingTiers = [
   },
   {
     name: "Tier 3",
-    price: "Custom",
-    description: "Volume partnership pricing",
-    features: [
-      "Dedicated account support",
-      "Discounted per-case rates",
-      "Priority turnaround",
-      "Quarterly compliance updates",
-      "Staff training sessions",
+    price: "$200+",
+    description: "High-complexity destinations",
+    countries: [
+      "Australia", "New Zealand", "Japan", "Singapore", "Hawaii (returning pets)"
     ],
-    cta: "Contact Us",
+    features: [
+      "RNATT titer test coordination",
+      "180+ day timeline management",
+      "Import permit assistance",
+      "Quarantine coordination",
+      "Dedicated case manager",
+    ],
+    cta: "Submit a Case",
     highlighted: false,
   },
 ];
@@ -112,6 +124,15 @@ const Pricing = () => {
                   {tier.description}
                 </p>
 
+                <div className="mb-6">
+                  <p className={`text-xs font-medium mb-2 ${tier.highlighted ? "text-primary-foreground/70" : "text-muted-foreground"}`}>
+                    Destinations include:
+                  </p>
+                  <p className={`text-xs leading-relaxed ${tier.highlighted ? "text-primary-foreground/80" : "text-muted-foreground/80"}`}>
+                    {tier.countries.join(", ")}
+                  </p>
+                </div>
+
                 <ul className="space-y-3 mb-8">
                   {tier.features.map((feature) => (
                     <li key={feature} className="flex items-start gap-2 text-sm">
@@ -132,7 +153,7 @@ const Pricing = () => {
                   }`}
                   variant={tier.highlighted ? "default" : "outline"}
                 >
-                  <Link to={tier.name === "Volume Partnership" ? "/intake" : "/intake"}>
+                  <Link to="/intake">
                     {tier.cta}
                     <ArrowRight className="w-4 h-4 ml-1" />
                   </Link>
