@@ -30,8 +30,8 @@ const Header = () => {
     { to: "/", label: "Home" },
     { to: "/about", label: "About" },
     { to: "/pricing", label: "Pricing" },
+    { to: "/contact", label: "Contact" },
     { to: "/intake", label: "Submit Case" },
-    { to: "/timeline", label: "Timeline" },
   ];
 
   const isActive = (path: string) => location.pathname === path;
