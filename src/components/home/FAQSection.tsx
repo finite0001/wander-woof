@@ -21,7 +21,12 @@ const faqs = [
   {
     question: "Which countries do you support?",
     answer:
-      "We support 14+ destination countries including popular destinations like Canada, Mexico, UK, EU member states, Japan, Australia, and more. Each country has specific requirements that we track and verify for compliance.",
+      "We support 30+ destination countries including popular destinations like Canada, Mexico, UK, EU member states, Japan, Australia, and more. Each country has specific requirements that we track and verify for compliance.",
+  },
+  {
+    question: "How long is my certificate valid?",
+    answer:
+      "The certificate is valid for 30 days from date of exam and the pet must enter the EU within 10 days of USDA endorsement.",
   },
   {
     question: "How does the USDA endorsement process work?",

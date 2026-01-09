@@ -37,7 +37,7 @@ const CountriesSection = () => {
             Destinations We Support
           </h2>
           <p className="text-muted-foreground max-w-2xl mx-auto">
-            Expert compliance support for 14+ destination countries, from standard to high-requirement destinations.
+            Expert compliance support for 30+ destination countries, from standard to high-requirement destinations.
           </p>
         </motion.div>
 

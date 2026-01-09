@@ -7,10 +7,10 @@ import { SEO } from "@/components/SEO";
 import { Link } from "react-router-dom";
 
 const credentials = [
-  { label: "DVM", value: "Colorado State University, 2012" },
-  { label: "USDA Accredited", value: "Category II Accreditation" },
-  { label: "License", value: "Colorado Veterinary Medical Board" },
-  { label: "Practice", value: "12+ Years Clinical Experience" },
+  { label: "DVM", value: "The Ohio State University, 2014" },
+  { label: "USDA Accredited", value: "Federal Accreditation in NY, CA, and CO" },
+  { label: "License", value: "NY, CA, NV, and CO" },
+  { label: "Practice", value: "10+ Years Clinical Experience" },
 ];
 
 const specializations = [

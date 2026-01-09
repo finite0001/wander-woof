@@ -150,7 +150,7 @@ export function calculateTimeline(
     const healthCertDate = subDays(travelDate, 10);
     milestones.push({
       id: "health-cert",
-      name: "Health Certificate",
+      name: "Travel Exam & Health Cert Issued",
       description: "Veterinary health examination and certificate issuance",
       requiredDate: healthCertDate,
       daysBeforeTravel: 10,
@@ -213,7 +213,7 @@ export function calculateTimeline(
     const healthCertDate = subDays(travelDate, 10);
     milestones.push({
       id: "health-cert",
-      name: "Health Certificate",
+      name: "Travel Exam & Health Cert Issued",
       description: "Veterinary health examination and certificate issuance",
       requiredDate: healthCertDate,
       daysBeforeTravel: 10,
@@ -264,7 +264,7 @@ export function calculateTimeline(
     const healthCertDate = subDays(travelDate, 10);
     milestones.push({
       id: "health-cert",
-      name: "Health Certificate",
+      name: "Travel Exam & Health Cert Issued",
       description: "Veterinary health examination and certificate issuance",
       requiredDate: healthCertDate,
       daysBeforeTravel: 10,

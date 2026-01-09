@@ -13,7 +13,7 @@ const comparisonData = [
     feature: "Licensed Veterinarian Review",
     dvmLed: "full",
     corporate: "none",
-    dvmNote: "Every case reviewed by Dr. Edler, DVM",
+    dvmNote: "Every case reviewed by USDA accredited DVM",
     corpNote: "Non-veterinary staff processing",
   },
   {

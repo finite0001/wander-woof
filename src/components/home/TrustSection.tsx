@@ -1,11 +1,10 @@
 import { motion } from "framer-motion";
-import { Stethoscope, Globe, Award, Users } from "lucide-react";
+import { Stethoscope, Globe, Award } from "lucide-react";
 
 const stats = [
   { icon: Stethoscope, value: "DVM", label: "Veterinarian-Owned" },
-  { icon: Users, value: "150+", label: "Practices Served" },
-  { icon: Award, value: "2,500+", label: "Certificates Endorsed" },
-  { icon: Globe, value: "14+", label: "Countries Supported" },
+  { icon: Award, value: "500+", label: "Certificates Endorsed" },
+  { icon: Globe, value: "30+", label: "Countries Supported" },
 ];
 
 const TrustSection = () => {
@@ -27,7 +26,7 @@ const TrustSection = () => {
           </p>
         </motion.div>
 
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-4xl mx-auto">
+        <div className="grid grid-cols-3 gap-6 max-w-3xl mx-auto">
           {stats.map((stat, index) => (
             <motion.div
               key={stat.label}

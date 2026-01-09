@@ -6,7 +6,7 @@ const differentiators = [
     icon: Stethoscope,
     title: "DVM-Owned & Operated",
     description:
-      "Unlike corporate services, we're a veterinarian-led practice. Dr. Edler personally oversees every case with clinical expertise.",
+      "A USDA accredited DVM personally reviews every case.",
   },
   {
     icon: MessageCircle,
@@ -18,7 +18,7 @@ const differentiators = [
     icon: ShieldCheck,
     title: "Clinical Judgment You Can Trust",
     description:
-      "Our DVM background means we catch potential compliance issues that non-veterinarians simply don't see.",
+      "Our DVM background means we catch potential compliance issues that non-veterinarians simply don't see—and we understand the risk and importance of a successfully prepared health certificate.",
   },
   {
     icon: GraduationCap,

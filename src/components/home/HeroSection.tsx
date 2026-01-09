@@ -42,7 +42,7 @@ const HeroSection = () => {
             transition={{ duration: 0.5, delay: 0.2 }}
             className="text-lg md:text-xl text-muted-foreground mb-8 max-w-2xl mx-auto"
           >
-            The only veterinarian-owned export certificate service. We handle compliance review, documentation prep, and USDA endorsement coordination—so you can focus on patient care.
+            A veterinarian-owned export certificate service. We handle compliance review, documentation prep, and USDA endorsement coordination—so you can focus on patient care.
           </motion.p>
 
           <motion.div
@@ -82,7 +82,7 @@ const HeroSection = () => {
             </div>
             <div className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-accent" />
-              14+ Destination Countries
+              30+ Destination Countries
             </div>
           </motion.div>
 
