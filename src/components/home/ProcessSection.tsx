@@ -18,7 +18,7 @@ const steps = [
     icon: Stamp,
     step: "03",
     title: "USDA Endorsement",
-    description: "We coordinate endorsement scheduling, prepare final certificates, and return completed documents ready for client handoff.",
+    description: "We prepare final drafts and upload to VEHCS so DVMs can focus on patient care, ensuring animals are healthy and fit to travel, then can sign and submit for endorsement.",
   },
 ];
 

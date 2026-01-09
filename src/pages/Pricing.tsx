@@ -8,9 +8,9 @@ import { SEO } from "@/components/SEO";
 
 const pricingTiers = [
   {
-    name: "Per Case",
+    name: "Tier 1",
     price: "$75",
-    description: "Standard export certificate support",
+    description: "Standard destination countries",
     features: [
       "Single destination country",
       "Compliance review & gap analysis",
@@ -22,9 +22,9 @@ const pricingTiers = [
     highlighted: false,
   },
   {
-    name: "Complex Destinations",
+    name: "Tier 2",
     price: "$125",
-    description: "EU, UK, Japan, Australia & high-requirement countries",
+    description: "Complex destination countries",
     features: [
       "Multi-step compliance protocols",
       "Titer test verification",
@@ -36,9 +36,9 @@ const pricingTiers = [
     highlighted: true,
   },
   {
-    name: "Volume Partnership",
+    name: "Tier 3",
     price: "Custom",
-    description: "For practices with 10+ cases per month",
+    description: "Volume partnership pricing",
     features: [
       "Dedicated account support",
       "Discounted per-case rates",

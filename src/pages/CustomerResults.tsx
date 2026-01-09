@@ -603,40 +603,20 @@ const CustomerResults = () => {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="grid sm:grid-cols-2 gap-4">
-                  <div className="p-4 rounded-lg border-2 border-dashed hover:border-primary/50 transition-colors">
-                    <div className="flex items-start gap-3">
-                      <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center">
-                        <FileText className="h-6 w-6 text-primary" />
-                      </div>
-                      <div className="flex-1">
-                        <h4 className="font-semibold text-foreground">Health Certificate Draft</h4>
-                        <p className="text-sm text-muted-foreground mt-1">
-                          Pre-filled with your pet&apos;s information. Missing fields highlighted.
-                        </p>
-                        <Button variant="outline" size="sm" className="mt-3" onClick={handleDownload}>
-                          <Download className="h-4 w-4 mr-2" />
-                          Download PDF
-                        </Button>
-                      </div>
+                <div className="p-4 rounded-lg border-2 border-dashed hover:border-primary/50 transition-colors">
+                  <div className="flex items-start gap-3">
+                    <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center">
+                      <ClipboardCheck className="h-6 w-6 text-primary" />
                     </div>
-                  </div>
-
-                  <div className="p-4 rounded-lg border-2 border-dashed hover:border-primary/50 transition-colors">
-                    <div className="flex items-start gap-3">
-                      <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center">
-                        <ClipboardCheck className="h-6 w-6 text-primary" />
-                      </div>
-                      <div className="flex-1">
-                        <h4 className="font-semibold text-foreground">Requirements Checklist</h4>
-                        <p className="text-sm text-muted-foreground mt-1">
-                          Complete checklist for {submission.destinationCountry} travel requirements.
-                        </p>
-                        <Button variant="outline" size="sm" className="mt-3" onClick={handleDownload}>
-                          <Download className="h-4 w-4 mr-2" />
-                          Download PDF
-                        </Button>
-                      </div>
+                    <div className="flex-1">
+                      <h4 className="font-semibold text-foreground">Requirements Checklist</h4>
+                      <p className="text-sm text-muted-foreground mt-1">
+                        Complete checklist for {submission.destinationCountry} travel requirements.
+                      </p>
+                      <Button variant="outline" size="sm" className="mt-3" onClick={handleDownload}>
+                        <Download className="h-4 w-4 mr-2" />
+                        Download PDF
+                      </Button>
                     </div>
                   </div>
                 </div>
