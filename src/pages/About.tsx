@@ -27,9 +27,10 @@ const About = () => {
   return (
     <div className="min-h-screen flex flex-col">
       <SEO
-        title="About Dr. Susan Edler, DVM | Wanderwoof"
-        description="Dr. Susan Edler is a USDA-accredited veterinarian specializing in international pet travel certification with 12+ years of clinical experience."
+        title="About Dr. Susan Edler, DVM"
+        description="Dr. Susan Edler is a USDA-accredited veterinarian specializing in international pet travel certification with 12+ years of clinical experience across dogs, cats, livestock, and exotic animals."
         canonical="/about"
+        keywords="Dr Susan Edler, DVM, veterinarian pet travel, USDA accredited vet, international pet health certificates, mixed animal veterinarian"
       />
       <Header />
       <main id="main-content" className="flex-1 pt-24 pb-20" role="main">
@@ -48,6 +49,10 @@ const About = () => {
                     src={drSusanPhoto} 
                     alt="Dr. Susan Edler with a goat patient" 
                     className="w-full h-full object-cover"
+                    loading="eager"
+                    decoding="async"
+                    width={400}
+                    height={400}
                   />
                 </div>
               </div>

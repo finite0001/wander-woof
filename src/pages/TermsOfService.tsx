@@ -6,8 +6,10 @@ const TermsOfService = () => {
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <SEO 
-        title="Terms of Service | Wanderwoof" 
-        description="Terms of Service for Wanderwoof pet travel documentation services."
+        title="Terms of Service" 
+        description="Terms of Service for Wanderwoof pet travel documentation services. Understand your rights and responsibilities."
+        canonical="/terms"
+        noIndex={true}
       />
       <Header />
       

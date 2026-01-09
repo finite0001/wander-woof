@@ -78,9 +78,10 @@ const Contact = () => {
     return (
       <div className="min-h-screen flex flex-col">
         <SEO
-          title="Contact Us | Wanderwoof"
-          description="Get in touch with Dr. Susan Edler and the Wanderwoof team for questions about international pet travel certification."
+          title="Contact Us"
+          description="Get in touch with Dr. Susan Edler and the Wanderwoof team for questions about international pet travel certification. Response within 24-48 hours."
           canonical="/contact"
+          keywords="contact Wanderwoof, pet travel questions, veterinary travel support, USDA certificate help"
         />
         <Header />
         <main id="main-content" className="flex-1 pt-24 pb-20" role="main">
@@ -109,9 +110,10 @@ const Contact = () => {
   return (
     <div className="min-h-screen flex flex-col">
       <SEO
-        title="Contact Us | Wanderwoof"
-        description="Get in touch with Dr. Susan Edler and the Wanderwoof team for questions about international pet travel certification."
+        title="Contact Us"
+        description="Get in touch with Dr. Susan Edler and the Wanderwoof team for questions about international pet travel certification. Response within 24-48 hours."
         canonical="/contact"
+        keywords="contact Wanderwoof, pet travel questions, veterinary travel support, USDA certificate help"
       />
       <Header />
       <main id="main-content" className="flex-1 pt-24 pb-20" role="main">
