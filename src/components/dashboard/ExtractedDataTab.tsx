@@ -24,6 +24,8 @@ import {
   ClipboardCheck,
   Calendar,
   MapPin,
+  ChevronDown,
+  ChevronUp,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -131,6 +133,7 @@ interface EditableFieldProps {
 function EditableField({ label, field, onSave, onVerify, type = "text", highlightLowConfidence = true }: EditableFieldProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [editValue, setEditValue] = useState(String(field.value));
+  const [isHovered, setIsHovered] = useState(false);
 
   const confidence = confidenceConfig[field.confidence];
   const needsAttention = highlightLowConfidence && field.confidence === "low" && !field.verified;
@@ -154,84 +157,60 @@ function EditableField({ label, field, onSave, onVerify, type = "text", highligh
   return (
     <motion.div 
       className={cn(
-        "p-3 rounded-lg border transition-all",
+        "px-2.5 py-2 rounded-md border transition-all group",
         needsAttention 
-          ? "bg-red-50 dark:bg-red-900/10 border-red-200 dark:border-red-800 ring-1 ring-red-200 dark:ring-red-800" 
-          : "bg-muted/30 border-transparent hover:border-border"
+          ? "bg-red-50 dark:bg-red-900/10 border-red-200 dark:border-red-800" 
+          : "bg-muted/20 border-transparent hover:bg-muted/40"
       )}
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.2 }}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
     >
-      <div className="flex items-start justify-between gap-2 mb-1">
-        <div className="flex items-center gap-2">
-          <span className="text-xs text-muted-foreground uppercase tracking-wide">{label}</span>
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-1.5 min-w-0 flex-1">
+          <span className="text-[11px] text-muted-foreground uppercase tracking-wide shrink-0">{label}</span>
           <Tooltip>
             <TooltipTrigger asChild>
-              <Badge 
-                variant="outline" 
-                className={cn(
-                  "text-xs px-1.5 py-0 gap-1 cursor-help", 
-                  confidence.color,
-                  confidence.bgColor,
-                  confidence.borderColor
-                )}
-              >
+              <span className={cn("shrink-0", confidence.color)}>
                 {confidence.icon}
-                {confidence.label}
-              </Badge>
+              </span>
             </TooltipTrigger>
-            <TooltipContent>
-              <p className="font-medium">Confidence: {confidence.label}</p>
-              <p className="text-xs text-muted-foreground">
-                {field.confidence === "high" && "Clearly readable, unambiguous data"}
-                {field.confidence === "medium" && "Partially readable, may need verification"}
-                {field.confidence === "low" && "Unclear or inferred, verification required"}
-              </p>
+            <TooltipContent side="top" className="text-xs">
+              {confidence.label} confidence
             </TooltipContent>
           </Tooltip>
+          {field.verified && (
+            <BadgeCheck className="h-3 w-3 text-emerald-600 shrink-0" />
+          )}
           {needsAttention && (
-            <Badge variant="destructive" className="text-xs px-1.5 py-0 animate-pulse">
-              <Zap className="h-3 w-3 mr-1" />
-              Needs Review
-            </Badge>
+            <Zap className="h-3 w-3 text-red-500 animate-pulse shrink-0" />
           )}
         </div>
-        <div className="flex items-center gap-1">
-          {field.verified ? (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Badge variant="outline" className="text-xs px-1.5 py-0 text-emerald-600 border-emerald-300 bg-emerald-50 dark:bg-emerald-900/20">
-                  <BadgeCheck className="h-3 w-3 mr-1" />
-                  Verified
-                </Badge>
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>Verified by {field.verifiedBy}</p>
-                <p className="text-xs text-muted-foreground">
-                  {field.verifiedAt && format(field.verifiedAt, "MMM d, yyyy 'at' h:mm a")}
-                </p>
-              </TooltipContent>
-            </Tooltip>
-          ) : (
+        
+        {/* Hover-only action buttons */}
+        <div className={cn(
+          "flex items-center gap-0.5 transition-opacity",
+          isHovered || isEditing ? "opacity-100" : "opacity-0"
+        )}>
+          {!field.verified && !isEditing && (
             <Button
               variant="ghost"
               size="sm"
-              className="h-6 px-2 text-xs"
+              className="h-5 px-1.5 text-[10px]"
               onClick={handleVerify}
             >
-              <CheckCircle className="h-3 w-3 mr-1" />
-              Verify
+              <CheckCircle className="h-2.5 w-2.5" />
             </Button>
           )}
           {!isEditing && (
             <Button
               variant="ghost"
               size="sm"
-              className="h-6 w-6 p-0"
+              className="h-5 w-5 p-0"
               onClick={() => setIsEditing(true)}
             >
-              <Edit2 className="h-3 w-3" />
+              <Edit2 className="h-2.5 w-2.5" />
             </Button>
           )}
         </div>
@@ -241,44 +220,34 @@ function EditableField({ label, field, onSave, onVerify, type = "text", highligh
         {isEditing ? (
           <motion.div
             key="editing"
-            initial={{ opacity: 0, y: -5 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -5 }}
-            className="flex items-center gap-2 mt-2"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            className="flex items-center gap-1.5 mt-1.5"
           >
             <Input
               type={type}
               value={editValue}
               onChange={(e) => setEditValue(e.target.value)}
-              className="h-8 text-sm"
+              className="h-7 text-xs"
               autoFocus
             />
-            <Button size="sm" className="h-8 px-2" onClick={handleSave}>
-              <Save className="h-3.5 w-3.5" />
+            <Button size="sm" className="h-7 px-2" onClick={handleSave}>
+              <Save className="h-3 w-3" />
             </Button>
-            <Button size="sm" variant="ghost" className="h-8 px-2" onClick={handleCancel}>
-              <X className="h-3.5 w-3.5" />
+            <Button size="sm" variant="ghost" className="h-7 px-2" onClick={handleCancel}>
+              <X className="h-3 w-3" />
             </Button>
           </motion.div>
         ) : (
-          <motion.div
-            key="display"
-            initial={{ opacity: 0, y: 5 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 5 }}
-          >
+          <div className="mt-0.5">
             <p className={cn(
-              "font-medium text-foreground",
-              type === "date" && "font-mono"
+              "text-sm font-medium text-foreground truncate",
+              type === "date" && "font-mono text-xs"
             )}>
               {type === "date" && field.value ? format(new Date(String(field.value)), "MMM d, yyyy") : String(field.value)}
             </p>
-            <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
-              <FileText className="h-3 w-3" />
-              {field.source.filename}
-              {field.source.page && ` - Page ${field.source.page}`}
-            </p>
-          </motion.div>
+          </div>
         )}
       </AnimatePresence>
     </motion.div>
@@ -309,110 +278,97 @@ function ConfidenceSummaryCard({ stats }: { stats: ConfidenceStats }) {
   };
 
   return (
-    <Card className="bg-gradient-to-br from-primary/5 to-primary/10 border-primary/20">
-      <CardHeader className="pb-2">
-        <CardTitle className="text-base flex items-center gap-2">
-          <TrendingUp className="h-4 w-4 text-primary" />
-          Extraction Confidence
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
-        <div className="space-y-4">
-          {/* Overall Score */}
-          <div className="flex items-center gap-4">
-            <div className="text-center">
-              <motion.div 
-                className={cn("text-3xl font-bold", getScoreColor(stats.averageScore))}
-                initial={{ scale: 0 }}
-                animate={{ scale: 1 }}
-                transition={{ type: "spring", stiffness: 200 }}
-              >
-                {Math.round(stats.averageScore)}%
-              </motion.div>
-              <div className="text-xs text-muted-foreground">Overall</div>
-            </div>
-            <div className="flex-1">
-              <div className="h-2 bg-muted rounded-full overflow-hidden">
-                <motion.div 
-                  className={cn("h-full rounded-full", getProgressColor(stats.averageScore))}
-                  initial={{ width: 0 }}
-                  animate={{ width: `${stats.averageScore}%` }}
-                  transition={{ duration: 0.5, ease: "easeOut" }}
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Breakdown */}
-          <div className="grid grid-cols-4 gap-2 text-center">
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <div className="p-2 rounded-lg bg-emerald-100 dark:bg-emerald-900/30 cursor-help">
-                  <div className="text-lg font-bold text-emerald-600">{stats.high}</div>
-                  <div className="text-xs text-emerald-600/80">High</div>
-                </div>
-              </TooltipTrigger>
-              <TooltipContent>High confidence fields</TooltipContent>
-            </Tooltip>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <div className="p-2 rounded-lg bg-amber-100 dark:bg-amber-900/30 cursor-help">
-                  <div className="text-lg font-bold text-amber-600">{stats.medium}</div>
-                  <div className="text-xs text-amber-600/80">Medium</div>
-                </div>
-              </TooltipTrigger>
-              <TooltipContent>Medium confidence - verify recommended</TooltipContent>
-            </Tooltip>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <div className="p-2 rounded-lg bg-red-100 dark:bg-red-900/30 cursor-help">
-                  <div className="text-lg font-bold text-red-600">{stats.low}</div>
-                  <div className="text-xs text-red-600/80">Low</div>
-                </div>
-              </TooltipTrigger>
-              <TooltipContent>Low confidence - verification required</TooltipContent>
-            </Tooltip>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <div className="p-2 rounded-lg bg-primary/10 cursor-help">
-                  <div className="text-lg font-bold text-primary">{stats.verified}</div>
-                  <div className="text-xs text-primary/80">Verified</div>
-                </div>
-              </TooltipTrigger>
-              <TooltipContent>Fields verified by staff</TooltipContent>
-            </Tooltip>
-          </div>
+    <div className="flex items-center gap-3 p-2.5 rounded-lg bg-gradient-to-r from-primary/5 to-primary/10 border border-primary/20">
+      {/* Compact score display */}
+      <div className="flex items-center gap-2">
+        <TrendingUp className="h-4 w-4 text-primary shrink-0" />
+        <motion.span 
+          className={cn("text-lg font-bold", getScoreColor(stats.averageScore))}
+          initial={{ scale: 0.8 }}
+          animate={{ scale: 1 }}
+        >
+          {Math.round(stats.averageScore)}%
+        </motion.span>
+      </div>
+      
+      {/* Mini progress bar */}
+      <div className="flex-1 max-w-24">
+        <div className="h-1.5 bg-muted rounded-full overflow-hidden">
+          <motion.div 
+            className={cn("h-full rounded-full", getProgressColor(stats.averageScore))}
+            initial={{ width: 0 }}
+            animate={{ width: `${stats.averageScore}%` }}
+            transition={{ duration: 0.4 }}
+          />
         </div>
-      </CardContent>
-    </Card>
+      </div>
+
+      {/* Compact stat chips */}
+      <div className="flex items-center gap-1.5">
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-medium bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 cursor-help">
+              <CheckCircle className="h-2.5 w-2.5" />
+              {stats.high}
+            </span>
+          </TooltipTrigger>
+          <TooltipContent>High confidence</TooltipContent>
+        </Tooltip>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 cursor-help">
+              <Eye className="h-2.5 w-2.5" />
+              {stats.medium}
+            </span>
+          </TooltipTrigger>
+          <TooltipContent>Medium confidence</TooltipContent>
+        </Tooltip>
+        {stats.low > 0 && (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-medium bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 cursor-help">
+                <AlertTriangle className="h-2.5 w-2.5" />
+                {stats.low}
+              </span>
+            </TooltipTrigger>
+            <TooltipContent>Low confidence - needs review</TooltipContent>
+          </Tooltip>
+        )}
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-medium bg-primary/10 text-primary cursor-help">
+              <BadgeCheck className="h-2.5 w-2.5" />
+              {stats.verified}
+            </span>
+          </TooltipTrigger>
+          <TooltipContent>Verified by staff</TooltipContent>
+        </Tooltip>
+      </div>
+    </div>
   );
 }
 
 function FlaggedIssueCard({ issue }: { issue: FlaggedIssue }) {
   const severityConfig = {
-    error: { icon: <AlertCircle className="h-4 w-4" />, color: "text-red-600", bgColor: "bg-red-50 dark:bg-red-900/20", borderColor: "border-red-200 dark:border-red-800" },
-    warning: { icon: <AlertTriangle className="h-4 w-4" />, color: "text-amber-600", bgColor: "bg-amber-50 dark:bg-amber-900/20", borderColor: "border-amber-200 dark:border-amber-800" },
-    info: { icon: <Info className="h-4 w-4" />, color: "text-blue-600", bgColor: "bg-blue-50 dark:bg-blue-900/20", borderColor: "border-blue-200 dark:border-blue-800" },
+    error: { icon: <AlertCircle className="h-3.5 w-3.5" />, color: "text-red-600", bgColor: "bg-red-50 dark:bg-red-900/20", borderColor: "border-red-200 dark:border-red-800" },
+    warning: { icon: <AlertTriangle className="h-3.5 w-3.5" />, color: "text-amber-600", bgColor: "bg-amber-50 dark:bg-amber-900/20", borderColor: "border-amber-200 dark:border-amber-800" },
+    info: { icon: <Info className="h-3.5 w-3.5" />, color: "text-blue-600", bgColor: "bg-blue-50 dark:bg-blue-900/20", borderColor: "border-blue-200 dark:border-blue-800" },
   };
 
   const config = severityConfig[issue.severity];
 
   return (
     <motion.div
-      initial={{ opacity: 0, x: -10 }}
-      animate={{ opacity: 1, x: 0 }}
-      className={cn("p-4 rounded-lg border", config.bgColor, config.borderColor)}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      className={cn("px-3 py-2 rounded-md border", config.bgColor, config.borderColor)}
     >
-      <div className="flex items-start gap-3">
-        <div className={cn("mt-0.5", config.color)}>{config.icon}</div>
-        <div className="flex-1">
-          <p className={cn("font-medium", config.color)}>{issue.message}</p>
-          {issue.actionRequired && (
-            <p className="text-sm text-muted-foreground mt-1">
-              <span className="font-medium">Action:</span> {issue.actionRequired}
-            </p>
-          )}
-        </div>
+      <div className="flex items-center gap-2">
+        <div className={cn("shrink-0", config.color)}>{config.icon}</div>
+        <p className={cn("text-sm font-medium flex-1", config.color)}>{issue.message}</p>
+        {issue.actionRequired && (
+          <span className="text-xs text-muted-foreground shrink-0">→ {issue.actionRequired}</span>
+        )}
       </div>
     </motion.div>
   );
@@ -458,168 +414,134 @@ const complianceStatusConfig: Record<ComplianceStatus, {
 };
 
 function ComplianceDashboard({ result }: { result: ComplianceMatchResult }) {
+  const [showAllItems, setShowAllItems] = useState(false);
+  
   const categoryIcons: Record<string, React.ReactNode> = {
-    documentation: <FileText className="h-4 w-4" />,
-    vaccination: <Syringe className="h-4 w-4" />,
-    testing: <TestTube className="h-4 w-4" />,
-    treatment: <Syringe className="h-4 w-4" />,
-    timing: <Calendar className="h-4 w-4" />,
+    documentation: <FileText className="h-3.5 w-3.5" />,
+    vaccination: <Syringe className="h-3.5 w-3.5" />,
+    testing: <TestTube className="h-3.5 w-3.5" />,
+    treatment: <Syringe className="h-3.5 w-3.5" />,
+    timing: <Calendar className="h-3.5 w-3.5" />,
   };
 
   const overallConfig = complianceStatusConfig[result.overallStatus];
+  
+  // Filter items to show - only critical/warnings by default
+  const criticalItems = result.items.filter(i => i.status === "non_compliant" || i.status === "needs_review");
+  const compliantItems = result.items.filter(i => i.status === "compliant" || i.status === "pending" || i.status === "not_applicable");
+  const itemsToShow = showAllItems ? result.items : criticalItems;
 
   return (
-    <Card className="border-primary/20 bg-gradient-to-br from-primary/5 to-background">
-      <CardHeader className="pb-3">
-        <div className="flex items-center justify-between">
-          <CardTitle className="text-lg flex items-center gap-2">
-            <ClipboardCheck className="h-5 w-5 text-primary" />
-            Compliance Status — {result.country}
-          </CardTitle>
-          <Badge 
-            variant="outline" 
+    <Card className="border-primary/20">
+      <CardHeader className="pb-2 pt-3 px-4">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <ClipboardCheck className="h-4 w-4 text-primary" />
+            <CardTitle className="text-sm font-semibold">{result.country}</CardTitle>
+          </div>
+          <div className="flex items-center gap-2">
+            <Badge 
+              variant="outline" 
+              className={cn(
+                "text-xs px-2 py-0.5 gap-1",
+                overallConfig.color,
+                overallConfig.bgColor
+              )}
+            >
+              {overallConfig.icon}
+              {overallConfig.label}
+            </Badge>
+            <span className="text-xs font-medium">{result.completionPercentage}%</span>
+          </div>
+        </div>
+        {/* Compact progress bar */}
+        <div className="h-1 bg-muted rounded-full overflow-hidden mt-2">
+          <motion.div 
             className={cn(
-              "text-sm px-3 py-1 gap-1.5",
-              overallConfig.color,
-              overallConfig.bgColor
+              "h-full rounded-full",
+              result.completionPercentage >= 80 ? "bg-emerald-500" :
+              result.completionPercentage >= 50 ? "bg-amber-500" : "bg-red-500"
             )}
-          >
-            {overallConfig.icon}
-            {overallConfig.label}
-          </Badge>
+            initial={{ width: 0 }}
+            animate={{ width: `${result.completionPercentage}%` }}
+            transition={{ duration: 0.4 }}
+          />
         </div>
       </CardHeader>
-      <CardContent className="space-y-4">
-        {/* Progress Bar */}
-        <div className="space-y-2">
-          <div className="flex items-center justify-between text-sm">
-            <span className="text-muted-foreground">Completion</span>
-            <span className="font-medium">{result.completionPercentage}%</span>
-          </div>
-          <div className="h-2 bg-muted rounded-full overflow-hidden">
-            <motion.div 
-              className={cn(
-                "h-full rounded-full",
-                result.completionPercentage >= 80 ? "bg-emerald-500" :
-                result.completionPercentage >= 50 ? "bg-amber-500" : "bg-red-500"
-              )}
-              initial={{ width: 0 }}
-              animate={{ width: `${result.completionPercentage}%` }}
-              transition={{ duration: 0.5, ease: "easeOut" }}
-            />
-          </div>
-        </div>
-
-        {/* Critical Blockers */}
+      <CardContent className="px-4 pb-3 pt-0 space-y-2">
+        {/* Critical Blockers - Compact */}
         {result.criticalBlockers.length > 0 && (
-          <div className="p-3 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800">
-            <div className="flex items-center gap-2 text-red-600 font-medium mb-2">
-              <AlertCircle className="h-4 w-4" />
-              {result.criticalBlockers.length} Critical Blocker{result.criticalBlockers.length > 1 ? 's' : ''}
+          <div className="p-2 rounded-md bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800">
+            <div className="flex items-center gap-1.5 text-red-600 text-xs font-medium">
+              <AlertCircle className="h-3 w-3" />
+              {result.criticalBlockers.length} Blocker{result.criticalBlockers.length > 1 ? 's' : ''}
             </div>
-            <div className="space-y-1">
-              {result.criticalBlockers.map((blocker) => (
-                <div key={blocker.id} className="text-sm text-red-600 dark:text-red-400">
-                  • {blocker.requirement}: {blocker.details}
+            <div className="mt-1 space-y-0.5">
+              {result.criticalBlockers.slice(0, 2).map((blocker) => (
+                <div key={blocker.id} className="text-xs text-red-600 dark:text-red-400 truncate">
+                  • {blocker.requirement}
                 </div>
               ))}
             </div>
           </div>
         )}
 
-        {/* Upcoming Deadlines */}
-        {result.upcomingDeadlines.length > 0 && (
-          <div className="p-3 rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800">
-            <div className="flex items-center gap-2 text-amber-600 font-medium mb-2">
-              <Calendar className="h-4 w-4" />
-              Upcoming Deadlines
-            </div>
-            <div className="space-y-1">
-              {result.upcomingDeadlines.slice(0, 3).map((item) => (
-                <div key={item.id} className="text-sm text-amber-700 dark:text-amber-400 flex items-center gap-2">
-                  <span className="font-medium">{item.requirement}:</span>
-                  {item.dueDate && format(item.dueDate, "MMM d, yyyy")}
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Compliance Items Grid */}
-        <div className="grid gap-2">
-          {result.items.map((item) => {
-            const statusConfig = complianceStatusConfig[item.status];
-            const categoryIcon = categoryIcons[item.category] || <FileText className="h-4 w-4" />;
-            
-            return (
-              <motion.div
-                key={item.id}
-                initial={{ opacity: 0, y: 5 }}
-                animate={{ opacity: 1, y: 0 }}
-                className={cn(
-                  "p-3 rounded-lg border transition-all",
-                  item.status === "compliant" && "bg-emerald-50/50 dark:bg-emerald-900/10 border-emerald-200 dark:border-emerald-800",
-                  item.status === "non_compliant" && "bg-red-50/50 dark:bg-red-900/10 border-red-200 dark:border-red-800",
-                  item.status === "needs_review" && "bg-amber-50/50 dark:bg-amber-900/10 border-amber-200 dark:border-amber-800",
-                  item.status === "pending" && "bg-muted/30 border-border",
-                  item.status === "not_applicable" && "bg-muted/30 border-border opacity-60"
-                )}
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-start gap-3 flex-1">
-                    <div className={cn("mt-0.5", statusConfig.color)}>
-                      {categoryIcon}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 mb-1">
-                        <span className="font-medium text-sm text-foreground">
-                          {item.requirement}
-                        </span>
-                        <Badge 
-                          variant="outline" 
-                          className={cn(
-                            "text-xs px-1.5 py-0 gap-1",
-                            statusConfig.color,
-                            statusConfig.bgColor
-                          )}
-                        >
-                          {statusConfig.icon}
-                          {statusConfig.label}
-                        </Badge>
-                      </div>
-                      <p className="text-sm text-muted-foreground">
-                        {item.details}
-                      </p>
-                      {item.extractedValue && (
-                        <p className="text-xs text-muted-foreground mt-1">
-                          <span className="font-medium">Extracted:</span> {item.extractedValue}
-                        </p>
-                      )}
-                      {item.actionRequired && (
-                        <p className="text-xs text-amber-600 dark:text-amber-400 mt-1 flex items-center gap-1">
-                          <AlertTriangle className="h-3 w-3" />
-                          {item.actionRequired}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                  {item.dueDate && (
-                    <div className="text-right shrink-0">
-                      <div className="text-xs text-muted-foreground">Due</div>
-                      <div className="text-xs font-medium">
-                        {format(item.dueDate, "MMM d")}
-                      </div>
-                    </div>
+        {/* Compact Compliance Items - only show critical by default */}
+        {itemsToShow.length > 0 && (
+          <div className="space-y-1">
+            {itemsToShow.map((item) => {
+              const statusConfig = complianceStatusConfig[item.status];
+              const categoryIcon = categoryIcons[item.category] || <FileText className="h-3.5 w-3.5" />;
+              
+              return (
+                <div
+                  key={item.id}
+                  className={cn(
+                    "flex items-center gap-2 px-2 py-1.5 rounded-md text-xs",
+                    item.status === "compliant" && "bg-emerald-50/50 dark:bg-emerald-900/10",
+                    item.status === "non_compliant" && "bg-red-50/50 dark:bg-red-900/10",
+                    item.status === "needs_review" && "bg-amber-50/50 dark:bg-amber-900/10",
+                    (item.status === "pending" || item.status === "not_applicable") && "bg-muted/30 opacity-60"
                   )}
+                >
+                  <span className={cn("shrink-0", statusConfig.color)}>
+                    {categoryIcon}
+                  </span>
+                  <span className="flex-1 truncate font-medium">{item.requirement}</span>
+                  <span className={cn("shrink-0", statusConfig.color)}>
+                    {statusConfig.icon}
+                  </span>
                 </div>
-              </motion.div>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
+        )}
 
-        <div className="text-xs text-muted-foreground flex items-center gap-1 pt-2 border-t">
-          <Clock className="h-3 w-3" />
-          Last checked: {format(result.lastChecked, "MMM d, yyyy 'at' h:mm a")}
+        {/* Toggle to show all items */}
+        {compliantItems.length > 0 && (
+          <Button
+            variant="ghost"
+            size="sm"
+            className="w-full h-7 text-xs text-muted-foreground"
+            onClick={() => setShowAllItems(!showAllItems)}
+          >
+            {showAllItems ? (
+              <>
+                <ChevronUp className="h-3 w-3 mr-1" />
+                Hide {compliantItems.length} compliant items
+              </>
+            ) : (
+              <>
+                <ChevronDown className="h-3 w-3 mr-1" />
+                Show {compliantItems.length} more items
+              </>
+            )}
+          </Button>
+        )}
+
+        <div className="text-[10px] text-muted-foreground flex items-center gap-1 pt-1 border-t">
+          <Clock className="h-2.5 w-2.5" />
+          {format(result.lastChecked, "MMM d 'at' h:mm a")}
         </div>
       </CardContent>
     </Card>
