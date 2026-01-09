@@ -67,9 +67,10 @@ const Pricing = () => {
   return (
     <div className="min-h-screen flex flex-col">
       <SEO 
-        title="Pricing for Veterinary Practices | Wanderwoof"
-        description="Transparent per-case pricing for USDA export certificate support. Standard destinations starting at $75, complex destinations at $125."
+        title="Pricing for Veterinary Practices"
+        description="Transparent per-case pricing for USDA export certificate support. Standard destinations starting at $75, complex destinations at $125. No hidden fees."
         canonical="/pricing"
+        keywords="pet travel certificate cost, USDA health certificate price, international pet travel pricing, veterinary export certificate fees"
       />
       <Header />
       <main id="main-content" className="flex-1 pt-24 pb-20" role="main">

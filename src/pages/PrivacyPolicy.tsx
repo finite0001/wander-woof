@@ -6,8 +6,10 @@ const PrivacyPolicy = () => {
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <SEO 
-        title="Privacy Policy | Wanderwoof" 
-        description="Privacy Policy for Wanderwoof pet travel documentation services."
+        title="Privacy Policy" 
+        description="Privacy Policy for Wanderwoof pet travel documentation services. Learn how we protect your personal information and pet data."
+        canonical="/privacy"
+        noIndex={true}
       />
       <Header />
       

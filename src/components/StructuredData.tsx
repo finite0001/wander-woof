@@ -209,13 +209,13 @@ const websiteSchema = {
 };
 
 interface StructuredDataProps {
-  page?: "home" | "about" | "pricing" | "contact" | "faq";
+  page?: "home" | "about" | "pricing" | "contact" | "faq" | "services";
 }
 
 export function StructuredData({ page = "home" }: StructuredDataProps) {
   const schemas: object[] = [websiteSchema, organizationSchema];
 
-  if (page === "home") {
+  if (page === "home" || page === "services") {
     schemas.push(serviceSchema, faqSchema);
   }
 
@@ -227,11 +227,25 @@ export function StructuredData({ page = "home" }: StructuredDataProps) {
     schemas.push(serviceSchema);
   }
 
-  if (page === "faq" || page === "home") {
-    // FAQ already included for home
-    if (page === "faq") {
-      schemas.push(faqSchema);
-    }
+  if (page === "faq") {
+    schemas.push(faqSchema);
+  }
+
+  if (page === "contact") {
+    // Add LocalBusiness schema for contact page
+    schemas.push({
+      "@context": "https://schema.org",
+      "@type": "LocalBusiness",
+      "@id": `${SITE_URL}/contact#localbusiness`,
+      name: "Wanderwoof Pet Travel",
+      email: "hello@wanderwoof.com",
+      address: {
+        "@type": "PostalAddress",
+        addressCountry: "US",
+        addressRegion: "CO"
+      },
+      areaServed: "United States"
+    });
   }
 
   return (

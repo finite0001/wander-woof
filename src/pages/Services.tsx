@@ -11,6 +11,7 @@ const Services = () => {
         title="Pet Travel Certification Services"
         description="Comprehensive international pet travel certification services. USDA export health certificates, compliance review, documentation preparation, and endorsement coordination for 30+ countries."
         canonical="/services"
+        keywords="pet travel services, USDA export certificate, international pet documentation, veterinary travel support, pet health certificate, dog cat travel abroad"
       />
       <StructuredData page="home" />
       <Header />

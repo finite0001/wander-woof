@@ -97,6 +97,11 @@ const HeroSection = () => {
               src={heroIllustration}
               alt="Dog and cat with pet passports ready for international travel"
               className="w-full h-auto rounded-2xl shadow-lg"
+              loading="eager"
+              decoding="async"
+              fetchPriority="high"
+              width={768}
+              height={512}
             />
           </motion.div>
         </div>
