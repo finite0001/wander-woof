@@ -5,6 +5,7 @@ import Footer from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
 import { SEO } from "@/components/SEO";
 import { Link } from "react-router-dom";
+import drSusanPhoto from "@/assets/dr-susan-edler.jpeg";
 
 const credentials = [
   { label: "DVM", value: "The Ohio State University" },
@@ -41,15 +42,13 @@ const About = () => {
               transition={{ duration: 0.5 }}
               className="grid md:grid-cols-3 gap-8 mb-16"
             >
-              {/* Photo Placeholder */}
               <div className="md:col-span-1">
-                <div className="aspect-square rounded-2xl bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center shadow-card">
-                  <div className="text-center p-6">
-                    <div className="w-24 h-24 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4">
-                      <GraduationCap className="w-12 h-12 text-primary" />
-                    </div>
-                    <p className="text-sm text-muted-foreground">Professional photo</p>
-                  </div>
+                <div className="aspect-square rounded-2xl overflow-hidden shadow-card">
+                  <img 
+                    src={drSusanPhoto} 
+                    alt="Dr. Susan Edler with a goat patient" 
+                    className="w-full h-full object-cover"
+                  />
                 </div>
               </div>
 
