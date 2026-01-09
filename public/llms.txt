@@ -1,0 +1,69 @@
+# Wanderwoof Pet Travel
+
+> Veterinarian-owned international pet travel certification service
+
+## About Wanderwoof
+
+Wanderwoof is a veterinarian-owned and operated service specializing in international pet and livestock travel certification. Founded by Dr. Susan Edler, DVM, MPH, we provide comprehensive export health certificate preparation, compliance review, and USDA endorsement coordination for veterinary practices and pet owners.
+
+## Founder
+
+Dr. Susan Edler, DVM, MPH
+- Doctor of Veterinary Medicine
+- Master's in Public Health (Epidemiology, Disease Prevention, Regulatory Compliance)
+- Licensed in New York, Colorado, Nevada, and California
+- 10+ years clinical experience with dogs, cats, livestock, and exotic animals
+
+## Services
+
+### Pet Travel Certification
+We handle the complex paperwork and compliance requirements for international pet travel, including:
+- Compliance review and gap analysis
+- Documentation preparation
+- USDA endorsement coordination via VEHCS
+- Rabies titer (FAVN/RNATT) test coordination
+- Import permit assistance for high-requirement destinations
+
+### Supported Species
+- Dogs and cats
+- Livestock (cows, goats, pigs, bison)
+- Exotic animals (camels, wallabies)
+
+### Destination Countries
+
+#### Tier 1 - Standard Destinations ($75)
+Canada, Mexico, Costa Rica, France, Germany, Spain, Ireland, Italy, Netherlands, Belgium, Austria, Portugal, Greece, Sweden, Norway, Denmark, Finland, Switzerland
+
+#### Tier 2 - Complex Destinations ($125)
+United Kingdom, China, Philippines, Thailand, South Korea, Taiwan, Hong Kong, Israel, United Arab Emirates, South Africa
+
+#### Tier 3 - High-Complexity Destinations ($200+)
+Australia, New Zealand, Japan, Singapore, Hawaii (returning pets)
+
+## Process
+
+1. Submit Case - Upload pet records and travel details
+2. Compliance Review - AI-assisted analysis with DVM verification
+3. Gap Analysis - Identify missing documentation or timing issues
+4. Travel Exam & Health Certificate - Coordinate with local veterinarian
+5. USDA Endorsement - Submit via VEHCS for federal endorsement
+
+## Contact
+
+Website: https://wanderwoof.com
+Email: hello@wanderwoof.com
+
+## Key Facts
+
+- Every case reviewed by USDA-accredited DVM
+- 500+ certificates endorsed
+- 30+ countries supported
+- Health certificates valid for 30 days from exam date
+- Pets must enter EU within 10 days of USDA endorsement
+
+## For Veterinary Practices
+
+We partner with veterinary practices to handle the administrative burden of international pet travel certification, allowing practices to:
+- Save 2+ hours per case on paperwork
+- Reduce compliance risk with expert review
+- Access DVM-to-DVM support for complex cases

@@ -18,6 +18,7 @@ const Footer = () => {
           </p>
 
           <div className="flex items-center gap-4 text-sm text-muted-foreground">
+            <Link to="/services" className="hover:text-foreground transition-colors">Services</Link>
             <Link to="/privacy" className="hover:text-foreground transition-colors">Privacy Policy</Link>
             <Link to="/terms" className="hover:text-foreground transition-colors">Terms of Service</Link>
           </div>

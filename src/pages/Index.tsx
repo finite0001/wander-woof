@@ -10,11 +10,13 @@ import TestimonialsSection from "@/components/home/TestimonialsSection";
 import FAQSection from "@/components/home/FAQSection";
 import CTASection from "@/components/home/CTASection";
 import { SEO } from "@/components/SEO";
+import { StructuredData } from "@/components/StructuredData";
 
 const Index = () => {
   return (
     <div className="min-h-screen flex flex-col">
       <SEO canonical="/" />
+      <StructuredData page="home" />
       <Header />
       <main id="main-content" className="flex-1" role="main">
         <HeroSection />
