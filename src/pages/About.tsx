@@ -7,19 +7,19 @@ import { SEO } from "@/components/SEO";
 import { Link } from "react-router-dom";
 
 const credentials = [
-  { label: "DVM", value: "The Ohio State University, 2014" },
-  { label: "USDA Accredited", value: "Federal Accreditation in NY, CA, and CO" },
-  { label: "License", value: "NY, CA, NV, and CO" },
-  { label: "Practice", value: "10+ Years Clinical Experience" },
+  { label: "DVM", value: "The Ohio State University" },
+  { label: "MPH", value: "Master's in Public Health" },
+  { label: "Licensed", value: "NY, CO, NV, CA" },
+  { label: "Experience", value: "10+ Years Clinical Practice" },
 ];
 
 const specializations = [
-  "International Pet Travel Certification",
+  "Dogs, Cats & Companion Animals",
+  "Livestock (Cows, Goats, Pigs, Bison)",
+  "Exotic Animals (Camels, Wallabies)",
   "USDA Export Health Certificates",
-  "EU Pet Passport Requirements",
   "Rabies Titer (FAVN/RNATT) Coordination",
   "High-Requirement Destinations (Japan, Australia, UK)",
-  "Multi-Species Export Documentation",
 ];
 
 const About = () => {
@@ -59,7 +59,7 @@ const About = () => {
                   Dr. Susan Edler, DVM
                 </h1>
                 <p className="text-lg text-primary font-medium mb-4">
-                  USDA-Accredited Veterinarian
+                  Mixed Animal Veterinarian • MPH
                 </p>
                 <div className="flex flex-wrap gap-4 text-sm text-muted-foreground mb-6">
                   <span className="flex items-center gap-1">
@@ -72,18 +72,25 @@ const About = () => {
                   </span>
                 </div>
                 <p className="text-muted-foreground leading-relaxed mb-6">
-                  Dr. Edler founded Wanderwoof to help veterinary practices navigate the 
-                  complex requirements of international pet travel. With over a decade of 
-                  clinical experience and specialized training in USDA export protocols, 
-                  she provides reliable, efficient certificate support that reduces 
-                  administrative burden for referring practices.
+                  Dr. Susan Edler is a mixed animal veterinarian with over a decade of 
+                  experience providing thoughtful, detail-oriented care to a wide range 
+                  of species—from dogs and cats to livestock and exotic animals, including 
+                  cows, goats, pigs, bison, camels, and even wallabies.
+                </p>
+                <p className="text-muted-foreground leading-relaxed mb-6">
+                  With a Master's degree in Public Health completed prior to veterinary 
+                  school, Dr. Edler brings a strong foundation in epidemiology, disease 
+                  prevention, and regulatory compliance to every case. This experience, 
+                  combined with years of clinical practice, allows her and her team to 
+                  anticipate challenges and guide clients through even the most complex 
+                  animal travel requirements.
                 </p>
                 <p className="text-muted-foreground leading-relaxed">
-                  Her practice focuses exclusively on export health certification, ensuring 
-                  deep expertise in destination-specific requirements, timing protocols, 
-                  and USDA endorsement procedures. This specialization allows referring 
-                  veterinarians to confidently delegate complex international cases while 
-                  maintaining compliance.
+                  Dr. Edler founded Wanderwoof Pet Travel to offer a seamless, personalized 
+                  approach to pet and livestock travel. Her goal is to remove uncertainty 
+                  and stress from the process by providing clear guidance, meticulous 
+                  preparation, and personalized support—ensuring every animal's journey 
+                  is safe, comfortable, and fully compliant from start to finish.
                 </p>
               </div>
             </motion.div>
