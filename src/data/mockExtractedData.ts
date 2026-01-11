@@ -88,6 +88,118 @@ export interface ExtractedMedicalData {
 
 // Mock extracted data for different submissions
 export const mockExtractedData: Record<string, ExtractedMedicalData> = {
+  // HENRY RABBAT - Real Brazil Export Case
+  "sub-henry": {
+    microchip: {
+      number: {
+        value: "900215001362498",
+        confidence: "high",
+        source: { filename: "Rabies_Certificate_-_Henry.pdf", page: 1 },
+        verified: true,
+        verifiedBy: "Dr. Kevin McEvilly",
+        verifiedAt: new Date("2025-05-09"),
+      },
+      implantDate: {
+        value: "2020-12-09", // Approximately when dog was young (4 years 4 months old on May 2025)
+        confidence: "medium",
+        source: { filename: "Medical_Records_-_Henry.pdf", page: 1 },
+        verified: false,
+      },
+    },
+    rabiesVaccination: {
+      date: {
+        value: "2025-05-09",
+        confidence: "high",
+        source: { filename: "Rabies_Certificate_-_Henry.pdf", page: 1 },
+        verified: true,
+        verifiedBy: "Dr. Kevin McEvilly",
+        verifiedAt: new Date("2025-05-09"),
+      },
+      lotNumber: {
+        value: "18635",
+        confidence: "high",
+        source: { filename: "Rabies_Certificate_-_Henry.pdf", page: 1 },
+        verified: true,
+        verifiedBy: "Dr. Kevin McEvilly",
+        verifiedAt: new Date("2025-05-09"),
+      },
+      manufacturer: {
+        value: "Boehringer Ingelheim - Imrab 3 TF",
+        confidence: "high",
+        source: { filename: "Rabies_Certificate_-_Henry.pdf", page: 1 },
+        verified: true,
+        verifiedBy: "Dr. Kevin McEvilly",
+        verifiedAt: new Date("2025-05-09"),
+      },
+      expirationDate: {
+        value: "2028-05-08",
+        confidence: "high",
+        source: { filename: "Rabies_Certificate_-_Henry.pdf", page: 1 },
+        verified: true,
+        verifiedBy: "Dr. Kevin McEvilly",
+        verifiedAt: new Date("2025-05-09"),
+      },
+      signatureStatus: "legible",
+      type: "booster",
+    },
+    coreVaccines: [
+      {
+        name: "DHPP",
+        date: {
+          value: "2024-10-15", // Estimated based on typical annual vaccination
+          confidence: "medium",
+          source: { filename: "Medical_Records_-_Henry.pdf", page: 1 },
+          verified: false,
+        },
+        status: "up_to_date",
+      },
+    ],
+    otherVaccines: [
+      {
+        name: "Bordetella",
+        date: {
+          value: "2024-10-15",
+          confidence: "medium",
+          source: { filename: "Medical_Records_-_Henry.pdf", page: 1 },
+          verified: false,
+        },
+        required: false,
+        status: "up_to_date",
+      },
+    ],
+    flaggedIssues: [
+      {
+        id: "henry-info-1",
+        severity: "info",
+        message: "3-year rabies vaccine valid until 2028 - COMPLIANT for Brazil entry",
+        field: "rabiesVaccination",
+      },
+      {
+        id: "henry-info-2",
+        severity: "info",
+        message: "Cabin travel confirmed - pet weight 7.82 lbs qualifies for in-cabin transport",
+      },
+      {
+        id: "henry-info-3",
+        severity: "info",
+        message: "Permanent relocation to São Paulo, Brazil - destination address verified",
+      },
+      {
+        id: "henry-warning-1",
+        severity: "warning",
+        message: "Recent skin condition (superficial dermatitis) treated in May 2025 - confirm resolution before travel",
+        actionRequired: "Ensure skin condition is documented as resolved on health certificate",
+      },
+      {
+        id: "henry-warning-2",
+        severity: "warning",
+        message: "Bilateral medial patellar luxation noted (Grade 2/4 LH, 3/4 RH) - may require veterinary clearance for travel",
+        actionRequired: "Document orthopedic condition and fitness for travel on health certificate",
+      },
+    ],
+    lastProcessed: new Date("2025-09-12"),
+  },
+
   // COCONUT RUFF - Real Australia Export Case
   "sub-coconut": {
     microchip: {

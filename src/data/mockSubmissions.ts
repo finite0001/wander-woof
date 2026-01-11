@@ -30,6 +30,34 @@ export interface MockSubmission {
 }
 
 export const mockSubmissions: MockSubmission[] = [
+  // Real case: Henry Rabbat - Brazil export (simpler destination, cabin travel)
+  {
+    id: "sub-henry",
+    petName: "Henry",
+    petSpecies: "Dog",
+    petBreed: "Pomeranian",
+    ownerName: "Carolina de Oliveira Assis Rabbat",
+    ownerEmail: "carolina.rabbat@email.com",
+    ownerPhone: "+1 (857) 333-8679",
+    destinationCountry: "Brazil",
+    travelDate: new Date("2025-09-25"), // Planned travel date
+    submissionDate: new Date("2025-09-12"), // When case was submitted
+    status: "new",
+    processingStatus: "complete",
+    microchipNumber: "900215001362498",
+    notes: [
+      "Brazil export - traveling from JFK to GRU (São Paulo)",
+      "Cabin travel - Pomeranian under 8 lbs",
+      "Permanent relocation",
+      "Rabies vaccine valid until 2028 - Imrab 3 TF (3-year)",
+      "Recent skin condition treated - monitoring resolved"
+    ],
+    uploadedFiles: [
+      { id: "hy-f1", name: "Rabies_Certificate_-_Henry.pdf", type: "application/pdf", uploadedAt: new Date("2025-05-09"), url: "/demo-documents/Rabies_Certificate_-_Henry.pdf" },
+      { id: "hy-f2", name: "Health_Certificate_Info_-_Henry.pdf", type: "application/pdf", uploadedAt: new Date("2025-09-12"), url: "/demo-documents/Health_Certificate_Info_-_Henry.pdf" },
+      { id: "hy-f3", name: "Medical_Records_-_Henry.pdf", type: "application/pdf", uploadedAt: new Date("2025-07-21"), url: "/demo-documents/Medical_Records_-_Henry.pdf" },
+    ],
+  },
   // Real case: Coconut Ruff - Australia export (complex high-tier destination)
   {
     id: "sub-coconut",
