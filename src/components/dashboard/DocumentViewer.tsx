@@ -15,6 +15,8 @@ import {
   IdCard,
   ClipboardList,
   Heart,
+  CheckCircle2,
+  Circle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -294,9 +296,11 @@ interface FileCardProps {
   file: UploadedFileInfo;
   onView: () => void;
   onDownload: () => void;
+  isVerified?: boolean;
+  onToggleVerified?: (fileId: string) => void;
 }
 
-export function FileCard({ file, onView, onDownload }: FileCardProps) {
+export function FileCard({ file, onView, onDownload, isVerified = false, onToggleVerified }: FileCardProps) {
   const isImage = file.type.startsWith("image/");
   const hasStorage = !!file.path || !!file.url;
   
@@ -308,11 +312,34 @@ export function FileCard({ file, onView, onDownload }: FileCardProps) {
   return (
     <div
       className={cn(
-        "flex items-center justify-between p-4 rounded-lg border bg-muted/30 hover:bg-muted/50 transition-colors",
-        !hasStorage && "opacity-60"
+        "flex items-center justify-between p-4 rounded-lg border transition-all",
+        !hasStorage && "opacity-60",
+        isVerified 
+          ? "bg-green-50 dark:bg-green-900/10 border-green-200 dark:border-green-800" 
+          : "bg-muted/30 hover:bg-muted/50"
       )}
     >
       <div className="flex items-center gap-3">
+        {/* Verification Checkbox */}
+        {onToggleVerified && (
+          <button
+            onClick={() => onToggleVerified(file.id)}
+            className={cn(
+              "flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center transition-all",
+              isVerified
+                ? "text-green-600 dark:text-green-400"
+                : "text-muted-foreground hover:text-foreground"
+            )}
+            title={isVerified ? "Mark as not reviewed" : "Mark as reviewed"}
+          >
+            {isVerified ? (
+              <CheckCircle2 className="h-5 w-5" />
+            ) : (
+              <Circle className="h-5 w-5" />
+            )}
+          </button>
+        )}
+        
         <div className={cn(
           "w-10 h-10 rounded-lg flex items-center justify-center",
           colorClasses.bg
@@ -325,7 +352,20 @@ export function FileCard({ file, onView, onDownload }: FileCardProps) {
         </div>
         <div>
           <div className="flex items-center gap-2">
-            <p className="font-medium text-foreground">{file.name}</p>
+            <p className={cn(
+              "font-medium",
+              isVerified ? "text-green-700 dark:text-green-300" : "text-foreground"
+            )}>
+              {file.name}
+            </p>
+            {isVerified && (
+              <Badge 
+                variant="outline" 
+                className="text-xs px-1.5 py-0 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 border-green-200 dark:border-green-700"
+              >
+                Verified
+              </Badge>
+            )}
           </div>
           <div className="flex items-center gap-2 mt-1">
             <Badge 
