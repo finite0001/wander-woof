@@ -8,8 +8,16 @@ import {
   ExternalLink,
   Loader2,
   AlertCircle,
+  Syringe,
+  Shield,
+  FlaskConical,
+  Scissors,
+  IdCard,
+  ClipboardList,
+  Heart,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import {
   Dialog,
   DialogContent,
@@ -19,6 +27,23 @@ import {
 import { cn } from "@/lib/utils";
 import { getSignedUrls } from "@/utils/storageService";
 import { toast } from "sonner";
+import {
+  categorizeDocument,
+  getCategoryColorClasses,
+  type DocumentCategory,
+} from "@/utils/documentCategorizer";
+
+// Icon mapping for document categories
+const CATEGORY_ICONS: Record<DocumentCategory["icon"], React.ComponentType<{ className?: string }>> = {
+  syringe: Syringe,
+  shield: Shield,
+  flask: FlaskConical,
+  scissors: Scissors,
+  "id-card": IdCard,
+  "file-text": FileText,
+  clipboard: ClipboardList,
+  heart: Heart,
+};
 
 interface UploadedFileInfo {
   id: string;
@@ -274,6 +299,11 @@ interface FileCardProps {
 export function FileCard({ file, onView, onDownload }: FileCardProps) {
   const isImage = file.type.startsWith("image/");
   const hasStorage = !!file.path || !!file.url;
+  
+  // Auto-categorize based on filename
+  const category = categorizeDocument(file.name);
+  const colorClasses = getCategoryColorClasses(category.color);
+  const CategoryIcon = CATEGORY_ICONS[category.icon];
 
   return (
     <div
@@ -285,20 +315,35 @@ export function FileCard({ file, onView, onDownload }: FileCardProps) {
       <div className="flex items-center gap-3">
         <div className={cn(
           "w-10 h-10 rounded-lg flex items-center justify-center",
-          isImage ? "bg-blue-500/10" : "bg-primary/10"
+          colorClasses.bg
         )}>
           {isImage ? (
-            <ImageIcon className="h-5 w-5 text-blue-500" />
+            <ImageIcon className={cn("h-5 w-5", colorClasses.text)} />
           ) : (
-            <FileText className="h-5 w-5 text-primary" />
+            <CategoryIcon className={cn("h-5 w-5", colorClasses.text)} />
           )}
         </div>
         <div>
-          <p className="font-medium text-foreground">{file.name}</p>
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <span className="uppercase">{file.type.split("/")[1]}</span>
+          <div className="flex items-center gap-2">
+            <p className="font-medium text-foreground">{file.name}</p>
+          </div>
+          <div className="flex items-center gap-2 mt-1">
+            <Badge 
+              variant="outline" 
+              className={cn(
+                "text-xs px-1.5 py-0",
+                colorClasses.bg,
+                colorClasses.text,
+                colorClasses.border
+              )}
+            >
+              {category.label}
+            </Badge>
+            <span className="text-xs text-muted-foreground uppercase">
+              {file.type.split("/")[1]}
+            </span>
             {!hasStorage && (
-              <span className="text-amber-600">(Demo file)</span>
+              <span className="text-xs text-amber-600">(Demo file)</span>
             )}
           </div>
         </div>
