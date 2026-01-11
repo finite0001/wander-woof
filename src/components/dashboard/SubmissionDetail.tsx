@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect, useCallback } from "react";
 import { format } from "date-fns";
 import { motion } from "framer-motion";
 import {
@@ -50,6 +50,7 @@ import {
 import { getSignedUrls } from "@/utils/storageService";
 import { categorizeDocuments, getDocumentSummary, DOCUMENT_CATEGORIES } from "@/utils/documentCategorizer";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 
 interface SubmissionDetailProps {
   submission: MockSubmission;
@@ -64,6 +65,53 @@ export function SubmissionDetail({ submission, onStatusChange }: SubmissionDetai
   const [requestHistoryRefresh, setRequestHistoryRefresh] = useState(0);
   const [documentFilter, setDocumentFilter] = useState<string | null>(null);
   const [verifiedDocuments, setVerifiedDocuments] = useState<Set<string>>(new Set());
+  const [isSavingVerification, setIsSavingVerification] = useState(false);
+
+  // Load verified documents from database on mount
+  useEffect(() => {
+    const loadVerifiedDocuments = async () => {
+      try {
+        const { data, error } = await supabase
+          .from('submissions')
+          .select('verified_document_ids')
+          .eq('id', submission.id)
+          .maybeSingle();
+        
+        if (error) {
+          console.error('Error loading verified documents:', error);
+          return;
+        }
+        
+        if (data?.verified_document_ids) {
+          setVerifiedDocuments(new Set(data.verified_document_ids));
+        }
+      } catch (err) {
+        console.error('Error loading verified documents:', err);
+      }
+    };
+    
+    loadVerifiedDocuments();
+  }, [submission.id]);
+
+  // Persist verified documents to database
+  const persistVerifiedDocuments = useCallback(async (docIds: Set<string>) => {
+    setIsSavingVerification(true);
+    try {
+      const { error } = await supabase
+        .from('submissions')
+        .update({ verified_document_ids: Array.from(docIds) })
+        .eq('id', submission.id);
+      
+      if (error) {
+        console.error('Error saving verified documents:', error);
+        toast.error('Failed to save verification status');
+      }
+    } catch (err) {
+      console.error('Error saving verified documents:', err);
+    } finally {
+      setIsSavingVerification(false);
+    }
+  }, [submission.id]);
 
   const urgency = getUrgencyLevel(submission.travelDate);
   const daysUntil = getDaysUntilTravel(submission.travelDate);
@@ -108,6 +156,8 @@ export function SubmissionDetail({ submission, onStatusChange }: SubmissionDetai
         next.add(fileId);
         toast.success("Document verified");
       }
+      // Persist to database
+      persistVerifiedDocuments(next);
       return next;
     });
   };
@@ -115,11 +165,14 @@ export function SubmissionDetail({ submission, onStatusChange }: SubmissionDetai
   const handleVerifyAll = () => {
     const allIds = new Set(submission.uploadedFiles.map(f => f.id));
     setVerifiedDocuments(allIds);
+    persistVerifiedDocuments(allIds);
     toast.success(`All ${allIds.size} documents marked as verified`);
   };
 
   const handleClearVerifications = () => {
-    setVerifiedDocuments(new Set());
+    const emptySet = new Set<string>();
+    setVerifiedDocuments(emptySet);
+    persistVerifiedDocuments(emptySet);
     toast.info("All verifications cleared");
   };
 

@@ -220,6 +220,7 @@ export type Database = {
           travel_purpose: string | null
           updated_at: string
           uploaded_files: Json
+          verified_document_ids: string[]
         }
         Insert: {
           created_at?: string
@@ -250,6 +251,7 @@ export type Database = {
           travel_purpose?: string | null
           updated_at?: string
           uploaded_files?: Json
+          verified_document_ids?: string[]
         }
         Update: {
           created_at?: string
@@ -280,6 +282,7 @@ export type Database = {
           travel_purpose?: string | null
           updated_at?: string
           uploaded_files?: Json
+          verified_document_ids?: string[]
         }
         Relationships: []
       }
