@@ -88,6 +88,149 @@ export interface ExtractedMedicalData {
 
 // Mock extracted data for different submissions
 export const mockExtractedData: Record<string, ExtractedMedicalData> = {
+  // CECIL HEINLE - Real France/EU Export Case (Experienced International Traveler)
+  "sub-cecil": {
+    microchip: {
+      number: {
+        value: "985112004900103",
+        confidence: "high",
+        source: { filename: "Medical_Records_-_Cecil.pdf", page: 1 },
+        verified: true,
+        verifiedBy: "Dr. Ellen Singh",
+        verifiedAt: new Date("2026-01-05"),
+      },
+      implantDate: {
+        value: "2013-04-15", // Cecil is 12 years 9 months old as of Jan 2026
+        confidence: "medium",
+        source: { filename: "Medical_Records_-_Cecil.pdf", page: 1 },
+        verified: false,
+      },
+    },
+    rabiesVaccination: {
+      date: {
+        value: "2024-12-01", // Most recent 3-year rabies
+        confidence: "high",
+        source: { filename: "Rabies_Certificate_2024_-_Cecil.pdf", page: 1 },
+        verified: true,
+        verifiedBy: "Dr. Ellen Singh",
+        verifiedAt: new Date("2026-01-05"),
+      },
+      lotNumber: {
+        value: "A555B02",
+        confidence: "high",
+        source: { filename: "Rabies_Certificate_2024_-_Cecil.pdf", page: 1 },
+        verified: true,
+        verifiedBy: "Dr. Ellen Singh",
+        verifiedAt: new Date("2026-01-05"),
+      },
+      manufacturer: {
+        value: "MSD - Nobivac Rabies",
+        confidence: "high",
+        source: { filename: "Rabies_Certificate_2024_-_Cecil.pdf", page: 1 },
+        verified: true,
+        verifiedBy: "Dr. Ellen Singh",
+        verifiedAt: new Date("2026-01-05"),
+      },
+      expirationDate: {
+        value: "2027-12-01",
+        confidence: "high",
+        source: { filename: "Rabies_Certificate_2024_-_Cecil.pdf", page: 1 },
+        verified: true,
+        verifiedBy: "Dr. Ellen Singh",
+        verifiedAt: new Date("2026-01-05"),
+      },
+      signatureStatus: "legible",
+      type: "booster",
+    },
+    coreVaccines: [
+      {
+        name: "DHPP",
+        date: {
+          value: "2025-01-06", // From clinical records
+          confidence: "high",
+          source: { filename: "Medical_Records_-_Cecil.pdf", page: 3 },
+          verified: false,
+        },
+        status: "up_to_date",
+      },
+    ],
+    otherVaccines: [
+      {
+        name: "Bordetella",
+        date: {
+          value: "2025-01-06",
+          confidence: "high",
+          source: { filename: "Medical_Records_-_Cecil.pdf", page: 3 },
+          verified: false,
+        },
+        required: false,
+        status: "up_to_date",
+      },
+      {
+        name: "Canine Influenza (H3N2/H3N8)",
+        date: {
+          value: "2025-01-06",
+          confidence: "high",
+          source: { filename: "Medical_Records_-_Cecil.pdf", page: 3 },
+          verified: false,
+        },
+        required: false,
+        status: "up_to_date",
+      },
+    ],
+    flaggedIssues: [
+      {
+        id: "cecil-info-1",
+        severity: "info",
+        message: "Experienced international traveler - has flown many times previously",
+      },
+      {
+        id: "cecil-info-2",
+        severity: "info",
+        message: "EU destination (France) - valid rabies vaccination confirmed, no titer test required",
+        field: "rabiesVaccination",
+      },
+      {
+        id: "cecil-info-3",
+        severity: "info",
+        message: "Cabin travel confirmed - Dachshund 24.75 lbs qualifies for in-cabin transport with most airlines",
+      },
+      {
+        id: "cecil-info-4",
+        severity: "info",
+        message: "Health certificate submitted to USDA VEHCS on 01/05/2026 - awaiting endorsement",
+      },
+      {
+        id: "cecil-info-5",
+        severity: "info",
+        message: "Has 2 microchips registered: 985112004900103 (right shoulder) and 0A136B6501",
+      },
+      {
+        id: "cecil-warning-1",
+        severity: "warning",
+        message: "Senior pet (12 years 9 months) - health exam confirmed fit for travel",
+        actionRequired: "Ensure age-related considerations addressed on health certificate",
+      },
+      {
+        id: "cecil-warning-2",
+        severity: "warning",
+        message: "History of elevated liver values - currently managed with Denamarin",
+        actionRequired: "Document liver condition management on health certificate if required",
+      },
+      {
+        id: "cecil-warning-3",
+        severity: "warning",
+        message: "DFW layover - confirmed not leaving airport, no additional transit requirements",
+      },
+      {
+        id: "cecil-info-6",
+        severity: "info",
+        message: "Temporary travel (1 week) - returning to US, may need CDC requirements check for re-entry",
+      },
+    ],
+    lastProcessed: new Date("2026-01-06"),
+  },
+
   // HENRY RABBAT - Real Brazil Export Case
   "sub-henry": {
     microchip: {
