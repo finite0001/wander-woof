@@ -53,14 +53,14 @@ export const mockSubmissions: MockSubmission[] = [
       "Multiple veterinarians involved: Belmont Shore VH and Los Coyotes Pet Hospital"
     ],
     uploadedFiles: [
-      { id: "cr-f1", name: "Vaccine_Info_-_Coconut_Ruff_9.3.25.pdf", type: "application/pdf", uploadedAt: new Date("2025-09-03") },
-      { id: "cr-f2", name: "RNATT_Declaration_-_Coconut_Ruff.pdf", type: "application/pdf", uploadedAt: new Date("2025-08-01") },
-      { id: "cr-f3", name: "Rabies_Certificate_-_Coconut_Ruff_10.9.23.pdf", type: "application/pdf", uploadedAt: new Date("2023-10-09") },
-      { id: "cr-f4", name: "ID_Declaration_3_-_Coconut_Ruff.pdf", type: "application/pdf", uploadedAt: new Date("2025-08-11") },
-      { id: "cr-f5", name: "ID_Declaration_2_-_Coconut_Ruff_5.21.25.pdf", type: "application/pdf", uploadedAt: new Date("2025-05-21") },
-      { id: "cr-f6", name: "ID_Declaration_1_-_Coconut_Ruff_5.6.25.pdf", type: "application/pdf", uploadedAt: new Date("2025-05-06") },
-      { id: "cr-f7", name: "FAVN_Report_-_Coconut_Ruff.pdf", type: "application/pdf", uploadedAt: new Date("2025-05-28") },
-      { id: "cr-f8", name: "Desexing_Certificate_-_Coconut_Ruff.pdf", type: "application/pdf", uploadedAt: new Date("2013-08-06") },
+      { id: "cr-f1", name: "Vaccine_Info_-_Coconut_Ruff_9.3.25.pdf", type: "application/pdf", uploadedAt: new Date("2025-09-03"), url: "/demo-documents/Vaccine_Info_-_Coconut_Ruff_9.3.25.pdf" },
+      { id: "cr-f2", name: "RNATT_Declaration_-_Coconut_Ruff.pdf", type: "application/pdf", uploadedAt: new Date("2025-08-01"), url: "/demo-documents/RNATT_Declaration_-_Coconut_Ruff.pdf" },
+      { id: "cr-f3", name: "Rabies_Certificate_-_Coconut_Ruff_10.9.23.pdf", type: "application/pdf", uploadedAt: new Date("2023-10-09"), url: "/demo-documents/Rabies_Certificate_-_Coconut_Ruff_10.9.23.pdf" },
+      { id: "cr-f4", name: "ID_Declaration_3_-_Coconut_Ruff.pdf", type: "application/pdf", uploadedAt: new Date("2025-08-11"), url: "/demo-documents/ID_Declaration_3_-_Coconut_Ruff.pdf" },
+      { id: "cr-f5", name: "ID_Declaration_2_-_Coconut_Ruff_5.21.25.pdf", type: "application/pdf", uploadedAt: new Date("2025-05-21"), url: "/demo-documents/ID_Declaration_2_-_Coconut_Ruff_5.21.25.pdf" },
+      { id: "cr-f6", name: "ID_Declaration_1_-_Coconut_Ruff_5.6.25.pdf", type: "application/pdf", uploadedAt: new Date("2025-05-06"), url: "/demo-documents/ID_Declaration_1_-_Coconut_Ruff_5.6.25.pdf" },
+      { id: "cr-f7", name: "FAVN_Report_-_Coconut_Ruff.pdf", type: "application/pdf", uploadedAt: new Date("2025-05-28"), url: "/demo-documents/FAVN_Report_-_Coconut_Ruff.pdf" },
+      { id: "cr-f8", name: "Desexing_Certificate_-_Coconut_Ruff.pdf", type: "application/pdf", uploadedAt: new Date("2013-08-06"), url: "/demo-documents/Desexing_Certificate_-_Coconut_Ruff.pdf" },
     ],
   },
   {
