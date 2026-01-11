@@ -21,6 +21,8 @@ export const TRAVEL_PURPOSES = ["Relocation", "Vacation", "Other"] as const;
 
 export const TRAVEL_MODES = ["Air", "Ground", "Sea"] as const;
 
+export const TRAVEL_TYPES = ["cabin", "cargo", "checked_baggage"] as const;
+
 export const petInfoSchema = z.object({
   petName: z.string().min(1, "Pet name is required").max(50, "Pet name must be less than 50 characters"),
   species: z.enum(["Dog", "Cat", "Ferret"], { required_error: "Please select a species" }),
@@ -55,6 +57,11 @@ export const travelDetailsSchema = z.object({
   travelPurpose: z.enum(TRAVEL_PURPOSES).optional(),
   travelMode: z.enum(TRAVEL_MODES, { required_error: "Please select travel mode" }),
   isDirectFlight: z.boolean().default(true),
+  // Travel logistics
+  departureAirport: z.string().max(100, "Airport code must be less than 100 characters").optional(),
+  arrivalAirport: z.string().max(100, "Airport code must be less than 100 characters").optional(),
+  airline: z.string().max(100, "Airline name must be less than 100 characters").optional(),
+  travelType: z.enum(TRAVEL_TYPES).optional(),
 });
 
 export const intakeFormSchema = petInfoSchema.merge(ownerInfoSchema).merge(travelDetailsSchema);

@@ -1,10 +1,11 @@
 import { UseFormReturn } from "react-hook-form";
 import { format, addDays, differenceInDays } from "date-fns";
-import { CalendarIcon, AlertTriangle, Globe, MapPin, Plane, Car, Ship } from "lucide-react";
-import { IntakeFormData, DESTINATION_COUNTRIES, TRAVEL_PURPOSES, TRAVEL_MODES } from "@/types/intake";
+import { CalendarIcon, AlertTriangle, Globe, MapPin, Plane, Car, Ship, PlaneTakeoff, PlaneLanding, Package, Briefcase, Dog } from "lucide-react";
+import { IntakeFormData, DESTINATION_COUNTRIES, TRAVEL_PURPOSES, TRAVEL_MODES, TRAVEL_TYPES } from "@/types/intake";
 import { cn } from "@/lib/utils";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Calendar } from "@/components/ui/calendar";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
@@ -19,6 +20,12 @@ import {
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import TimelineCalculator from "@/components/timeline/TimelineCalculator";
 import { calculateTimeline, getCountryInfo } from "@/utils/timelineCalculator";
+
+const travelTypeInfo = {
+  cabin: { label: "In-Cabin", icon: Dog, description: "Pet travels in cabin with you" },
+  cargo: { label: "Cargo", icon: Package, description: "Pet travels in pressurized cargo hold" },
+  checked_baggage: { label: "Checked Baggage", icon: Briefcase, description: "Pet checked as excess baggage" },
+};
 
 interface TravelDetailsStepProps {
   form: UseFormReturn<IntakeFormData>;
@@ -37,6 +44,7 @@ const TravelDetailsStep = ({ form }: TravelDetailsStepProps) => {
   const travelPurpose = watch("travelPurpose");
   const travelMode = watch("travelMode");
   const isDirectFlight = watch("isDirectFlight");
+  const travelType = watch("travelType");
   const species = watch("species");
 
   const daysUntilTravel = travelDate ? differenceInDays(travelDate, new Date()) : null;
@@ -207,22 +215,103 @@ const TravelDetailsStep = ({ form }: TravelDetailsStepProps) => {
             )}
           </div>
 
-          {/* Direct Flight Toggle (only show for Air travel) */}
+          {/* Air Travel Details (only show for Air travel) */}
           {travelMode === "Air" && (
-            <div className="flex items-center justify-between p-4 rounded-lg border bg-muted/30">
-              <div className="space-y-0.5">
-                <Label htmlFor="isDirectFlight">Direct Flight</Label>
-                <p className="text-xs text-muted-foreground">
-                  {isDirectFlight 
-                    ? "Flying directly to destination" 
-                    : "Has layovers or connecting flights (may require additional documentation)"}
-                </p>
+            <div className="space-y-4 p-4 rounded-lg border bg-muted/30">
+              <h3 className="font-medium flex items-center gap-2">
+                <Plane className="w-4 h-4" />
+                Flight Details
+              </h3>
+              
+              {/* Airport Fields */}
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="departureAirport" className="flex items-center gap-1">
+                    <PlaneTakeoff className="w-3 h-3" />
+                    Departure Airport
+                  </Label>
+                  <Input
+                    id="departureAirport"
+                    placeholder="e.g., JFK, LAX"
+                    {...register("departureAirport")}
+                    className="uppercase"
+                    maxLength={50}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="arrivalAirport" className="flex items-center gap-1">
+                    <PlaneLanding className="w-3 h-3" />
+                    Arrival Airport
+                  </Label>
+                  <Input
+                    id="arrivalAirport"
+                    placeholder="e.g., SYD, GRU"
+                    {...register("arrivalAirport")}
+                    className="uppercase"
+                    maxLength={50}
+                  />
+                </div>
               </div>
-              <Switch
-                id="isDirectFlight"
-                checked={isDirectFlight}
-                onCheckedChange={(checked) => setValue("isDirectFlight", checked)}
-              />
+
+              {/* Airline */}
+              <div className="space-y-2">
+                <Label htmlFor="airline">Airline (if known)</Label>
+                <Input
+                  id="airline"
+                  placeholder="e.g., United Airlines, Qantas"
+                  {...register("airline")}
+                  maxLength={100}
+                />
+              </div>
+
+              {/* Travel Type (Cabin/Cargo) */}
+              <div className="space-y-2">
+                <Label>How will your pet travel?</Label>
+                <Select
+                  value={travelType || ""}
+                  onValueChange={(value) => setValue("travelType", value as typeof TRAVEL_TYPES[number])}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select travel type" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-popover">
+                    {TRAVEL_TYPES.map((type) => {
+                      const info = travelTypeInfo[type];
+                      const Icon = info.icon;
+                      return (
+                        <SelectItem key={type} value={type}>
+                          <div className="flex items-center gap-2">
+                            <Icon className="w-4 h-4" />
+                            <div>
+                              <span className="font-medium">{info.label}</span>
+                              <span className="text-xs text-muted-foreground ml-2">
+                                - {info.description}
+                              </span>
+                            </div>
+                          </div>
+                        </SelectItem>
+                      );
+                    })}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Direct Flight Toggle */}
+              <div className="flex items-center justify-between pt-2 border-t border-border">
+                <div className="space-y-0.5">
+                  <Label htmlFor="isDirectFlight">Direct Flight</Label>
+                  <p className="text-xs text-muted-foreground">
+                    {isDirectFlight 
+                      ? "Flying directly to destination" 
+                      : "Has layovers or connecting flights (may require additional documentation)"}
+                  </p>
+                </div>
+                <Switch
+                  id="isDirectFlight"
+                  checked={isDirectFlight}
+                  onCheckedChange={(checked) => setValue("isDirectFlight", checked)}
+                />
+              </div>
             </div>
           )}
 
