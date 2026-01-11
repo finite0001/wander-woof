@@ -39,6 +39,7 @@ import {
   getUrgencyLevel,
 } from "@/data/mockSubmissions";
 import { getSignedUrls } from "@/utils/storageService";
+import { categorizeDocuments, getDocumentSummary } from "@/utils/documentCategorizer";
 import { toast } from "sonner";
 
 interface SubmissionDetailProps {
@@ -62,6 +63,10 @@ export function SubmissionDetail({ submission, onStatusChange }: SubmissionDetai
     submission.travelDate,
     submission.petSpecies
   );
+
+  // Categorize and sort files by priority
+  const categorizedFiles = categorizeDocuments(submission.uploadedFiles);
+  const documentSummary = getDocumentSummary(submission.uploadedFiles);
 
   const handleDownloadFile = async (file: typeof submission.uploadedFiles[0]) => {
     const filePath = (file as { path?: string }).path;
@@ -254,24 +259,45 @@ export function SubmissionDetail({ submission, onStatusChange }: SubmissionDetai
                 animate={{ opacity: 1, y: 0 }}
               >
                 <Card>
-                  <CardHeader>
-                    <CardTitle className="text-lg">Uploaded Files</CardTitle>
+                  <CardHeader className="pb-3">
+                    <div className="flex items-center justify-between">
+                      <CardTitle className="text-lg">Uploaded Files</CardTitle>
+                      {documentSummary.length > 0 && (
+                        <div className="flex items-center gap-1.5 flex-wrap justify-end">
+                          {documentSummary.map(({ category, count }) => (
+                            <Badge 
+                              key={category.id} 
+                              variant="outline" 
+                              className="text-xs px-1.5 py-0"
+                            >
+                              {category.label} {count > 1 && `(${count})`}
+                            </Badge>
+                          ))}
+                        </div>
+                      )}
+                    </div>
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-3">
-                      {submission.uploadedFiles.length > 0 ? (
-                        submission.uploadedFiles.map((file) => (
-                          <FileCard
-                            key={file.id}
-                            file={{
-                              ...file,
-                              path: (file as { path?: string }).path,
-                              url: (file as { url?: string }).url,
-                            }}
-                            onView={() => setViewingFile(file)}
-                            onDownload={() => handleDownloadFile(file)}
-                          />
-                        ))
+                      {categorizedFiles.length > 0 ? (
+                        categorizedFiles.map(({ file }) => {
+                          const typedFile = file as typeof submission.uploadedFiles[0];
+                          return (
+                            <FileCard
+                              key={typedFile.id}
+                              file={{
+                                id: typedFile.id,
+                                name: typedFile.name,
+                                type: typedFile.type,
+                                uploadedAt: typedFile.uploadedAt,
+                                path: (typedFile as { path?: string }).path,
+                                url: (typedFile as { url?: string }).url,
+                              }}
+                              onView={() => setViewingFile(typedFile)}
+                              onDownload={() => handleDownloadFile(typedFile)}
+                            />
+                          );
+                        })
                       ) : (
                         <div className="p-8 text-center border-2 border-dashed rounded-lg">
                           <FileText className="h-8 w-8 text-muted-foreground mx-auto mb-3" />
