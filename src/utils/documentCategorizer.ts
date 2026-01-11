@@ -6,7 +6,8 @@
 export interface DocumentCategory {
   id: string;
   label: string;
-  color: "blue" | "green" | "purple" | "amber" | "red" | "cyan" | "pink" | "orange";
+  color: string; // Hex color for styling
+  tailwindColor: "blue" | "green" | "purple" | "amber" | "red" | "cyan" | "pink" | "orange";
   icon: "syringe" | "shield" | "flask" | "scissors" | "id-card" | "file-text" | "clipboard" | "heart";
   priority: number; // Lower = more important
 }
@@ -15,70 +16,80 @@ export const DOCUMENT_CATEGORIES: Record<string, DocumentCategory> = {
   rabies: {
     id: "rabies",
     label: "Rabies Certificate",
-    color: "red",
+    color: "#ef4444",
+    tailwindColor: "red",
     icon: "syringe",
     priority: 1,
   },
   favn: {
     id: "favn",
     label: "FAVN/Titer Test",
-    color: "purple",
+    color: "#a855f7",
+    tailwindColor: "purple",
     icon: "flask",
     priority: 2,
   },
   rnatt: {
     id: "rnatt",
     label: "RNATT Declaration",
-    color: "blue",
+    color: "#3b82f6",
+    tailwindColor: "blue",
     icon: "clipboard",
     priority: 3,
   },
   id_declaration: {
     id: "id_declaration",
     label: "ID Declaration",
-    color: "cyan",
+    color: "#06b6d4",
+    tailwindColor: "cyan",
     icon: "id-card",
     priority: 4,
   },
   vaccine: {
     id: "vaccine",
     label: "Vaccine Record",
-    color: "green",
+    color: "#22c55e",
+    tailwindColor: "green",
     icon: "syringe",
     priority: 5,
   },
   desexing: {
     id: "desexing",
     label: "Desexing Certificate",
-    color: "pink",
+    color: "#ec4899",
+    tailwindColor: "pink",
     icon: "scissors",
     priority: 6,
   },
   microchip: {
     id: "microchip",
     label: "Microchip Certificate",
-    color: "amber",
+    color: "#f59e0b",
+    tailwindColor: "amber",
     icon: "shield",
     priority: 7,
   },
   health_certificate: {
     id: "health_certificate",
     label: "Health Certificate",
-    color: "green",
+    color: "#22c55e",
+    tailwindColor: "green",
     icon: "heart",
     priority: 8,
   },
   import_permit: {
     id: "import_permit",
     label: "Import Permit",
-    color: "orange",
+    color: "#f97316",
+    tailwindColor: "orange",
     icon: "file-text",
     priority: 9,
   },
   other: {
     id: "other",
     label: "Document",
-    color: "blue",
+    color: "#6b7280",
+    tailwindColor: "blue",
     icon: "file-text",
     priority: 99,
   },
@@ -129,12 +140,12 @@ export function categorizeDocuments(
 /**
  * Get category color classes for Tailwind
  */
-export function getCategoryColorClasses(color: DocumentCategory["color"]): {
+export function getCategoryColorClasses(color: DocumentCategory["tailwindColor"]): {
   bg: string;
   text: string;
   border: string;
 } {
-  const colorMap: Record<DocumentCategory["color"], { bg: string; text: string; border: string }> = {
+  const colorMap: Record<DocumentCategory["tailwindColor"], { bg: string; text: string; border: string }> = {
     blue: { bg: "bg-blue-500/10", text: "text-blue-600 dark:text-blue-400", border: "border-blue-500/20" },
     green: { bg: "bg-green-500/10", text: "text-green-600 dark:text-green-400", border: "border-green-500/20" },
     purple: { bg: "bg-purple-500/10", text: "text-purple-600 dark:text-purple-400", border: "border-purple-500/20" },
