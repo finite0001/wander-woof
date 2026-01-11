@@ -2,6 +2,17 @@ import { ExtractedMedicalData } from "@/data/mockExtractedData";
 
 export type SubmissionStatus = "new" | "in_review" | "completed";
 export type ProcessingStatus = "idle" | "processing" | "complete" | "error";
+export type TravelType = "cabin" | "cargo" | "checked_baggage";
+
+export interface TravelLogistics {
+  departureAirport?: string; // Airport code e.g., "JFK"
+  departureCity?: string; // City name e.g., "New York"
+  arrivalAirport?: string; // Airport code e.g., "GRU"
+  arrivalCity?: string; // City name e.g., "São Paulo"
+  travelType?: TravelType; // How the pet is traveling
+  airline?: string; // Airline name if known
+  flightNumber?: string; // Flight number if known
+}
 
 export interface MockSubmission {
   id: string;
@@ -18,6 +29,7 @@ export interface MockSubmission {
   processingStatus?: ProcessingStatus;
   microchipNumber: string;
   notes: string[];
+  travelLogistics?: TravelLogistics;
   uploadedFiles: {
     id: string;
     name: string;
@@ -40,11 +52,19 @@ export const mockSubmissions: MockSubmission[] = [
     ownerEmail: "carolina.rabbat@email.com",
     ownerPhone: "+1 (857) 333-8679",
     destinationCountry: "Brazil",
-    travelDate: new Date("2025-09-25"), // Planned travel date
-    submissionDate: new Date("2025-09-12"), // When case was submitted
+    travelDate: new Date("2025-09-25"),
+    submissionDate: new Date("2025-09-12"),
     status: "new",
     processingStatus: "complete",
     microchipNumber: "900215001362498",
+    travelLogistics: {
+      departureAirport: "JFK",
+      departureCity: "New York",
+      arrivalAirport: "GRU",
+      arrivalCity: "São Paulo",
+      travelType: "cabin",
+      airline: "LATAM Airlines",
+    },
     notes: [
       "Brazil export - traveling from JFK to GRU (São Paulo)",
       "Cabin travel - Pomeranian under 8 lbs",
@@ -68,11 +88,19 @@ export const mockSubmissions: MockSubmission[] = [
     ownerEmail: "christian.moraga@roland.com",
     ownerPhone: "+1 (323) 236-4120",
     destinationCountry: "Australia",
-    travelDate: new Date("2025-09-15"), // Planned travel date
-    submissionDate: new Date("2025-05-01"), // When case was submitted
+    travelDate: new Date("2025-09-15"),
+    submissionDate: new Date("2025-05-01"),
     status: "in_review",
     processingStatus: "complete",
     microchipNumber: "943094320176868",
+    travelLogistics: {
+      departureAirport: "LAX",
+      departureCity: "Los Angeles",
+      arrivalAirport: "SYD",
+      arrivalCity: "Sydney",
+      travelType: "cargo",
+      airline: "Qantas",
+    },
     notes: [
       "Complex Australia export case - requires full RNATT documentation",
       "FAVN test completed at Kansas State University - result: 1.51 IU/mL (PASS)",

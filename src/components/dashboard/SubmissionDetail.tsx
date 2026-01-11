@@ -21,6 +21,11 @@ import {
   Filter,
   X,
   RotateCcw,
+  Plane,
+  PlaneTakeoff,
+  PlaneLanding,
+  Package,
+  Briefcase,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -247,6 +252,63 @@ export function SubmissionDetail({ submission, onStatusChange }: SubmissionDetai
                 <span className="text-sm">({daysUntil} days)</span>
               </div>
             </div>
+
+            {/* Travel Logistics Display */}
+            {submission.travelLogistics && (
+              <div className="flex items-center justify-end gap-3 mb-3">
+                {/* Flight Route */}
+                {(submission.travelLogistics.departureAirport || submission.travelLogistics.arrivalAirport) && (
+                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800">
+                    <PlaneTakeoff className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                    <span className="font-mono font-semibold text-blue-700 dark:text-blue-300">
+                      {submission.travelLogistics.departureAirport || "TBD"}
+                    </span>
+                    <Plane className="h-3 w-3 text-blue-400" />
+                    <PlaneLanding className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                    <span className="font-mono font-semibold text-blue-700 dark:text-blue-300">
+                      {submission.travelLogistics.arrivalAirport || "TBD"}
+                    </span>
+                    {submission.travelLogistics.airline && (
+                      <span className="text-xs text-blue-600 dark:text-blue-400 ml-1">
+                        ({submission.travelLogistics.airline})
+                      </span>
+                    )}
+                  </div>
+                )}
+                
+                {/* Travel Type Badge */}
+                {submission.travelLogistics.travelType && (
+                  <div className={cn(
+                    "flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border font-medium text-sm",
+                    submission.travelLogistics.travelType === "cabin" && 
+                      "bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800 text-green-700 dark:text-green-300",
+                    submission.travelLogistics.travelType === "cargo" && 
+                      "bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-300",
+                    submission.travelLogistics.travelType === "checked_baggage" && 
+                      "bg-purple-50 dark:bg-purple-900/20 border-purple-200 dark:border-purple-800 text-purple-700 dark:text-purple-300"
+                  )}>
+                    {submission.travelLogistics.travelType === "cabin" && (
+                      <>
+                        <Briefcase className="h-3.5 w-3.5" />
+                        <span>Cabin</span>
+                      </>
+                    )}
+                    {submission.travelLogistics.travelType === "cargo" && (
+                      <>
+                        <Package className="h-3.5 w-3.5" />
+                        <span>Cargo</span>
+                      </>
+                    )}
+                    {submission.travelLogistics.travelType === "checked_baggage" && (
+                      <>
+                        <Briefcase className="h-3.5 w-3.5" />
+                        <span>Checked</span>
+                      </>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
 
             <div className="flex items-center gap-2 justify-end">
               {submission.status !== "in_review" && (
