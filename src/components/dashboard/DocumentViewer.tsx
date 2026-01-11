@@ -40,19 +40,25 @@ export function DocumentViewer({ file, isOpen, onClose }: DocumentViewerProps) {
   const [signedUrl, setSignedUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  // Check if this is a demo file with a direct URL
+  const isDemoFile = file?.url && !file?.path;
+
   // Load signed URL when dialog opens
   useEffect(() => {
     if (isOpen && file) {
       setSignedUrl(null);
       setError(null);
       
-      if (file.path) {
+      // If it's a demo file with a direct URL, use that
+      if (file.url && !file.path) {
+        setSignedUrl(file.url);
+      } else if (file.path) {
         loadSignedUrl(file.path);
       } else {
         setError("This file is not stored in cloud storage");
       }
     }
-  }, [isOpen, file?.path]);
+  }, [isOpen, file?.path, file?.url]);
 
   const loadSignedUrl = async (path: string) => {
     setLoading(true);
@@ -77,6 +83,18 @@ export function DocumentViewer({ file, isOpen, onClose }: DocumentViewerProps) {
 
   const handleDownload = async () => {
     if (!file) return;
+
+    // If it's a demo file with a direct URL
+    if (file.url && !file.path) {
+      const link = document.createElement("a");
+      link.href = file.url;
+      link.download = file.name;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      toast.success(`Downloading ${file.name}`);
+      return;
+    }
 
     // If we have a path, get a fresh signed URL
     if (file.path) {
@@ -104,6 +122,12 @@ export function DocumentViewer({ file, isOpen, onClose }: DocumentViewerProps) {
   };
 
   const handleOpenInNewTab = async () => {
+    // If it's a demo file with a direct URL
+    if (file?.url && !file?.path) {
+      window.open(file.url, "_blank");
+      return;
+    }
+
     if (!file?.path) {
       toast.error("File not available");
       return;
@@ -249,7 +273,7 @@ interface FileCardProps {
 
 export function FileCard({ file, onView, onDownload }: FileCardProps) {
   const isImage = file.type.startsWith("image/");
-  const hasStorage = !!file.path;
+  const hasStorage = !!file.path || !!file.url;
 
   return (
     <div
