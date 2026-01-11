@@ -10,6 +10,7 @@ import {
   Calendar,
   Clock,
   CheckCircle,
+  CheckCircle2,
   MessageSquare,
   FileText,
   TestTube,
@@ -19,6 +20,7 @@ import {
   Plus,
   Filter,
   X,
+  RotateCcw,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -56,6 +58,7 @@ export function SubmissionDetail({ submission, onStatusChange }: SubmissionDetai
   const [isRequestInfoOpen, setIsRequestInfoOpen] = useState(false);
   const [requestHistoryRefresh, setRequestHistoryRefresh] = useState(0);
   const [documentFilter, setDocumentFilter] = useState<string | null>(null);
+  const [verifiedDocuments, setVerifiedDocuments] = useState<Set<string>>(new Set());
 
   const urgency = getUrgencyLevel(submission.travelDate);
   const daysUntil = getDaysUntilTravel(submission.travelDate);
@@ -82,6 +85,38 @@ export function SubmissionDetail({ submission, onStatusChange }: SubmissionDetai
     const categoryIds = new Set(categorizedFiles.map(({ category }) => category.id));
     return Object.values(DOCUMENT_CATEGORIES).filter(cat => categoryIds.has(cat.id));
   }, [categorizedFiles]);
+
+  // Document verification stats
+  const verificationStats = useMemo(() => {
+    const total = submission.uploadedFiles.length;
+    const verified = verifiedDocuments.size;
+    return { total, verified, remaining: total - verified };
+  }, [submission.uploadedFiles.length, verifiedDocuments]);
+
+  const handleToggleVerified = (fileId: string) => {
+    setVerifiedDocuments(prev => {
+      const next = new Set(prev);
+      if (next.has(fileId)) {
+        next.delete(fileId);
+        toast.info("Document marked as not reviewed");
+      } else {
+        next.add(fileId);
+        toast.success("Document verified");
+      }
+      return next;
+    });
+  };
+
+  const handleVerifyAll = () => {
+    const allIds = new Set(submission.uploadedFiles.map(f => f.id));
+    setVerifiedDocuments(allIds);
+    toast.success(`All ${allIds.size} documents marked as verified`);
+  };
+
+  const handleClearVerifications = () => {
+    setVerifiedDocuments(new Set());
+    toast.info("All verifications cleared");
+  };
 
   const handleDownloadFile = async (file: typeof submission.uploadedFiles[0]) => {
     const filePath = (file as { path?: string }).path;
@@ -277,21 +312,62 @@ export function SubmissionDetail({ submission, onStatusChange }: SubmissionDetai
                   <CardHeader className="pb-3">
                     <div className="flex flex-col gap-3">
                       <div className="flex items-center justify-between">
-                        <CardTitle className="text-lg">Uploaded Files</CardTitle>
-                        {documentSummary.length > 0 && (
-                          <div className="flex items-center gap-1.5 flex-wrap justify-end">
-                            {documentSummary.map(({ category, count }) => (
-                              <Badge 
-                                key={category.id} 
-                                variant="outline" 
-                                className="text-xs px-1.5 py-0"
-                              >
-                                {category.label} {count > 1 && `(${count})`}
-                              </Badge>
-                            ))}
-                          </div>
-                        )}
+                        <div className="flex items-center gap-3">
+                          <CardTitle className="text-lg">Uploaded Files</CardTitle>
+                          {/* Verification Progress */}
+                          {verificationStats.total > 0 && (
+                            <Badge 
+                              variant={verificationStats.remaining === 0 ? "default" : "secondary"}
+                              className={cn(
+                                "text-xs",
+                                verificationStats.remaining === 0 && "bg-green-600 hover:bg-green-600"
+                              )}
+                            >
+                              <CheckCircle2 className="h-3 w-3 mr-1" />
+                              {verificationStats.verified}/{verificationStats.total} verified
+                            </Badge>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-2">
+                          {verificationStats.verified > 0 && verificationStats.remaining > 0 && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="h-7 text-xs"
+                              onClick={handleClearVerifications}
+                            >
+                              <RotateCcw className="h-3 w-3 mr-1" />
+                              Reset
+                            </Button>
+                          )}
+                          {verificationStats.remaining > 0 && (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className="h-7 text-xs"
+                              onClick={handleVerifyAll}
+                            >
+                              <CheckCircle2 className="h-3 w-3 mr-1" />
+                              Verify All
+                            </Button>
+                          )}
+                        </div>
                       </div>
+                      
+                      {/* Document Summary */}
+                      {documentSummary.length > 0 && (
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          {documentSummary.map(({ category, count }) => (
+                            <Badge 
+                              key={category.id} 
+                              variant="outline" 
+                              className="text-xs px-1.5 py-0"
+                            >
+                              {category.label} {count > 1 && `(${count})`}
+                            </Badge>
+                          ))}
+                        </div>
+                      )}
                       
                       {/* Filter Buttons */}
                       {availableCategories.length > 1 && (
@@ -370,6 +446,8 @@ export function SubmissionDetail({ submission, onStatusChange }: SubmissionDetai
                               }}
                               onView={() => setViewingFile(typedFile)}
                               onDownload={() => handleDownloadFile(typedFile)}
+                              isVerified={verifiedDocuments.has(typedFile.id)}
+                              onToggleVerified={handleToggleVerified}
                             />
                           );
                         })
