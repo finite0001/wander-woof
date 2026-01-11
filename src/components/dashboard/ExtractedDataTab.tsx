@@ -1037,6 +1037,133 @@ export function ExtractedDataTab({ submissionId, destinationCountry, travelDate,
         </Card>
       )}
 
+      {/* Desexing Certificate (for Australia) */}
+      {data.desexing && (
+        <Card>
+          <CardHeader className="pb-3">
+            <CardTitle className="text-lg flex items-center gap-2">
+              <ClipboardCheck className="h-5 w-5 text-primary" />
+              Desexing Certificate
+              <Badge variant="secondary" className="text-xs">Australia Required</Badge>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid sm:grid-cols-2 gap-3">
+              <EditableField
+                label="Desexing Date"
+                field={data.desexing.date}
+                onSave={handleFieldUpdate("desexing.date")}
+                onVerify={handleFieldVerify("desexing.date")}
+                type="date"
+              />
+              <EditableField
+                label="Performed By"
+                field={data.desexing.performedBy}
+                onSave={handleFieldUpdate("desexing.performedBy")}
+                onVerify={handleFieldVerify("desexing.performedBy")}
+              />
+              <div className="sm:col-span-2">
+                <EditableField
+                  label="Clinic/Hospital"
+                  field={data.desexing.clinic}
+                  onSave={handleFieldUpdate("desexing.clinic")}
+                  onVerify={handleFieldVerify("desexing.clinic")}
+                />
+              </div>
+              {data.desexing.ageAtDesexing && (
+                <EditableField
+                  label="Age at Desexing"
+                  field={data.desexing.ageAtDesexing}
+                  onSave={handleFieldUpdate("desexing.ageAtDesexing")}
+                  onVerify={handleFieldVerify("desexing.ageAtDesexing")}
+                />
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* ID Declarations (for Australia) */}
+      {data.idDeclarations && data.idDeclarations.length > 0 && (
+        <Card>
+          <CardHeader className="pb-3">
+            <CardTitle className="text-lg flex items-center gap-2">
+              <BadgeCheck className="h-5 w-5 text-primary" />
+              ID Declarations
+              <Badge variant="secondary" className="text-xs">
+                {data.idDeclarations.length} of 3 Complete
+              </Badge>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              {data.idDeclarations.map((decl, index) => (
+                <div key={index} className="p-4 rounded-lg border bg-muted/30">
+                  <div className="flex items-center justify-between mb-3">
+                    <div className="flex items-center gap-2">
+                      <span className="font-semibold text-foreground">
+                        Declaration #{decl.declarationNumber}
+                      </span>
+                      {decl.usdaEndorsedDate && (
+                        <Badge className="bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400">
+                          <CheckCircle className="h-3 w-3 mr-1" />
+                          USDA Endorsed
+                        </Badge>
+                      )}
+                    </div>
+                    <span className="text-sm text-muted-foreground">
+                      {format(new Date(decl.dateCompleted.value), "MMM d, yyyy")}
+                    </span>
+                  </div>
+                  <div className="grid sm:grid-cols-2 gap-3">
+                    <div>
+                      <span className="text-xs text-muted-foreground uppercase tracking-wide">
+                        Veterinarian
+                      </span>
+                      <p className="font-medium text-foreground text-sm">
+                        {decl.veterinarian.value}
+                      </p>
+                    </div>
+                    <div>
+                      <span className="text-xs text-muted-foreground uppercase tracking-wide">
+                        Clinic
+                      </span>
+                      <p className="font-medium text-foreground text-sm">
+                        {decl.clinic.value}
+                      </p>
+                    </div>
+                    {decl.usdaOfficer && (
+                      <div className="sm:col-span-2">
+                        <span className="text-xs text-muted-foreground uppercase tracking-wide">
+                          USDA Officer
+                        </span>
+                        <p className="font-medium text-foreground text-sm">
+                          {decl.usdaOfficer.value}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                  <div className="mt-2 pt-2 border-t flex items-center gap-1 text-xs text-muted-foreground">
+                    <FileText className="h-3 w-3" />
+                    {decl.veterinarian.source.filename}
+                  </div>
+                </div>
+              ))}
+              
+              {/* Show missing declarations */}
+              {data.idDeclarations.length < 3 && (
+                <div className="p-4 border-2 border-dashed border-amber-200 dark:border-amber-800 rounded-lg bg-amber-50 dark:bg-amber-900/10 text-center">
+                  <AlertTriangle className="h-5 w-5 text-amber-500 mx-auto mb-2" />
+                  <p className="text-sm text-amber-700 dark:text-amber-400">
+                    {3 - data.idDeclarations.length} more ID declaration{3 - data.idDeclarations.length > 1 ? "s" : ""} required for Australia
+                  </p>
+                </div>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
       {/* Data Quality Summary */}
       <Card className="bg-muted/30">
         <CardContent className="py-4">
