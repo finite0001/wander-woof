@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { format } from "date-fns";
 import { motion } from "framer-motion";
 import {
@@ -17,6 +17,8 @@ import {
   StickyNote,
   AlertTriangle,
   Plus,
+  Filter,
+  X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -39,7 +41,7 @@ import {
   getUrgencyLevel,
 } from "@/data/mockSubmissions";
 import { getSignedUrls } from "@/utils/storageService";
-import { categorizeDocuments, getDocumentSummary } from "@/utils/documentCategorizer";
+import { categorizeDocuments, getDocumentSummary, DOCUMENT_CATEGORIES } from "@/utils/documentCategorizer";
 import { toast } from "sonner";
 
 interface SubmissionDetailProps {
@@ -53,6 +55,7 @@ export function SubmissionDetail({ submission, onStatusChange }: SubmissionDetai
   const [viewingFile, setViewingFile] = useState<typeof submission.uploadedFiles[0] | null>(null);
   const [isRequestInfoOpen, setIsRequestInfoOpen] = useState(false);
   const [requestHistoryRefresh, setRequestHistoryRefresh] = useState(0);
+  const [documentFilter, setDocumentFilter] = useState<string | null>(null);
 
   const urgency = getUrgencyLevel(submission.travelDate);
   const daysUntil = getDaysUntilTravel(submission.travelDate);
@@ -67,6 +70,18 @@ export function SubmissionDetail({ submission, onStatusChange }: SubmissionDetai
   // Categorize and sort files by priority
   const categorizedFiles = categorizeDocuments(submission.uploadedFiles);
   const documentSummary = getDocumentSummary(submission.uploadedFiles);
+
+  // Filter files by selected category
+  const filteredFiles = useMemo(() => {
+    if (!documentFilter) return categorizedFiles;
+    return categorizedFiles.filter(({ category }) => category.id === documentFilter);
+  }, [categorizedFiles, documentFilter]);
+
+  // Get unique categories present in the documents for filter buttons
+  const availableCategories = useMemo(() => {
+    const categoryIds = new Set(categorizedFiles.map(({ category }) => category.id));
+    return Object.values(DOCUMENT_CATEGORIES).filter(cat => categoryIds.has(cat.id));
+  }, [categorizedFiles]);
 
   const handleDownloadFile = async (file: typeof submission.uploadedFiles[0]) => {
     const filePath = (file as { path?: string }).path;
@@ -260,27 +275,87 @@ export function SubmissionDetail({ submission, onStatusChange }: SubmissionDetai
               >
                 <Card>
                   <CardHeader className="pb-3">
-                    <div className="flex items-center justify-between">
-                      <CardTitle className="text-lg">Uploaded Files</CardTitle>
-                      {documentSummary.length > 0 && (
-                        <div className="flex items-center gap-1.5 flex-wrap justify-end">
-                          {documentSummary.map(({ category, count }) => (
-                            <Badge 
-                              key={category.id} 
-                              variant="outline" 
-                              className="text-xs px-1.5 py-0"
+                    <div className="flex flex-col gap-3">
+                      <div className="flex items-center justify-between">
+                        <CardTitle className="text-lg">Uploaded Files</CardTitle>
+                        {documentSummary.length > 0 && (
+                          <div className="flex items-center gap-1.5 flex-wrap justify-end">
+                            {documentSummary.map(({ category, count }) => (
+                              <Badge 
+                                key={category.id} 
+                                variant="outline" 
+                                className="text-xs px-1.5 py-0"
+                              >
+                                {category.label} {count > 1 && `(${count})`}
+                              </Badge>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                      
+                      {/* Filter Buttons */}
+                      {availableCategories.length > 1 && (
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                            <Filter className="h-3.5 w-3.5" />
+                            <span>Filter:</span>
+                          </div>
+                          <Button
+                            variant={documentFilter === null ? "secondary" : "ghost"}
+                            size="sm"
+                            className="h-7 text-xs"
+                            onClick={() => setDocumentFilter(null)}
+                          >
+                            All ({categorizedFiles.length})
+                          </Button>
+                          {availableCategories.map((category) => {
+                            const count = categorizedFiles.filter(f => f.category.id === category.id).length;
+                            return (
+                              <Button
+                                key={category.id}
+                                variant={documentFilter === category.id ? "secondary" : "ghost"}
+                                size="sm"
+                                className={cn(
+                                  "h-7 text-xs gap-1.5",
+                                  documentFilter === category.id && "ring-1 ring-offset-1"
+                                )}
+                                style={{
+                                  ...(documentFilter === category.id && {
+                                    borderColor: category.color,
+                                    backgroundColor: `${category.color}15`,
+                                  })
+                                }}
+                                onClick={() => setDocumentFilter(
+                                  documentFilter === category.id ? null : category.id
+                                )}
+                              >
+                                <span
+                                  className="w-2 h-2 rounded-full"
+                                  style={{ backgroundColor: category.color }}
+                                />
+                                {category.label} ({count})
+                              </Button>
+                            );
+                          })}
+                          {documentFilter && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="h-7 text-xs text-muted-foreground"
+                              onClick={() => setDocumentFilter(null)}
                             >
-                              {category.label} {count > 1 && `(${count})`}
-                            </Badge>
-                          ))}
+                              <X className="h-3 w-3 mr-1" />
+                              Clear
+                            </Button>
+                          )}
                         </div>
                       )}
                     </div>
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-3">
-                      {categorizedFiles.length > 0 ? (
-                        categorizedFiles.map(({ file }) => {
+                      {filteredFiles.length > 0 ? (
+                        filteredFiles.map(({ file }) => {
                           const typedFile = file as typeof submission.uploadedFiles[0];
                           return (
                             <FileCard
@@ -298,6 +373,19 @@ export function SubmissionDetail({ submission, onStatusChange }: SubmissionDetai
                             />
                           );
                         })
+                      ) : documentFilter ? (
+                        <div className="p-8 text-center border-2 border-dashed rounded-lg">
+                          <Filter className="h-8 w-8 text-muted-foreground mx-auto mb-3" />
+                          <p className="text-muted-foreground">No files match this filter</p>
+                          <Button
+                            variant="link"
+                            size="sm"
+                            className="mt-2"
+                            onClick={() => setDocumentFilter(null)}
+                          >
+                            Clear filter
+                          </Button>
+                        </div>
                       ) : (
                         <div className="p-8 text-center border-2 border-dashed rounded-lg">
                           <FileText className="h-8 w-8 text-muted-foreground mx-auto mb-3" />

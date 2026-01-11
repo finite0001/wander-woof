@@ -302,7 +302,7 @@ export function FileCard({ file, onView, onDownload }: FileCardProps) {
   
   // Auto-categorize based on filename
   const category = categorizeDocument(file.name);
-  const colorClasses = getCategoryColorClasses(category.color);
+  const colorClasses = getCategoryColorClasses(category.tailwindColor);
   const CategoryIcon = CATEGORY_ICONS[category.icon];
 
   return (
