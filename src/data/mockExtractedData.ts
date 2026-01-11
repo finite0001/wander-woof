@@ -50,6 +50,22 @@ export interface OtherVaccineData {
   status: VaccineStatus;
 }
 
+export interface DesexingData {
+  date: ExtractedField;
+  performedBy: ExtractedField;
+  clinic: ExtractedField;
+  ageAtDesexing?: ExtractedField;
+}
+
+export interface IDDeclarationData {
+  declarationNumber: number;
+  veterinarian: ExtractedField;
+  clinic: ExtractedField;
+  dateCompleted: ExtractedField;
+  usdaEndorsedDate?: ExtractedField;
+  usdaOfficer?: ExtractedField;
+}
+
 export interface FlaggedIssue {
   id: string;
   severity: "warning" | "error" | "info";
@@ -64,12 +80,319 @@ export interface ExtractedMedicalData {
   coreVaccines: CoreVaccineData[];
   rnatt?: RNATTData;
   otherVaccines: OtherVaccineData[];
+  desexing?: DesexingData;
+  idDeclarations?: IDDeclarationData[];
   flaggedIssues: FlaggedIssue[];
   lastProcessed: Date;
 }
 
 // Mock extracted data for different submissions
 export const mockExtractedData: Record<string, ExtractedMedicalData> = {
+  // COCONUT RUFF - Real Australia Export Case
+  "sub-coconut": {
+    microchip: {
+      number: {
+        value: "943094320176868",
+        confidence: "high",
+        source: { filename: "Rabies_Certificate_-_Coconut_Ruff_10.9.23.pdf", page: 1 },
+        verified: true,
+        verifiedBy: "Dr. Susan Edler",
+        verifiedAt: new Date("2025-08-01"),
+      },
+      implantDate: {
+        value: "2012-11-25", // Implanted around birth date - common for older dogs
+        confidence: "medium",
+        source: { filename: "Vaccine_Info_-_Coconut_Ruff_9.3.25.pdf", page: 1 },
+        verified: false,
+      },
+    },
+    rabiesVaccination: {
+      date: {
+        value: "2023-10-09",
+        confidence: "high",
+        source: { filename: "Rabies_Certificate_-_Coconut_Ruff_10.9.23.pdf", page: 1 },
+        verified: true,
+        verifiedBy: "Dr. Susan Edler",
+        verifiedAt: new Date("2025-05-15"),
+      },
+      lotNumber: {
+        value: "662611",
+        confidence: "high",
+        source: { filename: "Rabies_Certificate_-_Coconut_Ruff_10.9.23.pdf", page: 1 },
+        verified: true,
+        verifiedBy: "Dr. Susan Edler",
+        verifiedAt: new Date("2025-05-15"),
+      },
+      manufacturer: {
+        value: "Zoetis - VANGUARD",
+        confidence: "high",
+        source: { filename: "Rabies_Certificate_-_Coconut_Ruff_10.9.23.pdf", page: 1 },
+        verified: true,
+        verifiedBy: "Dr. Susan Edler",
+        verifiedAt: new Date("2025-05-15"),
+      },
+      expirationDate: {
+        value: "2026-10-08",
+        confidence: "high",
+        source: { filename: "Rabies_Certificate_-_Coconut_Ruff_10.9.23.pdf", page: 1 },
+        verified: true,
+        verifiedBy: "Dr. Susan Edler",
+        verifiedAt: new Date("2025-05-15"),
+      },
+      signatureStatus: "legible",
+      type: "booster",
+    },
+    coreVaccines: [
+      {
+        name: "DHPP 3yr",
+        date: {
+          value: "2023-10-09",
+          confidence: "high",
+          source: { filename: "Vaccine_Info_-_Coconut_Ruff_9.3.25.pdf", page: 1 },
+          verified: false,
+        },
+        status: "up_to_date",
+      },
+    ],
+    rnatt: {
+      date: {
+        value: "2025-05-23", // Blood draw date
+        confidence: "high",
+        source: { filename: "FAVN_Report_-_Coconut_Ruff.pdf", page: 1 },
+        verified: true,
+        verifiedBy: "Dr. Susan Edler",
+        verifiedAt: new Date("2025-06-01"),
+      },
+      result: {
+        value: 1.51,
+        confidence: "high",
+        source: { filename: "FAVN_Report_-_Coconut_Ruff.pdf", page: 1 },
+        verified: true,
+        verifiedBy: "Dr. Susan Edler",
+        verifiedAt: new Date("2025-06-01"),
+      },
+      lab: {
+        value: "Kansas State University Rabies Laboratory",
+        confidence: "high",
+        source: { filename: "FAVN_Report_-_Coconut_Ruff.pdf", page: 1 },
+        verified: true,
+        verifiedBy: "Dr. Susan Edler",
+        verifiedAt: new Date("2025-06-01"),
+      },
+      status: "pass",
+    },
+    otherVaccines: [
+      {
+        name: "Bordetella Intranasal 1yr",
+        date: {
+          value: "2025-02-18",
+          confidence: "high",
+          source: { filename: "Vaccine_Info_-_Coconut_Ruff_9.3.25.pdf", page: 1 },
+          verified: false,
+        },
+        required: false,
+        status: "up_to_date",
+      },
+      {
+        name: "Canine Influenza Virus 1yr",
+        date: {
+          value: "2025-02-18",
+          confidence: "high",
+          source: { filename: "Vaccine_Info_-_Coconut_Ruff_9.3.25.pdf", page: 1 },
+          verified: false,
+        },
+        required: false,
+        status: "up_to_date",
+      },
+      {
+        name: "Leptospirosis 1yr",
+        date: {
+          value: "2025-02-18",
+          confidence: "high",
+          source: { filename: "Vaccine_Info_-_Coconut_Ruff_9.3.25.pdf", page: 1 },
+          verified: false,
+        },
+        required: false,
+        status: "up_to_date",
+      },
+    ],
+    desexing: {
+      date: {
+        value: "2013-08-06",
+        confidence: "high",
+        source: { filename: "Desexing_Certificate_-_Coconut_Ruff.pdf", page: 1 },
+        verified: true,
+        verifiedBy: "Dr. Susan Edler",
+        verifiedAt: new Date("2025-05-10"),
+      },
+      performedBy: {
+        value: "University of Sydney Veterinary Teaching Hospital",
+        confidence: "high",
+        source: { filename: "Desexing_Certificate_-_Coconut_Ruff.pdf", page: 1 },
+        verified: true,
+        verifiedBy: "Dr. Susan Edler",
+        verifiedAt: new Date("2025-05-10"),
+      },
+      clinic: {
+        value: "University of Sydney, Evelyn Williams Building, 65 Parramatta Road, Camperdown NSW 2006",
+        confidence: "high",
+        source: { filename: "Desexing_Certificate_-_Coconut_Ruff.pdf", page: 1 },
+        verified: false,
+      },
+      ageAtDesexing: {
+        value: "9 months",
+        confidence: "high",
+        source: { filename: "Desexing_Certificate_-_Coconut_Ruff.pdf", page: 1 },
+        verified: false,
+      },
+    },
+    idDeclarations: [
+      {
+        declarationNumber: 1,
+        veterinarian: {
+          value: "Elyse Frank, DVM",
+          confidence: "high",
+          source: { filename: "ID_Declaration_1_-_Coconut_Ruff_5.6.25.pdf", page: 1 },
+          verified: true,
+          verifiedBy: "Dr. Susan Edler",
+          verifiedAt: new Date("2025-05-10"),
+        },
+        clinic: {
+          value: "Belmont Shore Veterinary Hospital",
+          confidence: "high",
+          source: { filename: "ID_Declaration_1_-_Coconut_Ruff_5.6.25.pdf", page: 1 },
+          verified: true,
+          verifiedBy: "Dr. Susan Edler",
+          verifiedAt: new Date("2025-05-10"),
+        },
+        dateCompleted: {
+          value: "2025-05-05",
+          confidence: "high",
+          source: { filename: "ID_Declaration_1_-_Coconut_Ruff_5.6.25.pdf", page: 2 },
+          verified: true,
+          verifiedBy: "Dr. Susan Edler",
+          verifiedAt: new Date("2025-05-10"),
+        },
+        usdaEndorsedDate: {
+          value: "2025-05-06",
+          confidence: "high",
+          source: { filename: "ID_Declaration_1_-_Coconut_Ruff_5.6.25.pdf", page: 2 },
+          verified: true,
+          verifiedBy: "Dr. Susan Edler",
+          verifiedAt: new Date("2025-05-10"),
+        },
+        usdaOfficer: {
+          value: "Kristina Modjeski, DVM",
+          confidence: "high",
+          source: { filename: "ID_Declaration_1_-_Coconut_Ruff_5.6.25.pdf", page: 1 },
+          verified: false,
+        },
+      },
+      {
+        declarationNumber: 2,
+        veterinarian: {
+          value: "J. Laurel Choi, DVM",
+          confidence: "high",
+          source: { filename: "ID_Declaration_2_-_Coconut_Ruff_5.21.25.pdf", page: 1 },
+          verified: true,
+          verifiedBy: "Dr. Susan Edler",
+          verifiedAt: new Date("2025-05-25"),
+        },
+        clinic: {
+          value: "Los Coyotes Pet Hospital",
+          confidence: "high",
+          source: { filename: "ID_Declaration_2_-_Coconut_Ruff_5.21.25.pdf", page: 1 },
+          verified: true,
+          verifiedBy: "Dr. Susan Edler",
+          verifiedAt: new Date("2025-05-25"),
+        },
+        dateCompleted: {
+          value: "2025-05-21",
+          confidence: "high",
+          source: { filename: "ID_Declaration_2_-_Coconut_Ruff_5.21.25.pdf", page: 2 },
+          verified: true,
+          verifiedBy: "Dr. Susan Edler",
+          verifiedAt: new Date("2025-05-25"),
+        },
+        usdaEndorsedDate: {
+          value: "2025-05-21",
+          confidence: "high",
+          source: { filename: "ID_Declaration_2_-_Coconut_Ruff_5.21.25.pdf", page: 2 },
+          verified: true,
+          verifiedBy: "Dr. Susan Edler",
+          verifiedAt: new Date("2025-05-25"),
+        },
+        usdaOfficer: {
+          value: "Samah Abdelrazek, DVM, MV",
+          confidence: "high",
+          source: { filename: "ID_Declaration_2_-_Coconut_Ruff_5.21.25.pdf", page: 1 },
+          verified: false,
+        },
+      },
+      {
+        declarationNumber: 3,
+        veterinarian: {
+          value: "JILL SHRIVER (USDA Official)",
+          confidence: "high",
+          source: { filename: "ID_Declaration_3_-_Coconut_Ruff.pdf", page: 1 },
+          verified: true,
+          verifiedBy: "Dr. Susan Edler",
+          verifiedAt: new Date("2025-08-15"),
+        },
+        clinic: {
+          value: "USDA-APHIS-VS (1111 Deming Way, Ste. 100, Madison, WI 53717)",
+          confidence: "high",
+          source: { filename: "ID_Declaration_3_-_Coconut_Ruff.pdf", page: 1 },
+          verified: true,
+          verifiedBy: "Dr. Susan Edler",
+          verifiedAt: new Date("2025-08-15"),
+        },
+        dateCompleted: {
+          value: "2025-08-11",
+          confidence: "high",
+          source: { filename: "ID_Declaration_3_-_Coconut_Ruff.pdf", page: 2 },
+          verified: true,
+          verifiedBy: "Dr. Susan Edler",
+          verifiedAt: new Date("2025-08-15"),
+        },
+      },
+    ],
+    flaggedIssues: [
+      {
+        id: "coconut-info-1",
+        severity: "info",
+        message: "FAVN test result 1.51 IU/mL exceeds minimum 0.5 IU/mL requirement - COMPLIANT",
+        field: "rnatt.result",
+      },
+      {
+        id: "coconut-info-2",
+        severity: "info",
+        message: "All three Australia ID Declarations completed and USDA endorsed",
+        field: "idDeclarations",
+      },
+      {
+        id: "coconut-info-3",
+        severity: "info",
+        message: "Desexing certificate verified from University of Sydney - performed 2013-08-06",
+        field: "desexing",
+      },
+      {
+        id: "coconut-warning-1",
+        severity: "warning",
+        message: "Pet is 12 years old - ensure health certificate addresses age-related considerations",
+        actionRequired: "Confirm with attending veterinarian pet is fit for travel",
+      },
+      {
+        id: "coconut-warning-2",
+        severity: "warning",
+        message: "Microchip implant date could not be verified from records - using estimated date based on DOB",
+        field: "microchip.implantDate",
+        actionRequired: "Verify microchip implant date from original records if available",
+      },
+    ],
+    lastProcessed: new Date("2025-09-03"),
+  },
+
   "sub-001": {
     microchip: {
       number: {

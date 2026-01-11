@@ -30,6 +30,39 @@ export interface MockSubmission {
 }
 
 export const mockSubmissions: MockSubmission[] = [
+  // Real case: Coconut Ruff - Australia export (complex high-tier destination)
+  {
+    id: "sub-coconut",
+    petName: "Coconut Ruff",
+    petSpecies: "Dog",
+    petBreed: "Pomeranian Mix",
+    ownerName: "Christian Moraga",
+    ownerEmail: "christian.moraga@roland.com",
+    ownerPhone: "+1 (323) 236-4120",
+    destinationCountry: "Australia",
+    travelDate: new Date("2025-09-15"), // Planned travel date
+    submissionDate: new Date("2025-05-01"), // When case was submitted
+    status: "in_review",
+    processingStatus: "complete",
+    microchipNumber: "943094320176868",
+    notes: [
+      "Complex Australia export case - requires full RNATT documentation",
+      "FAVN test completed at Kansas State University - result: 1.51 IU/mL (PASS)",
+      "Three ID declarations completed and endorsed by USDA",
+      "Desexing certificate from University of Sydney verified",
+      "Multiple veterinarians involved: Belmont Shore VH and Los Coyotes Pet Hospital"
+    ],
+    uploadedFiles: [
+      { id: "cr-f1", name: "Vaccine_Info_-_Coconut_Ruff_9.3.25.pdf", type: "application/pdf", uploadedAt: new Date("2025-09-03") },
+      { id: "cr-f2", name: "RNATT_Declaration_-_Coconut_Ruff.pdf", type: "application/pdf", uploadedAt: new Date("2025-08-01") },
+      { id: "cr-f3", name: "Rabies_Certificate_-_Coconut_Ruff_10.9.23.pdf", type: "application/pdf", uploadedAt: new Date("2023-10-09") },
+      { id: "cr-f4", name: "ID_Declaration_3_-_Coconut_Ruff.pdf", type: "application/pdf", uploadedAt: new Date("2025-08-11") },
+      { id: "cr-f5", name: "ID_Declaration_2_-_Coconut_Ruff_5.21.25.pdf", type: "application/pdf", uploadedAt: new Date("2025-05-21") },
+      { id: "cr-f6", name: "ID_Declaration_1_-_Coconut_Ruff_5.6.25.pdf", type: "application/pdf", uploadedAt: new Date("2025-05-06") },
+      { id: "cr-f7", name: "FAVN_Report_-_Coconut_Ruff.pdf", type: "application/pdf", uploadedAt: new Date("2025-05-28") },
+      { id: "cr-f8", name: "Desexing_Certificate_-_Coconut_Ruff.pdf", type: "application/pdf", uploadedAt: new Date("2013-08-06") },
+    ],
+  },
   {
     id: "sub-001",
     petName: "Max",
