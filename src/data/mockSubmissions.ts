@@ -42,6 +42,48 @@ export interface MockSubmission {
 }
 
 export const mockSubmissions: MockSubmission[] = [
+  // Real case: Cecil Heinle - France export (EU, experienced traveler, multi-year rabies history)
+  {
+    id: "sub-cecil",
+    petName: "Cecil",
+    petSpecies: "Dog",
+    petBreed: "Dachshund (smooth haired)",
+    ownerName: "Annika Nan Heinle",
+    ownerEmail: "annika.heinle@email.com",
+    ownerPhone: "+1 (406) 270-2089",
+    destinationCountry: "France",
+    travelDate: new Date("2026-01-17"),
+    submissionDate: new Date("2026-01-02"),
+    status: "in_review",
+    processingStatus: "complete",
+    microchipNumber: "985112004900103",
+    travelLogistics: {
+      departureAirport: "LAX",
+      departureCity: "Los Angeles",
+      arrivalAirport: "CDG",
+      arrivalCity: "Paris",
+      travelType: "cabin",
+      airline: "American Airlines",
+    },
+    notes: [
+      "EU/France export - experienced international traveler",
+      "Cabin travel - Dachshund qualifies for in-cabin transport",
+      "Temporary stay (1 week) then returning to US",
+      "DFW layover - not leaving airport",
+      "Multiple historic rabies certificates on file (2018, 2019, 2022 UK, 2024)",
+      "Two microchips registered: 985112004900103, 0A136B6501",
+      "History of elevated liver values - on Denamarin support",
+      "Health certificate submitted to USDA VEHCS on 01/05/2026"
+    ],
+    uploadedFiles: [
+      { id: "ce-f1", name: "Medical_Records_-_Cecil.pdf", type: "application/pdf", uploadedAt: new Date("2026-01-06"), url: "/demo-documents/Medical_Records_-_Cecil.pdf" },
+      { id: "ce-f2", name: "Health_Certificate_Info_-_Cecil.pdf", type: "application/pdf", uploadedAt: new Date("2026-01-02"), url: "/demo-documents/Health_Certificate_Info_-_Cecil.pdf" },
+      { id: "ce-f3", name: "Rabies_Certificate_2024_-_Cecil.pdf", type: "application/pdf", uploadedAt: new Date("2024-12-01"), url: "/demo-documents/Rabies_Certificate_2024_-_Cecil.pdf" },
+      { id: "ce-f4", name: "Rabies_Certificate_2022_UK_-_Cecil.pdf", type: "application/pdf", uploadedAt: new Date("2022-04-07"), url: "/demo-documents/Rabies_Certificate_2022_UK_-_Cecil.pdf" },
+      { id: "ce-f5", name: "Rabies_Certificate_2019_-_Cecil.pdf", type: "application/pdf", uploadedAt: new Date("2019-06-17"), url: "/demo-documents/Rabies_Certificate_2019_-_Cecil.pdf" },
+      { id: "ce-f6", name: "Rabies_Certificate_2018_-_Cecil.pdf", type: "application/pdf", uploadedAt: new Date("2018-07-02"), url: "/demo-documents/Rabies_Certificate_2018_-_Cecil.pdf" },
+    ],
+  },
   // Real case: Henry Rabbat - Brazil export (simpler destination, cabin travel)
   {
     id: "sub-henry",
