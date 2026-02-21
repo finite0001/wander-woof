@@ -20,8 +20,9 @@ const sourceSchema = z.object({
 type SourceFormData = z.infer<typeof sourceSchema>;
 
 const COUNTRIES = [
-  "Australia", "Brazil", "Canada", "France", "Germany", "Ireland", 
-  "Japan", "Mexico", "New Zealand", "Singapore", "South Africa", 
+  "Australia", "Brazil", "Canada", "Costa Rica", "Finland", "France", 
+  "Germany", "Ireland", "Italy", "Japan", "Mexico", "New Zealand", 
+  "Norway", "Philippines", "Portugal", "Singapore", "South Africa", 
   "Spain", "United Arab Emirates", "United Kingdom", "United States"
 ];
 

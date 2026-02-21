@@ -15,6 +15,10 @@ export const DESTINATION_COUNTRIES = [
   "Mexico",
   "Canada",
   "Costa Rica",
+  "Portugal",
+  "Finland",
+  "Norway",
+  "Italy",
 ] as const;
 
 export const TRAVEL_PURPOSES = ["Relocation", "Vacation", "Other"] as const;

@@ -945,6 +945,191 @@ export const countryRequirements: Record<string, CountryRequirement> = {
     ],
     lastUpdated: "2024-01-01",
   },
+  Portugal: {
+    country: "Portugal",
+    countryCode: "PT",
+    complexity: "simple",
+    estimatedTimelineDays: 30,
+    importPermitRequired: false,
+    requirements: {
+      microchip: {
+        required: true,
+        timing: "Before rabies vaccination",
+        standard: "ISO 11784/11785 (15-digit)",
+        notes: "Must be implanted before or on the same day as rabies vaccination",
+      },
+      rabies: {
+        required: true,
+        timing: "At least 21 days before travel",
+        minimumAge: 12,
+        validityPrimary: 21,
+        validityBooster: 1095,
+        waitPeriod: 21,
+        notes: "Pet must be at least 12 weeks old at time of vaccination.",
+      },
+      healthCertificate: {
+        required: true,
+        timing: "Within 10 days of travel",
+        form: "USDA APHIS Form 7001 (EU Health Certificate)",
+        validityDays: 10,
+        notes: "Valid for 10 days for entry into EU, then 4 months for travel within EU",
+      },
+      usdaEndorsement: {
+        required: true,
+        timing: "After veterinary certificate, before travel",
+        processingDays: "3-5 business days",
+      },
+    },
+    specialNotes: [
+      "EU member state — standard EU pet travel rules apply",
+      "No tapeworm treatment required for entry from US",
+    ],
+    usefulLinks: [
+      { label: "USDA Portugal Pet Travel", url: "https://www.aphis.usda.gov/pet-travel/us-to-another-country-export/pet-travel-us-portugal" },
+      { label: "DGAV Portugal", url: "https://www.dgav.pt/" },
+    ],
+    lastUpdated: "2024-01-01",
+  },
+  Finland: {
+    country: "Finland",
+    countryCode: "FI",
+    complexity: "moderate",
+    estimatedTimelineDays: 30,
+    importPermitRequired: false,
+    requirements: {
+      microchip: {
+        required: true,
+        timing: "Before rabies vaccination",
+        standard: "ISO 11784/11785 (15-digit)",
+      },
+      rabies: {
+        required: true,
+        timing: "At least 21 days before travel",
+        minimumAge: 12,
+        validityPrimary: 21,
+        validityBooster: 1095,
+        waitPeriod: 21,
+      },
+      healthCertificate: {
+        required: true,
+        timing: "Within 10 days of travel",
+        form: "USDA APHIS Form 7001 (EU Health Certificate)",
+        validityDays: 10,
+      },
+      usdaEndorsement: {
+        required: true,
+        timing: "After veterinary certificate, before travel",
+        processingDays: "3-5 business days",
+      },
+      tapeworm: {
+        required: true,
+        timing: "1-5 days before entry (dogs only)",
+        medication: "Praziquantel or equivalent",
+        notes: "Dogs must be treated for Echinococcus multilocularis tapeworm before entry into Finland",
+      },
+    },
+    specialNotes: [
+      "EU member state — standard EU pet travel rules apply",
+      "Tapeworm treatment required for dogs (not cats or ferrets)",
+    ],
+    usefulLinks: [
+      { label: "USDA Finland Pet Travel", url: "https://www.aphis.usda.gov/pet-travel/us-to-another-country-export/pet-travel-us-finland" },
+      { label: "Finnish Food Authority", url: "https://www.ruokavirasto.fi/en/animals/import-and-export/eu-countries/dogs-cats-and-ferrets/" },
+    ],
+    lastUpdated: "2024-01-01",
+  },
+  Norway: {
+    country: "Norway",
+    countryCode: "NO",
+    complexity: "moderate",
+    estimatedTimelineDays: 30,
+    importPermitRequired: false,
+    requirements: {
+      microchip: {
+        required: true,
+        timing: "Before rabies vaccination",
+        standard: "ISO 11784/11785 (15-digit)",
+      },
+      rabies: {
+        required: true,
+        timing: "At least 21 days before travel",
+        minimumAge: 12,
+        validityPrimary: 21,
+        validityBooster: 1095,
+        waitPeriod: 21,
+      },
+      healthCertificate: {
+        required: true,
+        timing: "Within 10 days of travel",
+        form: "USDA APHIS Form 7001 (EU Health Certificate)",
+        validityDays: 10,
+        notes: "Norway follows EU pet travel rules as an EEA member",
+      },
+      usdaEndorsement: {
+        required: true,
+        timing: "After veterinary certificate, before travel",
+        processingDays: "3-5 business days",
+      },
+      tapeworm: {
+        required: true,
+        timing: "1-5 days before entry (dogs only)",
+        medication: "Praziquantel or equivalent",
+        notes: "Dogs must be treated for Echinococcus multilocularis tapeworm before entry into Norway",
+      },
+    },
+    specialNotes: [
+      "EEA member — follows EU pet travel rules",
+      "Tapeworm treatment required for dogs",
+    ],
+    usefulLinks: [
+      { label: "USDA Norway Pet Travel", url: "https://www.aphis.usda.gov/pet-travel/us-to-another-country-export/pet-travel-us-norway" },
+      { label: "Mattilsynet Norway", url: "https://www.mattilsynet.no/language/english/animals/pets" },
+    ],
+    lastUpdated: "2024-01-01",
+  },
+  Italy: {
+    country: "Italy",
+    countryCode: "IT",
+    complexity: "simple",
+    estimatedTimelineDays: 30,
+    importPermitRequired: false,
+    requirements: {
+      microchip: {
+        required: true,
+        timing: "Before rabies vaccination",
+        standard: "ISO 11784/11785 (15-digit)",
+      },
+      rabies: {
+        required: true,
+        timing: "At least 21 days before travel",
+        minimumAge: 12,
+        validityPrimary: 21,
+        validityBooster: 1095,
+        waitPeriod: 21,
+      },
+      healthCertificate: {
+        required: true,
+        timing: "Within 10 days of travel",
+        form: "USDA APHIS Form 7001 (EU Health Certificate)",
+        validityDays: 10,
+        notes: "Valid for 10 days for entry into EU, then 4 months for travel within EU",
+      },
+      usdaEndorsement: {
+        required: true,
+        timing: "After veterinary certificate, before travel",
+        processingDays: "3-5 business days",
+      },
+    },
+    specialNotes: [
+      "EU member state — standard EU pet travel rules apply",
+      "Maximum 5 pets per person",
+    ],
+    usefulLinks: [
+      { label: "USDA Italy Pet Travel", url: "https://www.aphis.usda.gov/pet-travel/us-to-another-country-export/pet-travel-us-italy" },
+      { label: "Italian Ministry of Health", url: "https://www.salute.gov.it/portale/temi/p2_4.jsp?lingua=english&area=sanitaAnimale" },
+    ],
+    lastUpdated: "2024-01-01",
+  },
 };
 
 // Helper functions
