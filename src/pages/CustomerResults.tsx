@@ -37,6 +37,7 @@ import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { useSubmissions, Submission } from "@/context/SubmissionContext";
 import { mockSubmissions, MockSubmission, getDaysUntilTravel, getUrgencyLevel } from "@/data/mockSubmissions";
+import { ClientMessageThread } from "@/components/comms/ClientMessageThread";
 import { mockExtractedData, ExtractedMedicalData } from "@/data/mockExtractedData";
 import { countryRequirements } from "@/data/countryRequirements";
 import { calculateTimeline, TimelineResult } from "@/utils/timelineCalculator";
