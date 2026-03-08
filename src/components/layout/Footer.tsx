@@ -14,7 +14,7 @@ const Footer = () => {
           </div>
 
           <p className="text-sm text-muted-foreground flex items-center gap-1">
-            Made with <Heart className="w-4 h-4 text-accent fill-accent" /> by Dr. Susan Edler, DVM
+            © {new Date().getFullYear()} Wanderwoof Pet Travel • Made with <Heart className="w-4 h-4 text-accent fill-accent" /> by Dr. Susan Edler, DVM
           </p>
 
           <div className="flex items-center gap-4 text-sm text-muted-foreground">

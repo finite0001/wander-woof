@@ -316,7 +316,13 @@ const CustomerResults = () => {
   };
 
   const handleDownload = () => {
-    toast.success("Generating PDF...", { description: "Your document will download shortly" });
+    try {
+      const { downloadCertificatePDF } = require("@/utils/pdfCertificateGenerator");
+      downloadCertificatePDF({ submission, extractedData: extractedData || undefined });
+      toast.success("PDF downloaded!", { description: "Check your downloads folder" });
+    } catch (err) {
+      toast.error("Failed to generate PDF");
+    }
   };
 
   const handleShare = async () => {

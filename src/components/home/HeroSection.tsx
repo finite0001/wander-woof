@@ -82,7 +82,7 @@ const HeroSection = () => {
             </div>
             <div className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-accent" />
-              18 Destination Countries
+              30+ Destination Countries
             </div>
           </motion.div>
 
