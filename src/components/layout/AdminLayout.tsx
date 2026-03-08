@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Shield, Radar, FileText, Home, MessageSquare, Ticket, FileCode, Megaphone, LayoutDashboard } from "lucide-react";
+import { Shield, Radar, FileText, Home, MessageSquare, Ticket, FileCode, Megaphone, LayoutDashboard, Mail } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
@@ -25,6 +25,7 @@ const adminNavItems = [
   { title: "Unified Dashboard", url: "/unified", icon: LayoutDashboard },
   { title: "Submissions", url: "/review", icon: FileText },
   { title: "Regulation Monitor", url: "/monitor", icon: Radar },
+  { title: "Contact Messages", url: "/admin/contact-messages", icon: Mail },
 ];
 
 const commsNavItems = [
