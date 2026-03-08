@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { PawPrint, Menu, User, LogOut, FileText, Shield, Radar, MessageSquare } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -90,6 +91,7 @@ const Header = () => {
           {/* Desktop CTA / User Menu */}
           <div className="hidden md:flex items-center gap-2">
             <ThemeToggle />
+            {user && <NotificationBell />}
             {!isLoading && (
               <>
                 {user ? (
@@ -107,6 +109,12 @@ const Header = () => {
                         <Link to="/my-submissions" className="flex items-center gap-2 cursor-pointer">
                           <FileText className="h-4 w-4" />
                           My Submissions
+                        </Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem asChild>
+                        <Link to="/profile" className="flex items-center gap-2 cursor-pointer">
+                          <User className="h-4 w-4" />
+                          My Profile
                         </Link>
                       </DropdownMenuItem>
                       {isAdmin && (

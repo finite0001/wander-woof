@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { AdminLayout } from "@/components/layout/AdminLayout";
 import { useTickets, useCreateTicket, useUpdateTicket, useDeleteTicket, TICKET_STATUSES, TICKET_TYPES, Ticket } from "@/hooks/use-tickets";
 import { Button } from "@/components/ui/button";
@@ -15,6 +15,7 @@ import { Plus, Ticket as TicketIcon, Stethoscope, FileWarning, ShieldCheck, Help
 import { formatDistanceToNow } from "date-fns";
 import { toast } from "@/hooks/use-toast";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
+import { supabase } from "@/integrations/supabase/client";
 
 const typeIcons: Record<string, React.ElementType> = {
   HEALTH_CERT: Stethoscope,
@@ -49,10 +50,48 @@ function TicketForm({ onSave, onCancel }: { onSave: (data: any) => void; onCance
     submission_id: "",
   });
 
+  const [submissions, setSubmissions] = useState<any[]>([]);
+
+  // Fetch submissions for auto-populate
+  useEffect(() => {
+    supabase.from("submissions").select("id, owner_name, owner_email, pet_name, destination_country, travel_date").then(({ data }) => {
+      if (data) setSubmissions(data);
+    });
+  }, []);
+
+  const handleSubmissionSelect = (subId: string) => {
+    const sub = submissions.find((s) => s.id === subId);
+    if (sub) {
+      setForm((prev) => ({
+        ...prev,
+        submission_id: subId,
+        client_name: sub.owner_name || prev.client_name,
+        client_email: sub.owner_email || prev.client_email,
+        pet_name: sub.pet_name || prev.pet_name,
+        destination_country: sub.destination_country || prev.destination_country,
+      }));
+    }
+  };
+
   const set = (k: string, v: any) => setForm((p) => ({ ...p, [k]: v }));
 
   return (
     <div className="space-y-4">
+      {submissions.length > 0 && (
+        <div>
+          <Label>Link to Submission (auto-fills fields)</Label>
+          <Select value={form.submission_id} onValueChange={handleSubmissionSelect}>
+            <SelectTrigger><SelectValue placeholder="Select a submission..." /></SelectTrigger>
+            <SelectContent>
+              {submissions.map((s) => (
+                <SelectItem key={s.id} value={s.id}>
+                  {s.owner_name} — {s.pet_name} → {s.destination_country}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      )}
       <div className="grid grid-cols-2 gap-3">
         <div><Label>Client Name</Label><Input value={form.client_name} onChange={(e) => set("client_name", e.target.value)} /></div>
         <div><Label>Client Email</Label><Input value={form.client_email} onChange={(e) => set("client_email", e.target.value)} /></div>
@@ -83,7 +122,6 @@ function TicketForm({ onSave, onCancel }: { onSave: (data: any) => void; onCance
           </Select>
         </div>
       </div>
-      <div><Label>Submission ID (optional)</Label><Input value={form.submission_id} onChange={(e) => set("submission_id", e.target.value)} placeholder="Link to submission..." /></div>
       <div><Label>Notes</Label><Textarea value={form.notes} onChange={(e) => set("notes", e.target.value)} /></div>
       <div className="flex items-center gap-2">
         <Checkbox checked={form.dvm_review_needed} onCheckedChange={(v) => set("dvm_review_needed", !!v)} id="dvm" />

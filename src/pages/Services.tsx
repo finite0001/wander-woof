@@ -9,7 +9,7 @@ const Services = () => {
     <div className="min-h-screen flex flex-col">
       <SEO 
         title="Pet Travel Certification Services"
-        description="Comprehensive international pet travel certification services. USDA export health certificates, compliance review, documentation preparation, and endorsement coordination for 30+ countries."
+        description="Comprehensive international pet travel certification services. USDA export health certificates, compliance review, documentation preparation, and endorsement coordination for over 33 countries."
         canonical="/services"
         keywords="pet travel services, USDA export certificate, international pet documentation, veterinary travel support, pet health certificate, dog cat travel abroad"
       />
@@ -28,7 +28,7 @@ const Services = () => {
               Wanderwoof Pet Travel provides comprehensive export health certificate services for pets 
               traveling internationally. We are a veterinarian-owned service that handles compliance review, 
               documentation preparation, and USDA endorsement coordination for dogs, cats, livestock, and 
-              exotic animals traveling to over 30 countries worldwide.
+              exotic animals traveling to over 33 countries worldwide.
             </p>
 
             {/* Table of Contents */}
@@ -116,7 +116,7 @@ const Services = () => {
             <section id="supported-destinations" className="mb-12">
               <h2 className="text-2xl font-bold text-foreground mb-4">Supported Destinations</h2>
               <p className="text-muted-foreground mb-4 leading-relaxed">
-                Wanderwoof supports pet travel certification to over 30 countries. Requirements and 
+                Wanderwoof supports pet travel certification to over 33 countries. Requirements and 
                 complexity vary significantly by destination. See our <Link to="/pricing" className="text-primary hover:underline">pricing page</Link> for 
                 complete destination lists by tier.
               </p>
@@ -250,7 +250,7 @@ const Services = () => {
                 <li><strong>Save Staff Time:</strong> Redirect 2+ hours per case from paperwork to patient care</li>
                 <li><strong>Reduce Risk:</strong> Expert compliance review catches gaps before USDA submission</li>
                 <li><strong>Direct Communication:</strong> DVM-to-DVM support for complex cases and questions</li>
-                <li><strong>Stay Current:</strong> We track regulation changes across 30+ countries</li>
+                <li><strong>Stay Current:</strong> We track regulation changes across 33+ countries</li>
               </ul>
 
               <h3 className="text-xl font-semibold text-foreground mb-3 mt-6">How Practice Partnerships Work</h3>

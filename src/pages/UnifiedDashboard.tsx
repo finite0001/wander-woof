@@ -31,7 +31,7 @@ import { calculateTimeline, TimelineResult, Milestone } from "@/utils/timelineCa
 import { matchComplianceRequirements, ComplianceMatchResult, ComplianceItem, ComplianceStatus } from "@/utils/complianceMatcher";
 import { detectVaccineLapses, VaccineCoverageResult, VaccineLapse } from "@/utils/vaccineLapseDetector";
 import { generateDashboardPdf } from "@/utils/dashboardPdfGenerator";
-import { mockSubmissions, MockSubmission } from "@/data/mockSubmissions";
+import { MockSubmission } from "@/data/mockSubmissions";
 import { mockExtractedData } from "@/data/mockExtractedData";
 import { toast } from "sonner";
 
@@ -74,12 +74,9 @@ export default function UnifiedDashboard() {
     vaccines: true,
   });
 
-  // Combine context and mock submissions
+  // Show only real submissions from database
   const allSubmissions = useMemo(() => {
-    const contextMapped = contextSubmissions.map(toMockSubmission);
-    const contextIds = new Set(contextMapped.map((s) => s.id));
-    const filteredMocks = mockSubmissions.filter((m) => !contextIds.has(m.id));
-    return [...contextMapped, ...filteredMocks];
+    return contextSubmissions.map(toMockSubmission);
   }, [contextSubmissions]);
 
   // Set initial selection

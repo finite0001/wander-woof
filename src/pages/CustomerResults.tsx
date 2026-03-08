@@ -37,6 +37,7 @@ import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { useSubmissions, Submission } from "@/context/SubmissionContext";
 import { mockSubmissions, MockSubmission, getDaysUntilTravel, getUrgencyLevel } from "@/data/mockSubmissions";
+import { ClientMessageThread } from "@/components/comms/ClientMessageThread";
 import { mockExtractedData, ExtractedMedicalData } from "@/data/mockExtractedData";
 import { countryRequirements } from "@/data/countryRequirements";
 import { calculateTimeline, TimelineResult } from "@/utils/timelineCalculator";
@@ -717,6 +718,16 @@ const CustomerResults = () => {
                 </div>
               </CardContent>
             </Card>
+          </motion.section>
+
+          {/* Client Messaging */}
+          <motion.section
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.55 }}
+            className="mb-8"
+          >
+            <ClientMessageThread submissionId={submissionId} />
           </motion.section>
 
           {/* Contact Information */}
