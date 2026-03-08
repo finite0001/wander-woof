@@ -111,6 +111,12 @@ const Header = () => {
                           My Submissions
                         </Link>
                       </DropdownMenuItem>
+                      <DropdownMenuItem asChild>
+                        <Link to="/profile" className="flex items-center gap-2 cursor-pointer">
+                          <User className="h-4 w-4" />
+                          My Profile
+                        </Link>
+                      </DropdownMenuItem>
                       {isAdmin && (
                         <>
                           <DropdownMenuItem asChild>

@@ -58,17 +58,7 @@ const ReviewDashboard = () => {
   const newCount = allSubmissions.filter((s) => s.status === "new").length;
 
   const handleStatusChange = (id: string, status: MockSubmission["status"]) => {
-    // Check if this is a real submission from context
-    const isContextSubmission = contextSubmissions.some(s => s.id === id);
-    
-    if (isContextSubmission) {
-      updateSubmissionStatus(id, status as SubmissionStatus);
-    }
-    
-    // For mock submissions, we just show a toast (they're not persisted)
-    if (!isContextSubmission) {
-      toast.info("Demo submission status updated (not persisted)");
-    }
+    updateSubmissionStatus(id, status as SubmissionStatus);
   };
 
   const handleRefresh = () => {

@@ -74,12 +74,9 @@ export default function UnifiedDashboard() {
     vaccines: true,
   });
 
-  // Combine context and mock submissions
+  // Show only real submissions from database
   const allSubmissions = useMemo(() => {
-    const contextMapped = contextSubmissions.map(toMockSubmission);
-    const contextIds = new Set(contextMapped.map((s) => s.id));
-    const filteredMocks = mockSubmissions.filter((m) => !contextIds.has(m.id));
-    return [...contextMapped, ...filteredMocks];
+    return contextSubmissions.map(toMockSubmission);
   }, [contextSubmissions]);
 
   // Set initial selection

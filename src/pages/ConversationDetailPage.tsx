@@ -116,6 +116,13 @@ export default function ConversationDetailPage() {
           <div className="flex items-center gap-3">
             <Badge variant="outline">{conversation?.priority}</Badge>
             <Badge variant="secondary">{conversation?.status}</Badge>
+            {conversation?.submission_id && (
+              <Button variant="link" size="sm" className="gap-1 text-xs p-0 h-auto" asChild>
+                <a href={`/unified?id=${conversation.submission_id}`}>
+                  View Submission →
+                </a>
+              </Button>
+            )}
           </div>
           <Button variant="outline" size="sm" onClick={handleArchive} className="gap-2">
             <Archive className="h-4 w-4" />

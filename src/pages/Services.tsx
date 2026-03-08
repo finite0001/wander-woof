@@ -250,7 +250,7 @@ const Services = () => {
                 <li><strong>Save Staff Time:</strong> Redirect 2+ hours per case from paperwork to patient care</li>
                 <li><strong>Reduce Risk:</strong> Expert compliance review catches gaps before USDA submission</li>
                 <li><strong>Direct Communication:</strong> DVM-to-DVM support for complex cases and questions</li>
-                <li><strong>Stay Current:</strong> We track regulation changes across 30+ countries</li>
+                <li><strong>Stay Current:</strong> We track regulation changes across 33+ countries</li>
               </ul>
 
               <h3 className="text-xl font-semibold text-foreground mb-3 mt-6">How Practice Partnerships Work</h3>
