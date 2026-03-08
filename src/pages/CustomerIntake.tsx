@@ -145,9 +145,14 @@ const CustomerIntake = () => {
   };
 
   const handleSubmit = async (data: IntakeFormData) => {
+    // Require auth before submission
+    if (!user) {
+      toast.error("Please log in to submit your application.");
+      navigate("/auth", { state: { from: location } });
+      return;
+    }
+
     setIsSubmitting(true);
-    
-    try {
       // Add submission to context (now async)
       const submission = await addSubmission(data, uploadedFiles);
 

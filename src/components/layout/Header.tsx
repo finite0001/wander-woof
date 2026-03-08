@@ -200,14 +200,24 @@ const Header = () => {
                         My Submissions
                       </Link>
                       {isAdmin && (
-                        <Link 
-                          to="/review" 
-                          onClick={() => setMobileMenuOpen(false)}
-                          className="text-lg font-medium px-4 py-3 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground flex items-center gap-2"
-                        >
-                          <Shield className="h-5 w-5" />
-                          Admin Dashboard
-                        </Link>
+                        <>
+                          <Link 
+                            to="/review" 
+                            onClick={() => setMobileMenuOpen(false)}
+                            className="text-lg font-medium px-4 py-3 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground flex items-center gap-2"
+                          >
+                            <Shield className="h-5 w-5" />
+                            Admin Dashboard
+                          </Link>
+                          <Link 
+                            to="/monitor" 
+                            onClick={() => setMobileMenuOpen(false)}
+                            className="text-lg font-medium px-4 py-3 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground flex items-center gap-2"
+                          >
+                            <Radar className="h-5 w-5" />
+                            Regulation Monitor
+                          </Link>
+                        </>
                       )}
                     </>
                   )}
