@@ -43,10 +43,10 @@ import { RequestHistory } from "@/components/dashboard/RequestHistory";
 import TimelineCalculator from "@/components/timeline/TimelineCalculator";
 import { calculateTimeline } from "@/utils/timelineCalculator";
 import {
-  MockSubmission,
+  DashboardSubmission,
   getDaysUntilTravel,
   getUrgencyLevel,
-} from "@/data/mockSubmissions";
+} from "@/utils/submissionHelpers";
 import { getSignedUrls } from "@/utils/storageService";
 import { categorizeDocuments, getDocumentSummary, DOCUMENT_CATEGORIES } from "@/utils/documentCategorizer";
 import { toast } from "sonner";
