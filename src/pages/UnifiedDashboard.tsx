@@ -35,7 +35,7 @@ import { DashboardSubmission, toDashboardSubmission } from "@/utils/submissionHe
 import { toast } from "sonner";
 
 interface DashboardData {
-  submission: MockSubmission;
+  submission: DashboardSubmission;
   timeline: TimelineResult | null;
   compliance: ComplianceMatchResult | null;
   vaccineCoverage: VaccineCoverageResult | null;
