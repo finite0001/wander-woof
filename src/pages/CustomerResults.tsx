@@ -318,7 +318,6 @@ const CustomerResults = () => {
 
   const handleDownload = () => {
     try {
-      const { downloadCertificatePDF } = require("@/utils/pdfCertificateGenerator");
       downloadCertificatePDF({ submission, extractedData: extractedData || undefined });
       toast.success("PDF downloaded!", { description: "Check your downloads folder" });
     } catch (err) {
