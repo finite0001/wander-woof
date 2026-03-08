@@ -2,7 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
 interface FileInfo {
@@ -11,51 +11,9 @@ interface FileInfo {
   content: string; // base64 encoded
 }
 
-interface ExtractedField {
-  value: string | number;
-  confidence: "high" | "medium" | "low";
-  source: {
-    filename: string;
-    page?: number;
-  };
-  verified: boolean;
-}
+const EXTRACTION_PROMPT = `You are an expert veterinary document analyst. Analyze the provided pet medical record documents and extract structured data.
 
-interface ExtractedMedicalData {
-  microchip: {
-    number: ExtractedField;
-    implantDate: ExtractedField;
-  };
-  rabiesVaccination: {
-    date: ExtractedField;
-    lotNumber: ExtractedField;
-    manufacturer: ExtractedField;
-    expirationDate: ExtractedField;
-    signatureStatus: "legible" | "faded" | "missing";
-    type: "primary" | "booster";
-  };
-  coreVaccines: Array<{
-    name: string;
-    date: ExtractedField;
-    status: "up_to_date" | "lapsed" | "missing";
-  }>;
-  otherVaccines: Array<{
-    name: string;
-    date: ExtractedField;
-    required: boolean;
-    status: "up_to_date" | "lapsed" | "missing";
-  }>;
-  flaggedIssues: Array<{
-    id: string;
-    severity: "warning" | "error" | "info";
-    message: string;
-    field?: string;
-    actionRequired?: string;
-  }>;
-  lastProcessed: string;
-}
-
-const EXTRACTION_PROMPT = `You are an expert veterinary document analyst. Analyze the provided pet medical records and extract structured data.
+IMPORTANT: You are receiving the actual document files as images. Read them carefully and extract real data from them.
 
 Extract the following information if present:
 
@@ -93,35 +51,46 @@ For each extracted field, provide a confidence level:
 - "medium": Partially readable or requires interpretation
 - "low": Unclear, estimated, or inferred
 
-Respond with a JSON object matching this exact structure:
+Respond ONLY with valid JSON (no markdown code blocks) matching this exact structure:
 {
   "microchip": {
-    "number": { "value": "string", "confidence": "high|medium|low", "source": { "filename": "string", "page": number } },
-    "implantDate": { "value": "YYYY-MM-DD", "confidence": "high|medium|low", "source": { "filename": "string", "page": number } }
+    "number": { "value": "string", "confidence": "high|medium|low", "source": { "filename": "string", "page": 1 } },
+    "implantDate": { "value": "YYYY-MM-DD", "confidence": "high|medium|low", "source": { "filename": "string", "page": 1 } }
   },
   "rabiesVaccination": {
-    "date": { "value": "YYYY-MM-DD", "confidence": "high|medium|low", "source": { "filename": "string", "page": number } },
-    "lotNumber": { "value": "string", "confidence": "high|medium|low", "source": { "filename": "string", "page": number } },
-    "manufacturer": { "value": "string", "confidence": "high|medium|low", "source": { "filename": "string", "page": number } },
-    "expirationDate": { "value": "YYYY-MM-DD", "confidence": "high|medium|low", "source": { "filename": "string", "page": number } },
+    "date": { "value": "YYYY-MM-DD", "confidence": "high|medium|low", "source": { "filename": "string", "page": 1 } },
+    "lotNumber": { "value": "string", "confidence": "high|medium|low", "source": { "filename": "string", "page": 1 } },
+    "manufacturer": { "value": "string", "confidence": "high|medium|low", "source": { "filename": "string", "page": 1 } },
+    "expirationDate": { "value": "YYYY-MM-DD", "confidence": "high|medium|low", "source": { "filename": "string", "page": 1 } },
     "signatureStatus": "legible|faded|missing",
     "type": "primary|booster"
   },
   "coreVaccines": [
-    { "name": "string", "date": { "value": "YYYY-MM-DD", "confidence": "high|medium|low", "source": { "filename": "string", "page": number } }, "status": "up_to_date|lapsed|missing" }
+    { "name": "string", "date": { "value": "YYYY-MM-DD", "confidence": "high|medium|low", "source": { "filename": "string", "page": 1 } }, "status": "up_to_date|lapsed|missing" }
   ],
   "otherVaccines": [
-    { "name": "string", "date": { "value": "YYYY-MM-DD", "confidence": "high|medium|low", "source": { "filename": "string", "page": number } }, "required": boolean, "status": "up_to_date|lapsed|missing" }
+    { "name": "string", "date": { "value": "YYYY-MM-DD", "confidence": "high|medium|low", "source": { "filename": "string", "page": 1 } }, "required": false, "status": "up_to_date|lapsed|missing" }
   ],
   "flaggedIssues": [
     { "id": "unique-id", "severity": "warning|error|info", "message": "description", "field": "optional.field.path", "actionRequired": "optional action" }
   ]
 }
 
-If a field cannot be found, use null for the value and "low" confidence. Always include at least an empty array for vaccines and issues.`;
+If a field cannot be found in any document, use null for the value and "low" confidence.`;
+
+function getMimeType(fileType: string, fileName: string): string {
+  if (fileType.startsWith("image/")) return fileType;
+  if (fileType === "application/pdf") return "application/pdf";
+  // Infer from extension
+  const ext = fileName.split(".").pop()?.toLowerCase();
+  if (ext === "pdf") return "application/pdf";
+  if (ext === "jpg" || ext === "jpeg") return "image/jpeg";
+  if (ext === "png") return "image/png";
+  if (ext === "webp") return "image/webp";
+  return "application/octet-stream";
+}
 
 serve(async (req) => {
-  // Handle CORS preflight
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
@@ -147,25 +116,30 @@ serve(async (req) => {
 
     console.log(`Processing ${files.length} files for medical record extraction`);
 
-    // Build the content array with file descriptions
-    const fileDescriptions = files.map((file: FileInfo, index: number) => 
-      `Document ${index + 1}: ${file.name} (${file.type})`
-    ).join("\n");
+    // Build multimodal content parts for vision model
+    const contentParts: any[] = [];
 
-    // For text-based analysis, we'll describe the files
-    // In production, you'd use vision models for actual image/PDF analysis
-    const userContent = `Analyze these veterinary medical records and extract the data as JSON.
+    // Add text context first
+    contentParts.push({
+      type: "text",
+      text: `Analyze these veterinary medical records and extract data as JSON.\n\nPet Information:\n- Species: ${petInfo?.species || "Unknown"}\n- Name: ${petInfo?.petName || "Unknown"}\n\nDocuments provided:\n${files.map((f: FileInfo, i: number) => `${i + 1}. ${f.name} (${f.type})`).join("\n")}\n\nExtract all available medical data from these documents. Respond ONLY with valid JSON.`,
+    });
 
-Pet Information:
-- Species: ${petInfo?.species || "Unknown"}
-- Name: ${petInfo?.petName || "Unknown"}
-
-Documents provided:
-${fileDescriptions}
-
-Please extract all available medical data from these documents. If this is a demo/test scenario without actual document content, generate realistic mock data that would be typical for a pet traveling internationally.
-
-Respond ONLY with valid JSON matching the schema provided.`;
+    // Add each file as an inline image/document part
+    for (const file of files as FileInfo[]) {
+      if (file.content && file.content.length > 0) {
+        const mimeType = getMimeType(file.type, file.name);
+        contentParts.push({
+          type: "image_url",
+          image_url: {
+            url: `data:${mimeType};base64,${file.content}`,
+          },
+        });
+        console.log(`Added file: ${file.name} (${mimeType}, ${Math.round(file.content.length / 1024)}KB base64)`);
+      } else {
+        console.warn(`Skipping file ${file.name}: no content`);
+      }
+    }
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
@@ -174,25 +148,23 @@ Respond ONLY with valid JSON matching the schema provided.`;
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
+        model: "google/gemini-2.5-pro",
         messages: [
           { role: "system", content: EXTRACTION_PROMPT },
-          { role: "user", content: userContent }
+          { role: "user", content: contentParts }
         ],
-        temperature: 0.1, // Low temperature for consistent structured output
+        temperature: 0.1,
       }),
     });
 
     if (!response.ok) {
       if (response.status === 429) {
-        console.error("Rate limit exceeded");
         return new Response(
           JSON.stringify({ error: "Rate limit exceeded. Please try again in a moment." }),
           { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } }
         );
       }
       if (response.status === 402) {
-        console.error("Payment required");
         return new Response(
           JSON.stringify({ error: "AI credits exhausted. Please add credits to continue." }),
           { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } }
@@ -220,9 +192,8 @@ Respond ONLY with valid JSON matching the schema provided.`;
     console.log("AI response received, parsing JSON...");
 
     // Parse the JSON response, handling potential markdown code blocks
-    let extractedData: ExtractedMedicalData;
+    let extractedData: any;
     try {
-      // Remove markdown code blocks if present
       let jsonStr = content.trim();
       if (jsonStr.startsWith("```json")) {
         jsonStr = jsonStr.slice(7);
@@ -252,8 +223,8 @@ Respond ONLY with valid JSON matching the schema provided.`;
       addVerified(extractedData.rabiesVaccination?.lotNumber);
       addVerified(extractedData.rabiesVaccination?.manufacturer);
       addVerified(extractedData.rabiesVaccination?.expirationDate);
-      extractedData.coreVaccines?.forEach(v => addVerified(v.date));
-      extractedData.otherVaccines?.forEach(v => addVerified(v.date));
+      extractedData.coreVaccines?.forEach((v: any) => addVerified(v.date));
+      extractedData.otherVaccines?.forEach((v: any) => addVerified(v.date));
 
     } catch (parseError) {
       console.error("Failed to parse AI response as JSON:", parseError, content);
