@@ -1,3 +1,4 @@
+import { forwardRef } from "react";
 import { motion } from "framer-motion";
 import { Upload, ClipboardCheck, Stamp } from "lucide-react";
 
