@@ -6,7 +6,7 @@ import { VaccineCoverageResult, VaccineLapse } from "./vaccineLapseDetector";
 import { DashboardSubmission } from "@/utils/submissionHelpers";
 
 interface DashboardReportData {
-  submission: MockSubmission;
+  submission: DashboardSubmission;
   timeline: TimelineResult | null;
   compliance: ComplianceMatchResult | null;
   vaccineCoverage: VaccineCoverageResult | null;

@@ -10,7 +10,7 @@ interface CertificateField {
 }
 
 interface GeneratePDFOptions {
-  submission: MockSubmission;
+  submission: DashboardSubmission;
   extractedData?: ExtractedMedicalData;
 }
 

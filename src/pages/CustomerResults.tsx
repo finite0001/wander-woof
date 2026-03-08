@@ -166,7 +166,8 @@ const CustomerResults = () => {
 
   useEffect(() => {
     if (submissionData) {
-      setExtractedData(mockExtractedData[submissionId] || null);
+      // Use extracted data from the submission itself — no mock fallback
+      setExtractedData(submissionData.extractedData as ExtractedMedicalData || null);
       const tl = calculateTimeline(submissionData.destinationCountry, submissionData.travelDate, submissionData.petSpecies);
       setTimeline(tl);
     }
