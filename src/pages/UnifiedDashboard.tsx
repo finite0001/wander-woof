@@ -31,7 +31,7 @@ import { calculateTimeline, TimelineResult, Milestone } from "@/utils/timelineCa
 import { matchComplianceRequirements, ComplianceMatchResult, ComplianceItem, ComplianceStatus } from "@/utils/complianceMatcher";
 import { detectVaccineLapses, VaccineCoverageResult, VaccineLapse } from "@/utils/vaccineLapseDetector";
 import { generateDashboardPdf } from "@/utils/dashboardPdfGenerator";
-import { mockSubmissions, MockSubmission } from "@/data/mockSubmissions";
+import { MockSubmission } from "@/data/mockSubmissions";
 import { mockExtractedData } from "@/data/mockExtractedData";
 import { toast } from "sonner";
 
