@@ -1,7 +1,7 @@
 import jsPDF from "jspdf";
 import { format } from "date-fns";
 import { DashboardSubmission } from "@/utils/submissionHelpers";
-import { ExtractedMedicalData } from "@/data/mockExtractedData";
+import { ExtractedMedicalData } from "@/types/extractedData";
 
 interface CertificateField {
   label: string;

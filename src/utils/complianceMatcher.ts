@@ -1,5 +1,5 @@
 import { differenceInDays, parseISO, isBefore, isAfter, addDays } from "date-fns";
-import { ExtractedMedicalData } from "@/data/mockExtractedData";
+import { ExtractedMedicalData } from "@/types/extractedData";
 import { CountryRequirement, getCountryRequirement } from "@/data/countryRequirements";
 import { detectVaccineLapses, checkRabiesWaitPeriod } from "./vaccineLapseDetector";
 

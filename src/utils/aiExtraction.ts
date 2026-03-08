@@ -1,5 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
-import { ExtractedMedicalData } from "@/data/mockExtractedData";
+import { ExtractedMedicalData } from "@/types/extractedData";
 import { UploadedFile } from "@/types/intake";
 import { downloadFileAsBase64 } from "@/utils/storageService";
 
