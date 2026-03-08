@@ -739,6 +739,15 @@ export function ExtractedDataTab({ submissionId, destinationCountry, travelDate,
     toast.success("All high-confidence fields marked for verification");
   };
 
+  const handleReExtract = useCallback(async () => {
+    setIsReExtracting(true);
+    try {
+      await reExtractData(submissionId);
+    } finally {
+      setIsReExtracting(false);
+    }
+  }, [reExtractData, submissionId]);
+
   return (
     <div className="space-y-6">
       {/* Header with last processed info */}
@@ -747,9 +756,21 @@ export function ExtractedDataTab({ submissionId, destinationCountry, travelDate,
           <Sparkles className="h-5 w-5 text-primary" />
           <span className="font-medium text-foreground">AI Extraction Results</span>
         </div>
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Clock className="h-4 w-4" />
-          Last processed: {format(data.lastProcessed, "MMM d, yyyy 'at' h:mm a")}
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleReExtract}
+            disabled={isReExtracting || processingStatus === "processing"}
+            className="h-7 text-xs gap-1.5"
+          >
+            <RefreshCw className={cn("h-3 w-3", isReExtracting && "animate-spin")} />
+            Re-extract
+          </Button>
+          <span className="text-sm text-muted-foreground flex items-center gap-1">
+            <Clock className="h-4 w-4" />
+            {format(data.lastProcessed, "MMM d, yyyy 'at' h:mm a")}
+          </span>
         </div>
       </div>
 
