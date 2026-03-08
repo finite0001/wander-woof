@@ -15,6 +15,7 @@ import { Plus, Ticket as TicketIcon, Stethoscope, FileWarning, ShieldCheck, Help
 import { formatDistanceToNow } from "date-fns";
 import { toast } from "@/hooks/use-toast";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
+import { supabase } from "@/integrations/supabase/client";
 
 const typeIcons: Record<string, React.ElementType> = {
   HEALTH_CERT: Stethoscope,
