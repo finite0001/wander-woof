@@ -83,15 +83,7 @@ function RecipientSelector({ campaignId, onDone }: { campaignId: string; onDone:
     <div className="space-y-4">
       <div className="flex gap-2">
         <Input placeholder="Country filter..." value={countryFilter} onChange={(e) => setCountryFilter(e.target.value)} />
-        <Select value={statusFilter} onValueChange={setStatusFilter}>
-          <SelectTrigger className="w-[140px]"><SelectValue placeholder="Status" /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All</SelectItem>
-            <SelectItem value="new">New</SelectItem>
-            <SelectItem value="in_review">In Review</SelectItem>
-            <SelectItem value="completed">Completed</SelectItem>
-          </SelectContent>
-        </Select>
+        <Input placeholder="Status filter..." value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="w-[140px]" />
         <Button onClick={fetchSubmissions} variant="outline">Search</Button>
       </div>
       {loading ? <LoadingSpinner /> : (
