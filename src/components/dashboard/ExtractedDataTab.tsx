@@ -48,7 +48,6 @@ import {
   VaccineStatus,
   TestResult,
   FlaggedIssue,
-  mockExtractedData,
 } from "@/data/mockExtractedData";
 import { toast } from "sonner";
 import { 
