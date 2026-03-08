@@ -14,6 +14,7 @@ import { PageLoader } from "@/components/ui/loading-spinner";
 // Lazy load all pages for code splitting
 const Index = lazy(() => import("./pages/Index"));
 const Auth = lazy(() => import("./pages/Auth"));
+const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const CustomerIntake = lazy(() => import("./pages/CustomerIntake"));
 const ReviewDashboard = lazy(() => import("./pages/ReviewDashboard"));
 const UnifiedDashboard = lazy(() => import("./pages/UnifiedDashboard"));
