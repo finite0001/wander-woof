@@ -53,8 +53,8 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 
 interface SubmissionDetailProps {
-  submission: MockSubmission;
-  onStatusChange: (id: string, status: MockSubmission["status"]) => void;
+  submission: DashboardSubmission;
+  onStatusChange: (id: string, status: DashboardSubmission["status"]) => void;
 }
 
 export function SubmissionDetail({ submission, onStatusChange }: SubmissionDetailProps) {

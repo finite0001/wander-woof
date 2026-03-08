@@ -30,7 +30,7 @@ const ReviewDashboard = () => {
   const selectedSubmission = allSubmissions.find((s) => s.id === selectedId);
   const newCount = allSubmissions.filter((s) => s.status === "new").length;
 
-  const handleStatusChange = (id: string, status: MockSubmission["status"]) => {
+  const handleStatusChange = (id: string, status: DashboardSubmission["status"]) => {
     updateSubmissionStatus(id, status as SubmissionStatus);
   };
 

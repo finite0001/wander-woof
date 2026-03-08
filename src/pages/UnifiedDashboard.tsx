@@ -79,7 +79,7 @@ export default function UnifiedDashboard() {
       ? parseISO(submission.travelDate) 
       : submission.travelDate;
 
-    const extractedData = submission.extractedData || mockExtractedData[submission.id] || null;
+    const extractedData = submission.extractedData || null;
 
     // Calculate timeline
     const timeline = calculateTimeline(

@@ -129,7 +129,7 @@ function SectionHeader({ icon, title }: { icon: React.ReactNode; title: string }
 export function CertificatePreview({ submission }: CertificatePreviewProps) {
   const [isGenerating, setIsGenerating] = useState(false);
   const [isPreviewing, setIsPreviewing] = useState(false);
-  const extractedData = mockExtractedData[submission.id] as ExtractedMedicalData | undefined;
+  const extractedData = submission.extractedData as ExtractedMedicalData | undefined;
 
   // Calculate pet age
   const calculateAge = () => {
