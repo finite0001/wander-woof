@@ -220,6 +220,14 @@ const Header = () => {
                             Admin Dashboard
                           </Link>
                           <Link 
+                            to="/comms" 
+                            onClick={() => setMobileMenuOpen(false)}
+                            className="text-lg font-medium px-4 py-3 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground flex items-center gap-2"
+                          >
+                            <MessageSquare className="h-5 w-5" />
+                            Communications
+                          </Link>
+                          <Link 
                             to="/monitor" 
                             onClick={() => setMobileMenuOpen(false)}
                             className="text-lg font-medium px-4 py-3 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground flex items-center gap-2"
