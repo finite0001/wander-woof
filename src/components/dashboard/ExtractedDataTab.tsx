@@ -57,8 +57,7 @@ import {
   ComplianceItem, 
   ComplianceStatus 
 } from "@/utils/complianceMatcher";
-
-import { ProcessingStatus } from "@/context/SubmissionContext";
+import { ProcessingStatus, useSubmissions } from "@/context/SubmissionContext";
 
 interface ExtractedDataTabProps {
   submissionId: string;
