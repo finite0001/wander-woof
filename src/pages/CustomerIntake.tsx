@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, ArrowRight, Save, Send } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { toast } from "sonner";
+import { useAuth } from "@/hooks/useAuth";
 
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
@@ -27,10 +28,13 @@ const TOTAL_STEPS = 4;
 
 const CustomerIntake = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const { user } = useAuth();
   const { addSubmission, updateExtractedData, updateProcessingStatus } = useSubmissions();
   const [currentStep, setCurrentStep] = useState(0);
   const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [draftRestored, setDraftRestored] = useState(false);
 
   const form = useForm<IntakeFormData>({
     resolver: zodResolver(intakeFormSchema),
@@ -56,6 +60,33 @@ const CustomerIntake = () => {
     },
     mode: "onBlur",
   });
+
+  // Restore saved draft on mount
+  useEffect(() => {
+    if (draftRestored) return;
+    try {
+      const saved = localStorage.getItem("wanderwoof_intake_draft");
+      if (saved) {
+        const draft = JSON.parse(saved);
+        if (draft.formData) {
+          // Convert date strings back to Date objects
+          const formData = { ...draft.formData };
+          if (formData.dateOfBirth) formData.dateOfBirth = new Date(formData.dateOfBirth);
+          if (formData.microchipDate) formData.microchipDate = new Date(formData.microchipDate);
+          if (formData.travelDate) formData.travelDate = new Date(formData.travelDate);
+          form.reset(formData);
+        }
+        if (typeof draft.currentStep === "number") {
+          setCurrentStep(draft.currentStep);
+        }
+        const savedDate = draft.savedAt ? new Date(draft.savedAt).toLocaleDateString() : "a previous session";
+        toast.info(`Draft restored from ${savedDate}`);
+      }
+    } catch (e) {
+      console.error("Failed to restore draft:", e);
+    }
+    setDraftRestored(true);
+  }, [draftRestored, form]);
 
   const validateCurrentStep = async (): Promise<boolean> => {
     let isValid = false;
@@ -114,6 +145,13 @@ const CustomerIntake = () => {
   };
 
   const handleSubmit = async (data: IntakeFormData) => {
+    // Require auth before submission
+    if (!user) {
+      toast.error("Please log in to submit your application.");
+      navigate("/auth", { state: { from: location } });
+      return;
+    }
+
     setIsSubmitting(true);
     
     try {

@@ -218,11 +218,30 @@ export function SubmissionDetail({ submission, onStatusChange }: SubmissionDetai
     setIsRequestInfoOpen(true);
   };
 
-  const handleAddNote = () => {
+  const handleAddNote = async () => {
     if (newNote.trim()) {
-      setNotes([...notes, newNote.trim()]);
+      const noteText = newNote.trim();
+      setNotes([...notes, noteText]);
       setNewNote("");
-      toast.success("Note added");
+      
+      // Persist note to database
+      try {
+        const updatedNotes = [...notes, noteText];
+        const { error } = await supabase
+          .from('submissions')
+          .update({ notes: updatedNotes })
+          .eq('id', submission.id);
+        
+        if (error) {
+          console.error('Error saving note:', error);
+          toast.error("Failed to save note");
+        } else {
+          toast.success("Note added and saved");
+        }
+      } catch (err) {
+        console.error('Error saving note:', err);
+        toast.error("Failed to save note");
+      }
     }
   };
 

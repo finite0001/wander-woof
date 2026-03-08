@@ -17,16 +17,14 @@ interface SubmissionRow {
   pet_species: string;
   destination_country: string;
   travel_date: string;
-  status: 'new' | 'in_review' | 'pending_info' | 'approved' | 'rejected';
+  status: 'new' | 'in_review' | 'completed';
   created_at: string;
 }
 
-const statusConfig = {
-  new: { label: 'Submitted', variant: 'secondary' as const, color: 'bg-blue-500' },
-  in_review: { label: 'In Review', variant: 'default' as const, color: 'bg-yellow-500' },
-  pending_info: { label: 'Info Needed', variant: 'outline' as const, color: 'bg-orange-500' },
-  approved: { label: 'Approved', variant: 'default' as const, color: 'bg-green-500' },
-  rejected: { label: 'Rejected', variant: 'destructive' as const, color: 'bg-red-500' },
+const statusConfig: Record<string, { label: string; variant: 'secondary' | 'default' | 'outline' | 'destructive'; color: string }> = {
+  new: { label: 'Submitted', variant: 'secondary', color: 'bg-blue-500' },
+  in_review: { label: 'In Review', variant: 'default', color: 'bg-yellow-500' },
+  completed: { label: 'Completed', variant: 'outline', color: 'bg-green-500' },
 };
 
 export default function MySubmissions() {
