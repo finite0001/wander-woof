@@ -5,15 +5,12 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-// Simple hash function for content comparison
-function hashContent(content: string): string {
-  let hash = 0;
-  for (let i = 0; i < content.length; i++) {
-    const char = content.charCodeAt(i);
-    hash = ((hash << 5) - hash) + char;
-    hash = hash & hash;
-  }
-  return hash.toString(16);
+// SHA-256 hash for reliable content comparison
+async function hashContent(content: string): Promise<string> {
+  const data = new TextEncoder().encode(content);
+  const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  return hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
 }
 
 Deno.serve(async (req) => {
@@ -62,7 +59,6 @@ Deno.serve(async (req) => {
       try {
         console.log(`Scraping: ${source.url}`);
 
-        // Scrape the page using Firecrawl
         const scrapeResponse = await fetch("https://api.firecrawl.dev/v1/scrape", {
           method: "POST",
           headers: {
@@ -85,19 +81,18 @@ Deno.serve(async (req) => {
         }
 
         const content = scrapeData.data?.markdown || scrapeData.markdown || "";
-        const newHash = hashContent(content);
+        const newHash = await hashContent(content);
 
         // Check if content has changed
         if (source.last_content_hash && source.last_content_hash !== newHash) {
           console.log(`Change detected for ${source.title}`);
 
-          // Use AI to summarize the changes
           let changeSummary = "Content has changed - manual review recommended";
           let changeDetails = "";
 
           if (lovableApiKey) {
             try {
-              const aiResponse = await fetch("https://ai.lovable.dev/api/chat", {
+              const aiResponse = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
                 method: "POST",
                 headers: {
                   "Authorization": `Bearer ${lovableApiKey}`,
@@ -122,13 +117,14 @@ Deno.serve(async (req) => {
                 const aiData = await aiResponse.json();
                 changeSummary = aiData.choices?.[0]?.message?.content || changeSummary;
                 changeDetails = content.substring(0, 2000);
+              } else {
+                console.error("AI summarization failed:", aiResponse.status, await aiResponse.text());
               }
             } catch (aiError) {
               console.error("AI summarization failed:", aiError);
             }
           }
 
-          // Record the change
           const { error: insertError } = await supabase.from("regulation_changes").insert({
             source_id: source.id,
             previous_hash: source.last_content_hash,

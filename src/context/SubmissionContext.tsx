@@ -53,6 +53,7 @@ interface SubmissionContextType {
   getSubmission: (id: string) => Submission | undefined;
   deleteSubmission: (id: string) => Promise<void>;
   refreshSubmissions: () => Promise<void>;
+  reExtractData: (id: string) => Promise<void>;
 }
 
 const SubmissionContext = createContext<SubmissionContextType | undefined>(undefined);
@@ -342,6 +343,43 @@ export function SubmissionProvider({ children }: { children: ReactNode }) {
     toast.success("Submission deleted");
   };
 
+  const reExtractData = async (id: string) => {
+    const submission = submissions.find(s => s.id === id);
+    if (!submission || !submission.uploadedFiles?.length) {
+      toast.error("No files available for re-extraction");
+      return;
+    }
+
+    // Set processing status
+    await updateProcessingStatus(id, "processing");
+
+    try {
+      const { parseMedicalRecords } = await import("@/utils/aiExtraction");
+
+      const filesToProcess = submission.uploadedFiles.map(f => ({
+        id: f.id,
+        name: f.name,
+        size: f.size,
+        type: f.type,
+        path: f.path,
+        url: f.url,
+        file: null as unknown as File,
+      }));
+
+      const extractedData = await parseMedicalRecords(filesToProcess, {
+        petName: submission.petName,
+        species: submission.petSpecies,
+      });
+
+      await updateExtractedData(id, extractedData);
+      toast.success("Re-extraction complete");
+    } catch (error) {
+      console.error("Re-extraction failed:", error);
+      await updateProcessingStatus(id, "error");
+      toast.error("Re-extraction failed");
+    }
+  };
+
   return (
     <SubmissionContext.Provider
       value={{
@@ -355,6 +393,7 @@ export function SubmissionProvider({ children }: { children: ReactNode }) {
         getSubmission,
         deleteSubmission,
         refreshSubmissions,
+        reExtractData,
       }}
     >
       {children}
