@@ -6,36 +6,9 @@ import { Badge } from "@/components/ui/badge";
 import { AdminLayout } from "@/components/layout/AdminLayout";
 import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar";
 import { SubmissionDetail } from "@/components/dashboard/SubmissionDetail";
-import { useSubmissions, Submission, SubmissionStatus } from "@/context/SubmissionContext";
-import { MockSubmission } from "@/data/mockSubmissions";
+import { useSubmissions, SubmissionStatus } from "@/context/SubmissionContext";
+import { DashboardSubmission, toDashboardSubmission } from "@/utils/submissionHelpers";
 import { toast } from "sonner";
-
-// Convert context submission to MockSubmission format for compatibility
-function toMockSubmission(sub: Submission): MockSubmission {
-  return {
-    id: sub.id,
-    petName: sub.petName,
-    petSpecies: sub.petSpecies,
-    petBreed: sub.petBreed,
-    ownerName: sub.ownerName,
-    ownerEmail: sub.ownerEmail,
-    ownerPhone: sub.ownerPhone,
-    destinationCountry: sub.destinationCountry,
-    travelDate: sub.travelDate,
-    submissionDate: sub.createdAt,
-    status: sub.status,
-    processingStatus: sub.processingStatus,
-    microchipNumber: sub.microchipNumber,
-    notes: sub.notes,
-    uploadedFiles: sub.uploadedFiles.map(f => ({
-      id: f.id,
-      name: f.name,
-      type: f.type,
-      uploadedAt: f.uploadedAt,
-    })),
-    extractedData: sub.extractedData,
-  };
-}
 
 const ReviewDashboard = () => {
   const { submissions: contextSubmissions, updateSubmissionStatus, addNote } = useSubmissions();
