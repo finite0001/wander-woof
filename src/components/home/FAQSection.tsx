@@ -61,7 +61,7 @@ const FAQSection = forwardRef<HTMLElement>((_, ref) => {
   };
 
   return (
-    <section className="py-20 bg-secondary/30">
+    <section ref={ref} className="py-20 bg-secondary/30">
       <Helmet>
         <script type="application/ld+json">{JSON.stringify(faqSchema)}</script>
       </Helmet>
