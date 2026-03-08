@@ -28,10 +28,13 @@ const TOTAL_STEPS = 4;
 
 const CustomerIntake = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const { user } = useAuth();
   const { addSubmission, updateExtractedData, updateProcessingStatus } = useSubmissions();
   const [currentStep, setCurrentStep] = useState(0);
   const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [draftRestored, setDraftRestored] = useState(false);
 
   const form = useForm<IntakeFormData>({
     resolver: zodResolver(intakeFormSchema),
