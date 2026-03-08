@@ -129,10 +129,6 @@ const Header = () => {
                               Regulation Monitor
                             </Link>
                           </DropdownMenuItem>
-                              <Radar className="h-4 w-4" />
-                              Regulation Monitor
-                            </Link>
-                          </DropdownMenuItem>
                         </>
                       )}
                       <DropdownMenuSeparator />
