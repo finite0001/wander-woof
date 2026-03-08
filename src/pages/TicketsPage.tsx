@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { AdminLayout } from "@/components/layout/AdminLayout";
 import { useTickets, useCreateTicket, useUpdateTicket, useDeleteTicket, TICKET_STATUSES, TICKET_TYPES, Ticket } from "@/hooks/use-tickets";
 import { Button } from "@/components/ui/button";
