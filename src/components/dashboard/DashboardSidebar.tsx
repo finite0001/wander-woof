@@ -35,11 +35,11 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import {
-  MockSubmission,
+  DashboardSubmission,
   SubmissionStatus,
   getDaysUntilTravel,
   getUrgencyLevel,
-} from "@/data/mockSubmissions";
+} from "@/utils/submissionHelpers";
 import { NoSubmissionsEmpty } from "@/components/ui/empty-state";
 
 interface DashboardSidebarProps {
