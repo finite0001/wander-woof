@@ -28,7 +28,7 @@ const Services = () => {
               Wanderwoof Pet Travel provides comprehensive export health certificate services for pets 
               traveling internationally. We are a veterinarian-owned service that handles compliance review, 
               documentation preparation, and USDA endorsement coordination for dogs, cats, livestock, and 
-              exotic animals traveling to over 30 countries worldwide.
+              exotic animals traveling to over 33 countries worldwide.
             </p>
 
             {/* Table of Contents */}
