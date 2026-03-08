@@ -116,7 +116,7 @@ const Services = () => {
             <section id="supported-destinations" className="mb-12">
               <h2 className="text-2xl font-bold text-foreground mb-4">Supported Destinations</h2>
               <p className="text-muted-foreground mb-4 leading-relaxed">
-                Wanderwoof supports pet travel certification to over 30 countries. Requirements and 
+                Wanderwoof supports pet travel certification to over 33 countries. Requirements and 
                 complexity vary significantly by destination. See our <Link to="/pricing" className="text-primary hover:underline">pricing page</Link> for 
                 complete destination lists by tier.
               </p>
