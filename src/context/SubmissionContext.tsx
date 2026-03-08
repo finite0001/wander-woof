@@ -53,6 +53,7 @@ interface SubmissionContextType {
   getSubmission: (id: string) => Submission | undefined;
   deleteSubmission: (id: string) => Promise<void>;
   refreshSubmissions: () => Promise<void>;
+  reExtractData: (id: string) => Promise<void>;
 }
 
 const SubmissionContext = createContext<SubmissionContextType | undefined>(undefined);
