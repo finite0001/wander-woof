@@ -109,6 +109,11 @@ const AnimatedRoutes = () => {
             <PageWrapper><CampaignsPage /></PageWrapper>
           </ProtectedRoute>
         } />
+        <Route path="/admin/contact-messages" element={
+          <ProtectedRoute requireAdmin>
+            <PageWrapper><ContactMessagesPage /></PageWrapper>
+          </ProtectedRoute>
+        } />
         <Route path="/my-submissions" element={
           <ProtectedRoute>
             <PageWrapper><MySubmissions /></PageWrapper>

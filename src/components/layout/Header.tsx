@@ -137,6 +137,12 @@ const Header = () => {
                               Regulation Monitor
                             </Link>
                           </DropdownMenuItem>
+                          <DropdownMenuItem asChild>
+                            <Link to="/admin/contact-messages" className="flex items-center gap-2 cursor-pointer">
+                              <Mail className="h-4 w-4" />
+                              Contact Messages
+                            </Link>
+                          </DropdownMenuItem>
                         </>
                       )}
                       <DropdownMenuSeparator />

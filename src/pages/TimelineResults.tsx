@@ -90,15 +90,18 @@ const TimelineResults = () => {
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="max-w-lg mx-auto text-center"
+              className="max-w-lg mx-auto text-center py-16"
             >
+              <div className="rounded-full p-4 mb-4 bg-muted/50 w-fit mx-auto">
+                <ArrowLeft className="h-8 w-8 text-muted-foreground" />
+              </div>
               <h1 className="text-2xl font-bold text-foreground mb-4">
                 No Timeline Data
               </h1>
               <p className="text-muted-foreground mb-8">
-                Please complete the intake form first to generate your travel timeline.
+                Complete the intake form first to generate your personalized travel timeline with milestones and compliance checklist.
               </p>
-              <Button onClick={() => navigate("/intake")}>
+              <Button onClick={() => navigate("/intake")} className="gap-2">
                 Start Application
               </Button>
             </motion.div>
