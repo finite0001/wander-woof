@@ -15,7 +15,7 @@ const ReviewDashboard = () => {
   
   // Show only real submissions from database
   const allSubmissions = useMemo(() => {
-    return contextSubmissions.map(toMockSubmission);
+    return contextSubmissions.map(toDashboardSubmission);
   }, [contextSubmissions]);
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
