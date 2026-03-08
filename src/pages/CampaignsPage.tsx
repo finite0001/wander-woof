@@ -62,7 +62,7 @@ function RecipientSelector({ campaignId, onDone }: { campaignId: string; onDone:
     setLoading(true);
     let query = supabase.from("submissions").select("id, owner_name, owner_email, pet_name, destination_country, status");
     if (countryFilter) query = query.eq("destination_country", countryFilter);
-    if (statusFilter) query = query.eq("status", statusFilter);
+    if (statusFilter) query = query.eq("status", statusFilter as any);
     const { data } = await query;
     setSubmissions(data || []);
     setLoading(false);
