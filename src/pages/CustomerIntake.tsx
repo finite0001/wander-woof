@@ -61,6 +61,33 @@ const CustomerIntake = () => {
     mode: "onBlur",
   });
 
+  // Restore saved draft on mount
+  useEffect(() => {
+    if (draftRestored) return;
+    try {
+      const saved = localStorage.getItem("wanderwoof_intake_draft");
+      if (saved) {
+        const draft = JSON.parse(saved);
+        if (draft.formData) {
+          // Convert date strings back to Date objects
+          const formData = { ...draft.formData };
+          if (formData.dateOfBirth) formData.dateOfBirth = new Date(formData.dateOfBirth);
+          if (formData.microchipDate) formData.microchipDate = new Date(formData.microchipDate);
+          if (formData.travelDate) formData.travelDate = new Date(formData.travelDate);
+          form.reset(formData);
+        }
+        if (typeof draft.currentStep === "number") {
+          setCurrentStep(draft.currentStep);
+        }
+        const savedDate = draft.savedAt ? new Date(draft.savedAt).toLocaleDateString() : "a previous session";
+        toast.info(`Draft restored from ${savedDate}`);
+      }
+    } catch (e) {
+      console.error("Failed to restore draft:", e);
+    }
+    setDraftRestored(true);
+  }, [draftRestored, form]);
+
   const validateCurrentStep = async (): Promise<boolean> => {
     let isValid = false;
     
