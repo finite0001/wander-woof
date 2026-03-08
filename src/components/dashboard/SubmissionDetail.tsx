@@ -60,6 +60,11 @@ interface SubmissionDetailProps {
 export function SubmissionDetail({ submission, onStatusChange }: SubmissionDetailProps) {
   const [newNote, setNewNote] = useState("");
   const [notes, setNotes] = useState(submission.notes);
+
+  // Sync notes when switching between submissions
+  useEffect(() => {
+    setNotes(submission.notes);
+  }, [submission.id]);
   const [viewingFile, setViewingFile] = useState<typeof submission.uploadedFiles[0] | null>(null);
   const [isRequestInfoOpen, setIsRequestInfoOpen] = useState(false);
   const [requestHistoryRefresh, setRequestHistoryRefresh] = useState(0);

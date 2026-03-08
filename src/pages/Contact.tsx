@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { SEO } from "@/components/SEO";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 
 const contactSchema = z.object({
   name: z.string().trim().min(1, "Name is required").max(100, "Name must be less than 100 characters"),
@@ -64,14 +65,27 @@ const Contact = () => {
 
     setIsSubmitting(true);
     
-    // Simulate form submission (replace with actual API call)
-    await new Promise(resolve => setTimeout(resolve, 1500));
-    
-    setIsSubmitting(false);
-    setIsSubmitted(true);
-    toast.success("Message sent successfully!", {
-      description: "We'll get back to you within 24-48 hours.",
-    });
+    try {
+      const { error } = await supabase.from("contact_messages").insert({
+        name: result.data.name,
+        email: result.data.email,
+        phone: result.data.phone || null,
+        practice: result.data.practice || null,
+        subject: result.data.subject,
+        message: result.data.message,
+      });
+
+      if (error) throw error;
+
+      setIsSubmitted(true);
+      toast.success("Message sent successfully!", {
+        description: "We'll get back to you within 24-48 hours.",
+      });
+    } catch (err) {
+      toast.error("Failed to send message. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   if (isSubmitted) {

@@ -41,6 +41,7 @@ import { mockExtractedData, ExtractedMedicalData } from "@/data/mockExtractedDat
 import { countryRequirements } from "@/data/countryRequirements";
 import { calculateTimeline, TimelineResult } from "@/utils/timelineCalculator";
 import { toast } from "sonner";
+import { downloadCertificatePDF } from "@/utils/pdfCertificateGenerator";
 
 // Convert context submission to MockSubmission format
 function contextToMockSubmission(sub: Submission): MockSubmission {
@@ -316,7 +317,12 @@ const CustomerResults = () => {
   };
 
   const handleDownload = () => {
-    toast.success("Generating PDF...", { description: "Your document will download shortly" });
+    try {
+      downloadCertificatePDF({ submission, extractedData: extractedData || undefined });
+      toast.success("PDF downloaded!", { description: "Check your downloads folder" });
+    } catch (err) {
+      toast.error("Failed to generate PDF");
+    }
   };
 
   const handleShare = async () => {
