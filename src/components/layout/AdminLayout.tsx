@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Shield, Radar, FileText, Home, ChevronLeft } from "lucide-react";
+import { Shield, Radar, FileText, Home, MessageSquare, Ticket, FileCode, Megaphone, LayoutDashboard } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
@@ -18,13 +18,20 @@ import {
 } from "@/components/ui/sidebar";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
-
-import { LayoutDashboard } from "lucide-react";
+import { useUnreadCount } from "@/hooks/use-unread-count";
+import { Badge } from "@/components/ui/badge";
 
 const adminNavItems = [
   { title: "Unified Dashboard", url: "/unified", icon: LayoutDashboard },
   { title: "Submissions", url: "/review", icon: FileText },
   { title: "Regulation Monitor", url: "/monitor", icon: Radar },
+];
+
+const commsNavItems = [
+  { title: "Inbox", url: "/comms", icon: MessageSquare, showBadge: true },
+  { title: "Tickets", url: "/comms/tickets", icon: Ticket },
+  { title: "Templates", url: "/comms/templates", icon: FileCode },
+  { title: "Campaigns", url: "/comms/campaigns", icon: Megaphone },
 ];
 
 function AdminSidebarContent() {
