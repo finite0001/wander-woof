@@ -1,5 +1,5 @@
 import { differenceInDays, addDays, addYears, parseISO, isAfter, isBefore } from "date-fns";
-import { ExtractedMedicalData } from "@/data/mockExtractedData";
+import { ExtractedMedicalData } from "@/types/extractedData";
 
 export interface VaccineLapse {
   id: string;

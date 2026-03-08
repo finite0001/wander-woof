@@ -1,5 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
-import { ExtractedMedicalData } from "@/data/mockExtractedData";
+import { ExtractedMedicalData } from "@/types/extractedData";
 import { UploadedFile } from "@/types/intake";
 import { downloadFileAsBase64 } from "@/utils/storageService";
 
@@ -38,7 +38,7 @@ export async function parseMedicalRecords(
   files: UploadedFile[],
   petInfo?: PetInfo
 ): Promise<ExtractedMedicalData> {
-  console.log(`Starting AI extraction for ${files.length} files...`);
+  
 
   // Convert files to the format expected by the edge function
   const fileInfos: FileInfo[] = await Promise.all(
@@ -96,11 +96,6 @@ export async function parseMedicalRecords(
     lastProcessed: new Date(data.lastProcessed || new Date()),
   };
 
-  console.log("AI extraction complete:", {
-    microchip: extractedData.microchip?.number?.value || "not found",
-    rabiesDate: extractedData.rabiesVaccination?.date?.value || "not found",
-    issues: extractedData.flaggedIssues?.length || 0,
-  });
 
   return extractedData;
 }
