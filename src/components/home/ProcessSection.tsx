@@ -23,9 +23,9 @@ const steps = [
   },
 ];
 
-const ProcessSection = () => {
+const ProcessSection = forwardRef<HTMLElement>((_, ref) => {
   return (
-    <section id="process-section" className="py-20 md:py-28 bg-card">
+    <section ref={ref} id="process-section" className="py-20 md:py-28 bg-card">
       <div className="container mx-auto px-4">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
