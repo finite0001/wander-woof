@@ -35,7 +35,7 @@ import { toast } from "sonner";
 import { downloadCertificatePDF, generateCertificatePDF } from "@/utils/pdfCertificateGenerator";
 
 interface CertificatePreviewProps {
-  submission: MockSubmission;
+  submission: DashboardSubmission;
 }
 
 type FieldStatus = "confirmed" | "missing" | "optional" | "pending";
