@@ -153,6 +153,8 @@ const CustomerIntake = () => {
     }
 
     setIsSubmitting(true);
+    
+    try {
       // Add submission to context (now async)
       const submission = await addSubmission(data, uploadedFiles);
 
