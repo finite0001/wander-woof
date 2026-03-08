@@ -38,7 +38,7 @@ import Footer from "@/components/layout/Footer";
 import { useSubmissions, Submission } from "@/context/SubmissionContext";
 import { getDaysUntilTravel, getUrgencyLevel, DashboardSubmission, toDashboardSubmission } from "@/utils/submissionHelpers";
 import { ClientMessageThread } from "@/components/comms/ClientMessageThread";
-import { ExtractedMedicalData } from "@/data/mockExtractedData";
+import { ExtractedMedicalData } from "@/types/extractedData";
 import { countryRequirements } from "@/data/countryRequirements";
 import { calculateTimeline, TimelineResult } from "@/utils/timelineCalculator";
 import { toast } from "sonner";

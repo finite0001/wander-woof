@@ -30,7 +30,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { DashboardSubmission } from "@/utils/submissionHelpers";
-import { ExtractedMedicalData } from "@/data/mockExtractedData";
+import { ExtractedMedicalData } from "@/types/extractedData";
 import { toast } from "sonner";
 import { downloadCertificatePDF, generateCertificatePDF } from "@/utils/pdfCertificateGenerator";
 
