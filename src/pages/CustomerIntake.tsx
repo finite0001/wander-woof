@@ -158,10 +158,6 @@ const CustomerIntake = () => {
       // Add submission to context (now async)
       const submission = await addSubmission(data, uploadedFiles);
 
-      console.log("=== FORM SUBMISSION DATA ===");
-      console.log("Submission ID:", submission.id);
-      console.log(JSON.stringify(data, null, 2));
-      console.log("============================");
 
       // Clear saved draft
       localStorage.removeItem("wanderwoof_intake_draft");
