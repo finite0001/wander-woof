@@ -7,7 +7,7 @@ import { AdminLayout } from "@/components/layout/AdminLayout";
 import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar";
 import { SubmissionDetail } from "@/components/dashboard/SubmissionDetail";
 import { useSubmissions, Submission, SubmissionStatus } from "@/context/SubmissionContext";
-import { mockSubmissions, MockSubmission } from "@/data/mockSubmissions";
+import { MockSubmission } from "@/data/mockSubmissions";
 import { toast } from "sonner";
 
 // Convert context submission to MockSubmission format for compatibility
@@ -40,14 +40,9 @@ function toMockSubmission(sub: Submission): MockSubmission {
 const ReviewDashboard = () => {
   const { submissions: contextSubmissions, updateSubmissionStatus, addNote } = useSubmissions();
   
-  // Combine mock submissions with real submissions from context
+  // Show only real submissions from database
   const allSubmissions = useMemo(() => {
-    const realSubmissions = contextSubmissions.map(toMockSubmission);
-    // Filter out any mock submissions that might conflict with real ones
-    const mockOnly = mockSubmissions.filter(
-      mock => !realSubmissions.some(real => real.id === mock.id)
-    );
-    return [...realSubmissions, ...mockOnly];
+    return contextSubmissions.map(toMockSubmission);
   }, [contextSubmissions]);
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
