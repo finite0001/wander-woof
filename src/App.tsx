@@ -82,6 +82,31 @@ const AnimatedRoutes = () => {
             <PageWrapper><UnifiedDashboard /></PageWrapper>
           </ProtectedRoute>
         } />
+        <Route path="/comms" element={
+          <ProtectedRoute requireAdmin>
+            <PageWrapper><ConversationsPage /></PageWrapper>
+          </ProtectedRoute>
+        } />
+        <Route path="/comms/:id" element={
+          <ProtectedRoute requireAdmin>
+            <PageWrapper><ConversationDetailPage /></PageWrapper>
+          </ProtectedRoute>
+        } />
+        <Route path="/comms/templates" element={
+          <ProtectedRoute requireAdmin>
+            <PageWrapper><TemplatesPage /></PageWrapper>
+          </ProtectedRoute>
+        } />
+        <Route path="/comms/tickets" element={
+          <ProtectedRoute requireAdmin>
+            <PageWrapper><TicketsPage /></PageWrapper>
+          </ProtectedRoute>
+        } />
+        <Route path="/comms/campaigns" element={
+          <ProtectedRoute requireAdmin>
+            <PageWrapper><CampaignsPage /></PageWrapper>
+          </ProtectedRoute>
+        } />
         <Route path="/my-submissions" element={
           <ProtectedRoute>
             <PageWrapper><MySubmissions /></PageWrapper>
