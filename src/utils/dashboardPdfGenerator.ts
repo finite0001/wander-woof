@@ -3,7 +3,7 @@ import { format } from "date-fns";
 import { TimelineResult, Milestone } from "./timelineCalculator";
 import { ComplianceMatchResult, ComplianceItem, ComplianceStatus } from "./complianceMatcher";
 import { VaccineCoverageResult, VaccineLapse } from "./vaccineLapseDetector";
-import { MockSubmission } from "@/data/mockSubmissions";
+import { DashboardSubmission } from "@/utils/submissionHelpers";
 
 interface DashboardReportData {
   submission: MockSubmission;
