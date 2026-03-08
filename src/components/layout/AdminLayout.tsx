@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Shield, Radar, FileText, Home, ChevronLeft } from "lucide-react";
+import { Shield, Radar, FileText, Home, MessageSquare, Ticket, FileCode, Megaphone, LayoutDashboard } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
@@ -18,8 +18,8 @@ import {
 } from "@/components/ui/sidebar";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
-
-import { LayoutDashboard } from "lucide-react";
+import { useUnreadCount } from "@/hooks/use-unread-count";
+import { Badge } from "@/components/ui/badge";
 
 const adminNavItems = [
   { title: "Unified Dashboard", url: "/unified", icon: LayoutDashboard },
@@ -27,10 +27,18 @@ const adminNavItems = [
   { title: "Regulation Monitor", url: "/monitor", icon: Radar },
 ];
 
+const commsNavItems = [
+  { title: "Inbox", url: "/comms", icon: MessageSquare, showBadge: true },
+  { title: "Tickets", url: "/comms/tickets", icon: Ticket },
+  { title: "Templates", url: "/comms/templates", icon: FileCode },
+  { title: "Campaigns", url: "/comms/campaigns", icon: Megaphone },
+];
+
 function AdminSidebarContent() {
   const location = useLocation();
   const { state } = useSidebar();
   const isCollapsed = state === "collapsed";
+  const { data: unreadCount } = useUnreadCount();
 
   const isActive = (path: string) => location.pathname === path;
 
@@ -53,6 +61,35 @@ function AdminSidebarContent() {
                     <Link to={item.url}>
                       <item.icon className="h-4 w-4" />
                       <span>{item.title}</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        <SidebarGroup>
+          <SidebarGroupLabel className={cn(isCollapsed && "sr-only")}>
+            Communications
+          </SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {commsNavItems.map((item) => (
+                <SidebarMenuItem key={item.title}>
+                  <SidebarMenuButton
+                    asChild
+                    isActive={isActive(item.url)}
+                    tooltip={item.title}
+                  >
+                    <Link to={item.url} className="flex items-center gap-2">
+                      <item.icon className="h-4 w-4" />
+                      <span className="flex-1">{item.title}</span>
+                      {item.showBadge && unreadCount && unreadCount > 0 ? (
+                        <Badge variant="destructive" className="h-5 min-w-5 px-1 text-xs justify-center">
+                          {unreadCount}
+                        </Badge>
+                      ) : null}
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>

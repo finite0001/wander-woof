@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { PawPrint, Menu, User, LogOut, FileText, Shield, Radar } from "lucide-react";
+import { PawPrint, Menu, User, LogOut, FileText, Shield, Radar, MessageSquare } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
@@ -118,6 +118,12 @@ const Header = () => {
                             </Link>
                           </DropdownMenuItem>
                           <DropdownMenuItem asChild>
+                            <Link to="/comms" className="flex items-center gap-2 cursor-pointer">
+                              <MessageSquare className="h-4 w-4" />
+                              Communications
+                            </Link>
+                          </DropdownMenuItem>
+                          <DropdownMenuItem asChild>
                             <Link to="/monitor" className="flex items-center gap-2 cursor-pointer">
                               <Radar className="h-4 w-4" />
                               Regulation Monitor
@@ -208,6 +214,14 @@ const Header = () => {
                           >
                             <Shield className="h-5 w-5" />
                             Admin Dashboard
+                          </Link>
+                          <Link 
+                            to="/comms" 
+                            onClick={() => setMobileMenuOpen(false)}
+                            className="text-lg font-medium px-4 py-3 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground flex items-center gap-2"
+                          >
+                            <MessageSquare className="h-5 w-5" />
+                            Communications
                           </Link>
                           <Link 
                             to="/monitor" 

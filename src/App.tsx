@@ -23,6 +23,11 @@ const TimelineResults = lazy(() => import("./pages/TimelineResults"));
 const CustomerResults = lazy(() => import("./pages/CustomerResults"));
 const SubmissionReceived = lazy(() => import("./pages/SubmissionReceived"));
 const RegulationMonitor = lazy(() => import("./pages/RegulationMonitor"));
+const ConversationsPage = lazy(() => import("./pages/ConversationsPage"));
+const ConversationDetailPage = lazy(() => import("./pages/ConversationDetailPage"));
+const TemplatesPage = lazy(() => import("./pages/TemplatesPage"));
+const TicketsPage = lazy(() => import("./pages/TicketsPage"));
+const CampaignsPage = lazy(() => import("./pages/CampaignsPage"));
 const Pricing = lazy(() => import("./pages/Pricing"));
 const About = lazy(() => import("./pages/About"));
 const Contact = lazy(() => import("./pages/Contact"));
@@ -75,6 +80,31 @@ const AnimatedRoutes = () => {
         <Route path="/unified" element={
           <ProtectedRoute requireAdmin>
             <PageWrapper><UnifiedDashboard /></PageWrapper>
+          </ProtectedRoute>
+        } />
+        <Route path="/comms" element={
+          <ProtectedRoute requireAdmin>
+            <PageWrapper><ConversationsPage /></PageWrapper>
+          </ProtectedRoute>
+        } />
+        <Route path="/comms/:id" element={
+          <ProtectedRoute requireAdmin>
+            <PageWrapper><ConversationDetailPage /></PageWrapper>
+          </ProtectedRoute>
+        } />
+        <Route path="/comms/templates" element={
+          <ProtectedRoute requireAdmin>
+            <PageWrapper><TemplatesPage /></PageWrapper>
+          </ProtectedRoute>
+        } />
+        <Route path="/comms/tickets" element={
+          <ProtectedRoute requireAdmin>
+            <PageWrapper><TicketsPage /></PageWrapper>
+          </ProtectedRoute>
+        } />
+        <Route path="/comms/campaigns" element={
+          <ProtectedRoute requireAdmin>
+            <PageWrapper><CampaignsPage /></PageWrapper>
           </ProtectedRoute>
         } />
         <Route path="/my-submissions" element={

@@ -38,6 +38,87 @@ export type Database = {
         }
         Relationships: []
       }
+      campaign_recipients: {
+        Row: {
+          campaign_id: string
+          id: string
+          sent_at: string | null
+          status: string
+          submission_id: string | null
+        }
+        Insert: {
+          campaign_id: string
+          id?: string
+          sent_at?: string | null
+          status?: string
+          submission_id?: string | null
+        }
+        Update: {
+          campaign_id?: string
+          id?: string
+          sent_at?: string | null
+          status?: string
+          submission_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "campaign_recipients_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "campaigns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "campaign_recipients_submission_id_fkey"
+            columns: ["submission_id"]
+            isOneToOne: false
+            referencedRelation: "submissions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      campaigns: {
+        Row: {
+          channel: string
+          created_at: string
+          created_by: string | null
+          failed_count: number
+          id: string
+          message_content: string
+          name: string
+          sent_count: number
+          status: string
+          total_recipients: number
+          updated_at: string
+        }
+        Insert: {
+          channel?: string
+          created_at?: string
+          created_by?: string | null
+          failed_count?: number
+          id?: string
+          message_content: string
+          name: string
+          sent_count?: number
+          status?: string
+          total_recipients?: number
+          updated_at?: string
+        }
+        Update: {
+          channel?: string
+          created_at?: string
+          created_by?: string | null
+          failed_count?: number
+          id?: string
+          message_content?: string
+          name?: string
+          sent_count?: number
+          status?: string
+          total_recipients?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       contact_messages: {
         Row: {
           created_at: string
@@ -71,6 +152,53 @@ export type Database = {
         }
         Relationships: []
       }
+      conversations: {
+        Row: {
+          assigned_to_id: string | null
+          client_id: string
+          created_at: string
+          id: string
+          is_read: boolean
+          last_message_at: string | null
+          priority: string
+          status: string
+          submission_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          assigned_to_id?: string | null
+          client_id: string
+          created_at?: string
+          id?: string
+          is_read?: boolean
+          last_message_at?: string | null
+          priority?: string
+          status?: string
+          submission_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          assigned_to_id?: string | null
+          client_id?: string
+          created_at?: string
+          id?: string
+          is_read?: boolean
+          last_message_at?: string | null
+          priority?: string
+          status?: string
+          submission_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "conversations_submission_id_fkey"
+            columns: ["submission_id"]
+            isOneToOne: false
+            referencedRelation: "submissions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       information_requests: {
         Row: {
           additional_message: string | null
@@ -100,6 +228,83 @@ export type Database = {
           submission_id?: string
         }
         Relationships: []
+      }
+      message_templates: {
+        Row: {
+          category: string
+          channel: string
+          content: string
+          created_at: string
+          created_by: string | null
+          id: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          category?: string
+          channel?: string
+          content: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          category?: string
+          channel?: string
+          content?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      messages: {
+        Row: {
+          content: string
+          conversation_id: string
+          created_at: string
+          email_subject: string | null
+          id: string
+          is_internal: boolean
+          sender_id: string | null
+          sender_type: string
+          type: string
+        }
+        Insert: {
+          content: string
+          conversation_id: string
+          created_at?: string
+          email_subject?: string | null
+          id?: string
+          is_internal?: boolean
+          sender_id?: string | null
+          sender_type?: string
+          type?: string
+        }
+        Update: {
+          content?: string
+          conversation_id?: string
+          created_at?: string
+          email_subject?: string | null
+          id?: string
+          is_internal?: boolean
+          sender_id?: string | null
+          sender_type?: string
+          type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "messages_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       profiles: {
         Row: {
@@ -318,6 +523,68 @@ export type Database = {
           verified_document_ids?: string[]
         }
         Relationships: []
+      }
+      tickets: {
+        Row: {
+          assigned_to_id: string | null
+          client_email: string
+          client_name: string
+          created_at: string
+          destination_country: string | null
+          dvm_review_needed: boolean
+          id: string
+          notes: string | null
+          pet_name: string
+          priority: string
+          status: string
+          submission_id: string | null
+          ticket_type: string
+          travel_date: string | null
+          updated_at: string
+        }
+        Insert: {
+          assigned_to_id?: string | null
+          client_email: string
+          client_name: string
+          created_at?: string
+          destination_country?: string | null
+          dvm_review_needed?: boolean
+          id?: string
+          notes?: string | null
+          pet_name?: string
+          priority?: string
+          status?: string
+          submission_id?: string | null
+          ticket_type?: string
+          travel_date?: string | null
+          updated_at?: string
+        }
+        Update: {
+          assigned_to_id?: string | null
+          client_email?: string
+          client_name?: string
+          created_at?: string
+          destination_country?: string | null
+          dvm_review_needed?: boolean
+          id?: string
+          notes?: string | null
+          pet_name?: string
+          priority?: string
+          status?: string
+          submission_id?: string | null
+          ticket_type?: string
+          travel_date?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tickets_submission_id_fkey"
+            columns: ["submission_id"]
+            isOneToOne: false
+            referencedRelation: "submissions"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_roles: {
         Row: {
