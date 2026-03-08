@@ -2,20 +2,24 @@ import { motion } from "framer-motion";
 import { Globe, CheckCircle2 } from "lucide-react";
 
 const countries = [
-  { name: "Canada", flag: "🇨🇦", complexity: "standard" },
-  { name: "Mexico", flag: "🇲🇽", complexity: "standard" },
-  { name: "United Kingdom", flag: "🇬🇧", complexity: "complex" },
-  { name: "Germany", flag: "🇩🇪", complexity: "complex" },
   { name: "France", flag: "🇫🇷", complexity: "complex" },
-  { name: "Italy", flag: "🇮🇹", complexity: "complex" },
+  { name: "United Kingdom", flag: "🇬🇧", complexity: "complex" },
+  { name: "Ireland", flag: "🇮🇪", complexity: "complex" },
+  { name: "Germany", flag: "🇩🇪", complexity: "complex" },
   { name: "Spain", flag: "🇪🇸", complexity: "complex" },
-  { name: "Netherlands", flag: "🇳🇱", complexity: "complex" },
-  { name: "Japan", flag: "🇯🇵", complexity: "complex" },
-  { name: "Australia", flag: "🇦🇺", complexity: "complex" },
+  { name: "China", flag: "🇨🇳", complexity: "complex" },
   { name: "New Zealand", flag: "🇳🇿", complexity: "complex" },
+  { name: "Australia", flag: "🇦🇺", complexity: "complex" },
+  { name: "Philippines", flag: "🇵🇭", complexity: "complex" },
+  { name: "Singapore", flag: "🇸🇬", complexity: "complex" },
+  { name: "Japan", flag: "🇯🇵", complexity: "complex" },
+  { name: "Mexico", flag: "🇲🇽", complexity: "standard" },
+  { name: "Canada", flag: "🇨🇦", complexity: "standard" },
   { name: "Costa Rica", flag: "🇨🇷", complexity: "standard" },
-  { name: "Brazil", flag: "🇧🇷", complexity: "standard" },
-  { name: "South Korea", flag: "🇰🇷", complexity: "complex" },
+  { name: "Portugal", flag: "🇵🇹", complexity: "complex" },
+  { name: "Finland", flag: "🇫🇮", complexity: "moderate" },
+  { name: "Norway", flag: "🇳🇴", complexity: "moderate" },
+  { name: "Italy", flag: "🇮🇹", complexity: "complex" },
 ];
 
 const CountriesSection = () => {
@@ -37,7 +41,7 @@ const CountriesSection = () => {
             Destinations We Support
           </h2>
           <p className="text-muted-foreground max-w-2xl mx-auto">
-            Expert compliance support for 30+ destination countries, from standard to high-requirement destinations.
+            Expert compliance support for {countries.length} destination countries, from standard to high-requirement destinations.
           </p>
         </motion.div>
 
@@ -46,7 +50,7 @@ const CountriesSection = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5, delay: 0.1 }}
-          className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-4 max-w-6xl mx-auto mb-8"
+          className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 max-w-6xl mx-auto mb-8"
         >
           {countries.map((country, index) => (
             <motion.div
@@ -66,6 +70,11 @@ const CountriesSection = () => {
               {country.complexity === "complex" && (
                 <span className="text-[10px] text-primary font-medium uppercase tracking-wider">
                   Complex
+                </span>
+              )}
+              {country.complexity === "moderate" && (
+                <span className="text-[10px] text-accent font-medium uppercase tracking-wider">
+                  Moderate
                 </span>
               )}
             </motion.div>

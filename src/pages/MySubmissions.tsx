@@ -17,7 +17,7 @@ interface SubmissionRow {
   pet_species: string;
   destination_country: string;
   travel_date: string;
-  status: 'new' | 'in_review' | 'pending_info' | 'approved' | 'rejected';
+  status: 'new' | 'in_review' | 'completed';
   created_at: string;
 }
 
