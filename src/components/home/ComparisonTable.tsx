@@ -96,9 +96,9 @@ const StatusIcon = ({ status }: { status: string }) => {
   );
 };
 
-const ComparisonTable = () => {
+const ComparisonTable = forwardRef<HTMLElement>((_, ref) => {
   return (
-    <section className="py-16 md:py-24 bg-muted/30">
+    <section ref={ref} className="py-16 md:py-24 bg-muted/30">
       <div className="container mx-auto px-4">
         <div className="text-center mb-12">
           <span className="inline-block px-3 py-1 text-xs font-semibold tracking-wider uppercase bg-primary/10 text-primary rounded-full mb-4">
