@@ -29,13 +29,13 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { MockSubmission } from "@/data/mockSubmissions";
-import { mockExtractedData, ExtractedMedicalData } from "@/data/mockExtractedData";
+import { DashboardSubmission } from "@/utils/submissionHelpers";
+import { ExtractedMedicalData } from "@/data/mockExtractedData";
 import { toast } from "sonner";
 import { downloadCertificatePDF, generateCertificatePDF } from "@/utils/pdfCertificateGenerator";
 
 interface CertificatePreviewProps {
-  submission: MockSubmission;
+  submission: DashboardSubmission;
 }
 
 type FieldStatus = "confirmed" | "missing" | "optional" | "pending";
@@ -129,7 +129,7 @@ function SectionHeader({ icon, title }: { icon: React.ReactNode; title: string }
 export function CertificatePreview({ submission }: CertificatePreviewProps) {
   const [isGenerating, setIsGenerating] = useState(false);
   const [isPreviewing, setIsPreviewing] = useState(false);
-  const extractedData = mockExtractedData[submission.id] as ExtractedMedicalData | undefined;
+  const extractedData = submission.extractedData as ExtractedMedicalData | undefined;
 
   // Calculate pet age
   const calculateAge = () => {

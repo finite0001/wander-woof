@@ -43,18 +43,18 @@ import { RequestHistory } from "@/components/dashboard/RequestHistory";
 import TimelineCalculator from "@/components/timeline/TimelineCalculator";
 import { calculateTimeline } from "@/utils/timelineCalculator";
 import {
-  MockSubmission,
+  DashboardSubmission,
   getDaysUntilTravel,
   getUrgencyLevel,
-} from "@/data/mockSubmissions";
+} from "@/utils/submissionHelpers";
 import { getSignedUrls } from "@/utils/storageService";
 import { categorizeDocuments, getDocumentSummary, DOCUMENT_CATEGORIES } from "@/utils/documentCategorizer";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 
 interface SubmissionDetailProps {
-  submission: MockSubmission;
-  onStatusChange: (id: string, status: MockSubmission["status"]) => void;
+  submission: DashboardSubmission;
+  onStatusChange: (id: string, status: DashboardSubmission["status"]) => void;
 }
 
 export function SubmissionDetail({ submission, onStatusChange }: SubmissionDetailProps) {

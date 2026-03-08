@@ -28,6 +28,7 @@ const ConversationDetailPage = lazy(() => import("./pages/ConversationDetailPage
 const TemplatesPage = lazy(() => import("./pages/TemplatesPage"));
 const TicketsPage = lazy(() => import("./pages/TicketsPage"));
 const CampaignsPage = lazy(() => import("./pages/CampaignsPage"));
+const ContactMessagesPage = lazy(() => import("./pages/ContactMessagesPage"));
 const Pricing = lazy(() => import("./pages/Pricing"));
 const About = lazy(() => import("./pages/About"));
 const Contact = lazy(() => import("./pages/Contact"));
@@ -106,6 +107,11 @@ const AnimatedRoutes = () => {
         <Route path="/comms/campaigns" element={
           <ProtectedRoute requireAdmin>
             <PageWrapper><CampaignsPage /></PageWrapper>
+          </ProtectedRoute>
+        } />
+        <Route path="/admin/contact-messages" element={
+          <ProtectedRoute requireAdmin>
+            <PageWrapper><ContactMessagesPage /></PageWrapper>
           </ProtectedRoute>
         } />
         <Route path="/my-submissions" element={

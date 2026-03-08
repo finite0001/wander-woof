@@ -48,7 +48,6 @@ import {
   VaccineStatus,
   TestResult,
   FlaggedIssue,
-  mockExtractedData,
 } from "@/data/mockExtractedData";
 import { toast } from "sonner";
 import { 
@@ -551,8 +550,8 @@ function ComplianceDashboard({ result }: { result: ComplianceMatchResult }) {
 export function ExtractedDataTab({ submissionId, destinationCountry, travelDate, microchipNumber, microchipDate, extractedData, processingStatus }: ExtractedDataTabProps) {
   const { reExtractData } = useSubmissions();
   const [isReExtracting, setIsReExtracting] = useState(false);
-  // Use provided extracted data, fall back to mock data for demo
-  const initialData = extractedData || mockExtractedData[submissionId] || null;
+  // Use provided extracted data only — no mock fallback
+  const initialData = extractedData || null;
   const [data, setData] = useState<ExtractedMedicalData | null>(initialData);
 
   // Update when extractedData prop changes

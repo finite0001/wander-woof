@@ -226,6 +226,13 @@ const CustomerIntake = () => {
       <Header />
       <main className="flex-1 pt-24 pb-16">
         <div className="container mx-auto px-4">
+          {!user && (
+            <div className="max-w-3xl mx-auto mb-4">
+              <div className="flex items-center gap-3 px-4 py-3 rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 text-sm">
+                <span>You'll need to <a href="/auth" className="font-semibold underline hover:no-underline">sign in or create an account</a> before submitting.</span>
+              </div>
+            </div>
+          )}
           <FormProgress currentStep={currentStep} totalSteps={TOTAL_STEPS} />
 
           <motion.div

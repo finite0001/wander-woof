@@ -36,51 +36,24 @@ import {
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { useSubmissions, Submission } from "@/context/SubmissionContext";
-import { mockSubmissions, MockSubmission, getDaysUntilTravel, getUrgencyLevel } from "@/data/mockSubmissions";
+import { getDaysUntilTravel, getUrgencyLevel, DashboardSubmission, toDashboardSubmission } from "@/utils/submissionHelpers";
 import { ClientMessageThread } from "@/components/comms/ClientMessageThread";
-import { mockExtractedData, ExtractedMedicalData } from "@/data/mockExtractedData";
+import { ExtractedMedicalData } from "@/data/mockExtractedData";
 import { countryRequirements } from "@/data/countryRequirements";
 import { calculateTimeline, TimelineResult } from "@/utils/timelineCalculator";
 import { toast } from "sonner";
 import { downloadCertificatePDF } from "@/utils/pdfCertificateGenerator";
 
-// Convert context submission to MockSubmission format
-function contextToMockSubmission(sub: Submission): MockSubmission {
-  return {
-    id: sub.id,
-    petName: sub.petName,
-    petSpecies: sub.petSpecies,
-    petBreed: sub.petBreed,
-    ownerName: sub.ownerName,
-    ownerEmail: sub.ownerEmail,
-    ownerPhone: sub.ownerPhone,
-    destinationCountry: sub.destinationCountry,
-    travelDate: sub.travelDate,
-    submissionDate: sub.createdAt,
-    status: sub.status,
-    microchipNumber: sub.microchipNumber,
-    notes: sub.notes,
-    uploadedFiles: sub.uploadedFiles.map(f => ({
-      id: f.id,
-      name: f.name,
-      type: f.type,
-      uploadedAt: f.uploadedAt,
-    })),
-  };
-}
-
-// Get submission from context or mock data
-function useGetSubmission(id: string): MockSubmission | undefined {
+// Get submission from context only — no mock fallback
+function useGetSubmission(id: string): DashboardSubmission | undefined {
   const { getSubmission } = useSubmissions();
   
   return useMemo(() => {
-    // First check context submissions
     const contextSub = getSubmission(id);
     if (contextSub) {
-      return contextToMockSubmission(contextSub);
+      return toDashboardSubmission(contextSub);
     }
-    // Fall back to mock submissions
-    return mockSubmissions.find(s => s.id === id);
+    return undefined;
   }, [id, getSubmission]);
 }
 
@@ -193,7 +166,8 @@ const CustomerResults = () => {
 
   useEffect(() => {
     if (submissionData) {
-      setExtractedData(mockExtractedData[submissionId] || null);
+      // Use extracted data from the submission itself — no mock fallback
+      setExtractedData(submissionData.extractedData as ExtractedMedicalData || null);
       const tl = calculateTimeline(submissionData.destinationCountry, submissionData.travelDate, submissionData.petSpecies);
       setTimeline(tl);
     }

@@ -35,15 +35,15 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import {
-  MockSubmission,
+  DashboardSubmission,
   SubmissionStatus,
   getDaysUntilTravel,
   getUrgencyLevel,
-} from "@/data/mockSubmissions";
+} from "@/utils/submissionHelpers";
 import { NoSubmissionsEmpty } from "@/components/ui/empty-state";
 
 interface DashboardSidebarProps {
-  submissions: MockSubmission[];
+  submissions: DashboardSubmission[];
   selectedId: string | null;
   onSelect: (id: string) => void;
 }
@@ -64,7 +64,7 @@ function SubmissionCard({
   onSelect,
   onMobileSelect,
 }: { 
-  submission: MockSubmission; 
+  submission: DashboardSubmission; 
   isSelected: boolean; 
   onSelect: (id: string) => void;
   onMobileSelect?: () => void;

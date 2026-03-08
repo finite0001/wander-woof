@@ -1,6 +1,6 @@
 import jsPDF from "jspdf";
 import { format } from "date-fns";
-import { MockSubmission } from "@/data/mockSubmissions";
+import { DashboardSubmission } from "@/utils/submissionHelpers";
 import { ExtractedMedicalData } from "@/data/mockExtractedData";
 
 interface CertificateField {
@@ -10,7 +10,7 @@ interface CertificateField {
 }
 
 interface GeneratePDFOptions {
-  submission: MockSubmission;
+  submission: DashboardSubmission;
   extractedData?: ExtractedMedicalData;
 }
 

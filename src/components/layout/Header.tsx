@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
-import { PawPrint, Menu, User, LogOut, FileText, Shield, Radar, MessageSquare } from "lucide-react";
+import { PawPrint, Menu, User, LogOut, FileText, Shield, Radar, MessageSquare, Mail } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
@@ -135,6 +135,12 @@ const Header = () => {
                             <Link to="/monitor" className="flex items-center gap-2 cursor-pointer">
                               <Radar className="h-4 w-4" />
                               Regulation Monitor
+                            </Link>
+                          </DropdownMenuItem>
+                          <DropdownMenuItem asChild>
+                            <Link to="/admin/contact-messages" className="flex items-center gap-2 cursor-pointer">
+                              <Mail className="h-4 w-4" />
+                              Contact Messages
                             </Link>
                           </DropdownMenuItem>
                         </>
