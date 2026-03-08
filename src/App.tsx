@@ -54,6 +54,7 @@ const AnimatedRoutes = () => {
       <Routes location={location} key={location.pathname}>
         <Route path="/" element={<PageWrapper><Index /></PageWrapper>} />
         <Route path="/auth" element={<PageWrapper><Auth /></PageWrapper>} />
+        <Route path="/reset-password" element={<PageWrapper><ResetPassword /></PageWrapper>} />
         <Route path="/intake" element={<PageWrapper><CustomerIntake /></PageWrapper>} />
         <Route path="/submitted" element={<PageWrapper><SubmissionReceived /></PageWrapper>} />
         <Route path="/review" element={
