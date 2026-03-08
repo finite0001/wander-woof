@@ -43,7 +43,7 @@ import {
 import { NoSubmissionsEmpty } from "@/components/ui/empty-state";
 
 interface DashboardSidebarProps {
-  submissions: MockSubmission[];
+  submissions: DashboardSubmission[];
   selectedId: string | null;
   onSelect: (id: string) => void;
 }
