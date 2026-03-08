@@ -2,7 +2,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
 const SCHEDULE_OPTIONS: Record<string, string> = {
@@ -71,23 +71,7 @@ Deno.serve(async (req) => {
     const cronExpression = SCHEDULE_OPTIONS[schedule];
     const monitorUrl = `${supabaseUrl}/functions/v1/monitor-regulations`;
 
-    // Unschedule existing job and reschedule with new frequency
-    try {
-      await supabase.rpc("_exec_sql" as any, {} as any).catch(() => {});
-      // Use direct SQL via the service role client
-      // First unschedule
-      const { error: unscheduleError } = await supabase.from("_cron_unschedule" as any).select().limit(0);
-      // This won't work via REST - use pg_cron SQL functions via raw query
-    } catch (e) {
-      console.log("Direct cron management not available via REST, updating settings only");
-    }
-
-    // The cron job was set up via SQL insert. To update it, we use cron.schedule
-    // which will replace the existing job with the same name.
-    // Since we can't run arbitrary SQL from edge functions, we update the settings
-    // and note that the cron job needs manual SQL update for non-default schedules.
-    
-    // Update settings in database
+    // Update settings in database (cron job itself uses pg_cron configured via SQL)
     const { error: updateError } = await supabase
       .from("app_settings")
       .update({ 

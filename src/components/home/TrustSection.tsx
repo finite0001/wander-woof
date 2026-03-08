@@ -1,3 +1,4 @@
+import { forwardRef } from "react";
 import { motion } from "framer-motion";
 import { Stethoscope, Globe, Award } from "lucide-react";
 
@@ -7,9 +8,9 @@ const stats = [
   { icon: Globe, value: "30+", label: "Countries Supported" },
 ];
 
-const TrustSection = () => {
+const TrustSection = forwardRef<HTMLElement>((_, ref) => {
   return (
-    <section className="py-20 md:py-28">
+    <section ref={ref} className="py-20 md:py-28">
       <div className="container mx-auto px-4">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -49,6 +50,7 @@ const TrustSection = () => {
       </div>
     </section>
   );
-};
+});
 
+TrustSection.displayName = "TrustSection";
 export default TrustSection;
