@@ -53,7 +53,7 @@ export default function UnifiedDashboard() {
 
   // Show only real submissions from database
   const allSubmissions = useMemo(() => {
-    return contextSubmissions.map(toMockSubmission);
+    return contextSubmissions.map(toDashboardSubmission);
   }, [contextSubmissions]);
 
   // Set initial selection
