@@ -64,7 +64,7 @@ function SubmissionCard({
   onSelect,
   onMobileSelect,
 }: { 
-  submission: MockSubmission; 
+  submission: DashboardSubmission; 
   isSelected: boolean; 
   onSelect: (id: string) => void;
   onMobileSelect?: () => void;
