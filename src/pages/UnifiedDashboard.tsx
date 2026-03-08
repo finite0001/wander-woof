@@ -26,36 +26,13 @@ import { Progress } from "@/components/ui/progress";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
-import { useSubmissions, Submission } from "@/context/SubmissionContext";
+import { useSubmissions } from "@/context/SubmissionContext";
 import { calculateTimeline, TimelineResult, Milestone } from "@/utils/timelineCalculator";
 import { matchComplianceRequirements, ComplianceMatchResult, ComplianceItem, ComplianceStatus } from "@/utils/complianceMatcher";
 import { detectVaccineLapses, VaccineCoverageResult, VaccineLapse } from "@/utils/vaccineLapseDetector";
 import { generateDashboardPdf } from "@/utils/dashboardPdfGenerator";
-import { MockSubmission } from "@/data/mockSubmissions";
-import { mockExtractedData } from "@/data/mockExtractedData";
+import { DashboardSubmission, toDashboardSubmission } from "@/utils/submissionHelpers";
 import { toast } from "sonner";
-
-// Convert context submission to mock format
-function toMockSubmission(sub: Submission): MockSubmission {
-  return {
-    id: sub.id,
-    petName: sub.petName,
-    petSpecies: sub.petSpecies as "Dog" | "Cat" | "Ferret",
-    petBreed: sub.petBreed,
-    ownerName: sub.ownerName,
-    ownerEmail: sub.ownerEmail,
-    ownerPhone: sub.ownerPhone || "",
-    destinationCountry: sub.destinationCountry,
-    travelDate: sub.travelDate,
-    submissionDate: sub.createdAt,
-    status: sub.status,
-    processingStatus: sub.processingStatus,
-    microchipNumber: sub.microchipNumber,
-    uploadedFiles: sub.uploadedFiles,
-    notes: sub.notes,
-    extractedData: sub.extractedData || undefined,
-  };
-}
 
 interface DashboardData {
   submission: MockSubmission;
