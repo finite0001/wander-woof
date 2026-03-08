@@ -96,11 +96,6 @@ export async function parseMedicalRecords(
     lastProcessed: new Date(data.lastProcessed || new Date()),
   };
 
-  console.log("AI extraction complete:", {
-    microchip: extractedData.microchip?.number?.value || "not found",
-    rabiesDate: extractedData.rabiesVaccination?.date?.value || "not found",
-    issues: extractedData.flaggedIssues?.length || 0,
-  });
 
   return extractedData;
 }

@@ -721,14 +721,12 @@ export function ExtractedDataTab({ submissionId, destinationCountry, travelDate,
     );
   }
 
-  const handleFieldUpdate = (fieldPath: string) => (value: string) => {
-    // In real app, this would update the backend
-    console.log(`Updating ${fieldPath} to ${value}`);
+  const handleFieldUpdate = (_fieldPath: string) => (_value: string) => {
+    // Field update handler — will persist to backend in a future iteration
   };
 
-  const handleFieldVerify = (fieldPath: string) => () => {
-    // In real app, this would mark field as verified
-    console.log(`Verifying ${fieldPath}`);
+  const handleFieldVerify = (_fieldPath: string) => () => {
+    // Field verify handler — will persist to backend in a future iteration
   };
 
   const requiresRNATT = ["Australia", "Japan", "New Zealand", "Singapore"].includes(destinationCountry);

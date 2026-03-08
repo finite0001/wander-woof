@@ -35,18 +35,13 @@ export async function uploadFile(
     throw new Error(`Failed to upload ${file.name}: ${error.message}`);
   }
 
-  // Get signed URL for the file (valid for 1 hour)
-  const { data: urlData } = await supabase.storage
-    .from(BUCKET_NAME)
-    .createSignedUrl(data.path, 3600);
-
   return {
     id: fileId,
     name: file.name,
     size: file.size,
     type: file.type,
     path: data.path,
-    url: urlData?.signedUrl || "",
+    url: "", // URLs are generated on-demand via getSignedUrls to avoid expiration
   };
 }
 
