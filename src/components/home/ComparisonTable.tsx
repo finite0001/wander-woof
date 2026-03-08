@@ -183,6 +183,7 @@ const ComparisonTable = forwardRef<HTMLElement>((_, ref) => {
       </div>
     </section>
   );
-};
+});
 
+ComparisonTable.displayName = "ComparisonTable";
 export default ComparisonTable;

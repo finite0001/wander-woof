@@ -119,6 +119,7 @@ const CountriesSection = forwardRef<HTMLElement>((_, ref) => {
       </div>
     </section>
   );
-};
+});
 
+CountriesSection.displayName = "CountriesSection";
 export default CountriesSection;

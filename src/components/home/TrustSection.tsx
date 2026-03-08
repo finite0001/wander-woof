@@ -50,6 +50,7 @@ const TrustSection = forwardRef<HTMLElement>((_, ref) => {
       </div>
     </section>
   );
-};
+});
 
+TrustSection.displayName = "TrustSection";
 export default TrustSection;

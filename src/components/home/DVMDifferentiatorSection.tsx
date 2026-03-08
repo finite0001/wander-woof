@@ -81,6 +81,7 @@ const DVMDifferentiatorSection = forwardRef<HTMLElement>((_, ref) => {
       </div>
     </section>
   );
-};
+});
 
+DVMDifferentiatorSection.displayName = "DVMDifferentiatorSection";
 export default DVMDifferentiatorSection;

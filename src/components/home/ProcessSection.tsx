@@ -77,6 +77,7 @@ const ProcessSection = forwardRef<HTMLElement>((_, ref) => {
       </div>
     </section>
   );
-};
+});
 
+ProcessSection.displayName = "ProcessSection";
 export default ProcessSection;
