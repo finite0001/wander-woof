@@ -41,6 +41,7 @@ import { mockExtractedData, ExtractedMedicalData } from "@/data/mockExtractedDat
 import { countryRequirements } from "@/data/countryRequirements";
 import { calculateTimeline, TimelineResult } from "@/utils/timelineCalculator";
 import { toast } from "sonner";
+import { downloadCertificatePDF } from "@/utils/pdfCertificateGenerator";
 
 // Convert context submission to MockSubmission format
 function contextToMockSubmission(sub: Submission): MockSubmission {
