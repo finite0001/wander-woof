@@ -38,7 +38,7 @@ export async function parseMedicalRecords(
   files: UploadedFile[],
   petInfo?: PetInfo
 ): Promise<ExtractedMedicalData> {
-  console.log(`Starting AI extraction for ${files.length} files...`);
+  
 
   // Convert files to the format expected by the edge function
   const fileInfos: FileInfo[] = await Promise.all(
