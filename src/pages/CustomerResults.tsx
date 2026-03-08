@@ -720,6 +720,16 @@ const CustomerResults = () => {
             </Card>
           </motion.section>
 
+          {/* Client Messaging */}
+          <motion.section
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.55 }}
+            className="mb-8"
+          >
+            <ClientMessageThread submissionId={submissionId} />
+          </motion.section>
+
           {/* Contact Information */}
           <motion.section
             initial={{ opacity: 0, y: 20 }}
