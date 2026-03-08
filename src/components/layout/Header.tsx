@@ -118,7 +118,17 @@ const Header = () => {
                             </Link>
                           </DropdownMenuItem>
                           <DropdownMenuItem asChild>
+                            <Link to="/comms" className="flex items-center gap-2 cursor-pointer">
+                              <MessageSquare className="h-4 w-4" />
+                              Communications
+                            </Link>
+                          </DropdownMenuItem>
+                          <DropdownMenuItem asChild>
                             <Link to="/monitor" className="flex items-center gap-2 cursor-pointer">
+                              <Radar className="h-4 w-4" />
+                              Regulation Monitor
+                            </Link>
+                          </DropdownMenuItem>
                               <Radar className="h-4 w-4" />
                               Regulation Monitor
                             </Link>
