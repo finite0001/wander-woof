@@ -29,8 +29,8 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { MockSubmission } from "@/data/mockSubmissions";
-import { mockExtractedData, ExtractedMedicalData } from "@/data/mockExtractedData";
+import { DashboardSubmission } from "@/utils/submissionHelpers";
+import { ExtractedMedicalData } from "@/data/mockExtractedData";
 import { toast } from "sonner";
 import { downloadCertificatePDF, generateCertificatePDF } from "@/utils/pdfCertificateGenerator";
 
