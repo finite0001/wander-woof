@@ -761,7 +761,7 @@ export function ExtractedDataTab({ submissionId, destinationCountry, travelDate,
             variant="outline"
             size="sm"
             onClick={handleReExtract}
-            disabled={isReExtracting || processingStatus === "processing"}
+            disabled={isReExtracting}
             className="h-7 text-xs gap-1.5"
           >
             <RefreshCw className={cn("h-3 w-3", isReExtracting && "animate-spin")} />
