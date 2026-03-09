@@ -68,7 +68,7 @@ const comparisonData = [
   },
 ];
 
-const StatusIcon = ({ status }: { status: string }) => {
+const StatusIcon = forwardRef<HTMLDivElement, { status: string }>(({ status }, ref) => {
   if (status === "full") {
     return (
       <div className="flex items-center justify-center">
