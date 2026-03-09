@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { Home, PawPrint, ArrowLeft, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SEO } from "@/components/SEO";
+import Footer from "@/components/layout/Footer";
 
 const NotFound = () => {
   const location = useLocation();
