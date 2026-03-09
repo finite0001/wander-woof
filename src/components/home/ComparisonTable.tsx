@@ -163,22 +163,22 @@ const ComparisonTable = forwardRef<HTMLElement>((_, ref) => {
             </Table>
           </div>
 
-          <p className="text-center text-sm text-muted-foreground mt-6">
+          <div className="text-center text-sm text-muted-foreground mt-6">
             <span className="inline-flex items-center gap-2">
               <span className="inline-flex items-center gap-1">
-                <div className="rounded-full bg-green-500/20 p-0.5"><Check className="h-3 w-3 text-green-600" /></div>
+                <span className="rounded-full bg-green-500/20 p-0.5 inline-flex"><Check className="h-3 w-3 text-green-600" /></span>
                 Full support
               </span>
               <span className="inline-flex items-center gap-1">
-                <div className="rounded-full bg-yellow-500/20 p-0.5"><Minus className="h-3 w-3 text-yellow-600" /></div>
+                <span className="rounded-full bg-yellow-500/20 p-0.5 inline-flex"><Minus className="h-3 w-3 text-yellow-600" /></span>
                 Limited
               </span>
               <span className="inline-flex items-center gap-1">
-                <div className="rounded-full bg-red-500/20 p-0.5"><X className="h-3 w-3 text-red-600" /></div>
+                <span className="rounded-full bg-red-500/20 p-0.5 inline-flex"><X className="h-3 w-3 text-red-600" /></span>
                 Not available
               </span>
             </span>
-          </p>
+          </div>
         </div>
       </div>
     </section>
