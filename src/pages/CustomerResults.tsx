@@ -12,7 +12,6 @@ import {
   Calendar,
   Clock,
   ExternalLink,
-  Phone,
   FileText,
   ClipboardCheck,
   BookOpen,
