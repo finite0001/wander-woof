@@ -58,6 +58,7 @@ export default function ProfilePage() {
 
   return (
     <div className="min-h-screen flex flex-col">
+      <SEO title="My Profile" noIndex />
       <Header />
       <main className="flex-1 pt-24 pb-16">
         <div className="container mx-auto px-4 max-w-lg">

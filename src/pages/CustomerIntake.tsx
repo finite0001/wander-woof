@@ -294,7 +294,7 @@ const CustomerIntake = () => {
                     >
                       {isSubmitting ? (
                         <>
-                          <span className="animate-spin">⏳</span>
+                          <Loader2 className="w-4 h-4 animate-spin" />
                           Submitting...
                         </>
                       ) : (

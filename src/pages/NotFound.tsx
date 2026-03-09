@@ -122,10 +122,10 @@ const NotFound = () => {
                 Timeline Calculator
               </Link>
               <Link 
-                to="/review" 
+                to="/services" 
                 className="text-primary hover:underline underline-offset-4"
               >
-                Admin Dashboard
+                Our Services
               </Link>
             </div>
           </div>
