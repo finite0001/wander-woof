@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, ArrowRight, Save, Send } from "lucide-react";
+import { ArrowLeft, ArrowRight, Loader2, Save, Send } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
@@ -294,7 +294,7 @@ const CustomerIntake = () => {
                     >
                       {isSubmitting ? (
                         <>
-                          <span className="animate-spin">⏳</span>
+                          <Loader2 className="w-4 h-4 animate-spin" />
                           Submitting...
                         </>
                       ) : (

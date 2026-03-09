@@ -13,7 +13,7 @@ const Services = () => {
         canonical="/services"
         keywords="pet travel services, USDA export certificate, international pet documentation, veterinary travel support, pet health certificate, dog cat travel abroad"
       />
-      <StructuredData page="home" />
+      <StructuredData page="services" />
       <Header />
       <main id="main-content" className="flex-1 pt-24 pb-20" role="main">
         <div className="container mx-auto px-4 max-w-4xl">

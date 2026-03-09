@@ -298,10 +298,6 @@ const SubmissionReceived = () => {
               <a href="mailto:hello@wanderwoof.com" className="text-primary hover:underline">
                 hello@wanderwoof.com
               </a>
-              {" "}or call{" "}
-              <a href="tel:+15551234567" className="text-primary hover:underline">
-                (555) 123-4567
-              </a>
             </p>
           </motion.div>
         </div>
