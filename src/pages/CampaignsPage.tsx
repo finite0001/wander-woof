@@ -23,7 +23,13 @@ const statusColors: Record<string, string> = {
   COMPLETED: "bg-chart-2/10 text-chart-2",
 };
 
-function CampaignForm({ onSave, onCancel }: { onSave: (data: any) => void; onCancel: () => void }) {
+interface CampaignFormData {
+  name: string;
+  message_content: string;
+  channel: string;
+}
+
+function CampaignForm({ onSave, onCancel }: { onSave: (data: CampaignFormData) => void; onCancel: () => void }) {
   const [name, setName] = useState("");
   const [messageContent, setMessageContent] = useState("");
   const [channel, setChannel] = useState("EMAIL");
