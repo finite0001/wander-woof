@@ -16,7 +16,14 @@ import { LoadingSpinner } from "@/components/ui/loading-spinner";
 
 const PLACEHOLDERS = ["{{client_name}}", "{{pet_name}}", "{{country}}", "{{travel_date}}", "{{submission_id}}"];
 
-function TemplateForm({ template, onSave, onCancel }: { template?: MessageTemplate; onSave: (data: any) => void; onCancel: () => void }) {
+interface TemplateFormData {
+  title: string;
+  content: string;
+  category: string;
+  channel: string;
+}
+
+function TemplateForm({ template, onSave, onCancel }: { template?: MessageTemplate; onSave: (data: TemplateFormData) => void; onCancel: () => void }) {
   const [title, setTitle] = useState(template?.title || "");
   const [content, setContent] = useState(template?.content || "");
   const [category, setCategory] = useState(template?.category || "GENERAL");
