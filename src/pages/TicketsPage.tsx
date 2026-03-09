@@ -43,11 +43,13 @@ interface TicketFormData {
   pet_name: string;
   ticket_type: string;
   priority: string;
-  destination_country: string;
+  destination_country: string | null;
   notes: string;
   dvm_review_needed: boolean;
-  submission_id: string;
-  status?: string;
+  submission_id: string | null;
+  status: string;
+  travel_date: string | null;
+  assigned_to_id: string | null;
 }
 
 interface SubmissionOption {
