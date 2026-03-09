@@ -153,7 +153,7 @@ function TicketForm({ onSave, onCancel }: { onSave: (data: TicketFormData) => vo
       </div>
       <DialogFooter>
         <Button variant="outline" onClick={onCancel}>Cancel</Button>
-        <Button onClick={() => onSave({ ...form, status: "OPEN", submission_id: form.submission_id || null, destination_country: form.destination_country || null })} disabled={!form.client_name || !form.client_email}>
+        <Button onClick={() => onSave({ ...form, status: "OPEN", submission_id: form.submission_id || null, destination_country: form.destination_country || null, travel_date: null, assigned_to_id: null })} disabled={!form.client_name || !form.client_email}>
           Create Ticket
         </Button>
       </DialogFooter>
