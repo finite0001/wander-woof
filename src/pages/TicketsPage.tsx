@@ -72,7 +72,7 @@ function TicketForm({ onSave, onCancel }: { onSave: (data: TicketFormData) => vo
     submission_id: "",
   });
 
-  const [submissions, setSubmissions] = useState<any[]>([]);
+  const [submissions, setSubmissions] = useState<SubmissionOption[]>([]);
 
   // Fetch submissions for auto-populate
   useEffect(() => {
