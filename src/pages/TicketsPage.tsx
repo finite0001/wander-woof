@@ -95,7 +95,7 @@ function TicketForm({ onSave, onCancel }: { onSave: (data: TicketFormData) => vo
     }
   };
 
-  const set = (k: string, v: any) => setForm((p) => ({ ...p, [k]: v }));
+  const set = (k: keyof typeof form, v: string | boolean) => setForm((p) => ({ ...p, [k]: v }));
 
   return (
     <div className="space-y-4">
