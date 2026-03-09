@@ -12,7 +12,6 @@ import {
   Calendar,
   Clock,
   ExternalLink,
-  Phone,
   FileText,
   ClipboardCheck,
   BookOpen,
@@ -725,16 +724,10 @@ const CustomerResults = () => {
                     </div>
                   </div>
                   <div className="flex flex-col sm:flex-row items-center gap-3">
-                    <Button variant="outline" className="gap-2" asChild>
-                      <a href="tel:+15551234567">
-                        <Phone className="h-4 w-4" />
-                        (555) 123-4567
-                      </a>
-                    </Button>
                     <Button className="gap-2" asChild>
-                      <a href="mailto:susan@wanderwoof.com">
+                      <a href="mailto:hello@wanderwoof.com">
                         <Mail className="h-4 w-4" />
-                        Email Us
+                        hello@wanderwoof.com
                       </a>
                     </Button>
                   </div>
