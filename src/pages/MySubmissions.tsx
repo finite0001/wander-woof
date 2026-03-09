@@ -88,7 +88,7 @@ export default function MySubmissions() {
               description="Start your first pet travel certification application to see it here."
               action={{
                 label: 'Start Application',
-                onClick: () => window.location.href = '/intake',
+                onClick: () => navigate('/intake'),
               }}
             />
           ) : (

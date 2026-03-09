@@ -155,6 +155,8 @@ export default function ResetPassword() {
           </Card>
         </div>
       </main>
+
+      <Footer />
     </div>
   );
 }

@@ -14,7 +14,7 @@ interface SEOProps {
 }
 
 const DEFAULT_TITLE = "Wanderwoof - Expert Pet Travel Certification";
-const DEFAULT_DESCRIPTION = "Get DVM-backed international travel certificates for your pet. Expert veterinary review of medical records and compliant export health documentation for 14+ countries.";
+const DEFAULT_DESCRIPTION = "Get DVM-backed international travel certificates for your pet. Expert veterinary review of medical records and compliant export health documentation for 30+ countries.";
 const DEFAULT_OG_IMAGE = "https://wanderwoof.com/og-image.png";
 const DEFAULT_KEYWORDS = "pet travel certificate, international pet travel, USDA export health certificate, pet export documentation, veterinary travel certificate, dog travel abroad, cat international travel";
 const SITE_URL = "https://wanderwoof.com";
