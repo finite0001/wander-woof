@@ -30,6 +30,7 @@ const statusConfig: Record<string, { label: string; variant: 'secondary' | 'defa
 
 export default function MySubmissions() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [submissions, setSubmissions] = useState<SubmissionRow[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
