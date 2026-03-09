@@ -92,7 +92,7 @@ export default function TemplatesPage() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<MessageTemplate | undefined>();
 
-  const handleCreate = async (data: any) => {
+  const handleCreate = async (data: TemplateFormData) => {
     try {
       await createTemplate.mutateAsync(data);
       setDialogOpen(false);
