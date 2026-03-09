@@ -88,13 +88,14 @@ const StatusIcon = forwardRef<HTMLDivElement, { status: string }>(({ status }, r
     );
   }
   return (
-    <div className="flex items-center justify-center">
+    <div ref={ref} className="flex items-center justify-center">
       <div className="rounded-full bg-red-500/20 p-1">
         <X className="h-4 w-4 text-red-600 dark:text-red-400" />
       </div>
     </div>
   );
-};
+});
+StatusIcon.displayName = "StatusIcon";
 
 const ComparisonTable = forwardRef<HTMLElement>((_, ref) => {
   return (
