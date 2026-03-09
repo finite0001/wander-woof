@@ -1,5 +1,6 @@
 import { forwardRef } from "react";
 import { Check, X, Minus } from "lucide-react";
+
 import {
   Table,
   TableBody,
@@ -68,7 +69,7 @@ const comparisonData = [
   },
 ];
 
-const StatusIcon = ({ status }: { status: string }) => {
+const StatusIcon = forwardRef<HTMLDivElement, { status: string }>(({ status }, ref) => {
   if (status === "full") {
     return (
       <div className="flex items-center justify-center">
@@ -88,13 +89,14 @@ const StatusIcon = ({ status }: { status: string }) => {
     );
   }
   return (
-    <div className="flex items-center justify-center">
+    <div ref={ref} className="flex items-center justify-center">
       <div className="rounded-full bg-red-500/20 p-1">
         <X className="h-4 w-4 text-red-600 dark:text-red-400" />
       </div>
     </div>
   );
-};
+});
+StatusIcon.displayName = "StatusIcon";
 
 const ComparisonTable = forwardRef<HTMLElement>((_, ref) => {
   return (
@@ -121,7 +123,7 @@ const ComparisonTable = forwardRef<HTMLElement>((_, ref) => {
                   <TableHead className="w-[40%] font-semibold">Feature</TableHead>
                   <TableHead className="text-center font-semibold">
                     <div className="flex flex-col items-center gap-1">
-                      <span className="text-primary">PetCertify</span>
+                      <span className="text-primary">Wanderwoof</span>
                       <span className="text-xs text-muted-foreground font-normal">DVM-Led</span>
                     </div>
                   </TableHead>

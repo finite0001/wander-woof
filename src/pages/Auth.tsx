@@ -10,6 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
 import { PawPrint, ArrowLeft, Loader2, Mail } from 'lucide-react';
 import { SEO } from '@/components/SEO';
+import Footer from '@/components/layout/Footer';
 import { z } from 'zod';
 
 const emailSchema = z.string().email('Please enter a valid email address');
@@ -470,10 +471,14 @@ export default function Auth() {
           )}
           
           <p className="text-center text-sm text-muted-foreground mt-6">
-            By signing up, you agree to our Terms of Service and Privacy Policy.
+            By signing up, you agree to our{' '}
+            <Link to="/terms" className="text-primary hover:underline underline-offset-4">Terms of Service</Link>
+            {' '}and{' '}
+            <Link to="/privacy" className="text-primary hover:underline underline-offset-4">Privacy Policy</Link>.
           </p>
         </div>
       </main>
+      <Footer />
     </div>
   );
 }
