@@ -37,7 +37,29 @@ const priorityColors: Record<string, string> = {
   LOW: "bg-muted text-muted-foreground",
 };
 
-function TicketForm({ onSave, onCancel }: { onSave: (data: any) => void; onCancel: () => void }) {
+interface TicketFormData {
+  client_name: string;
+  client_email: string;
+  pet_name: string;
+  ticket_type: string;
+  priority: string;
+  destination_country: string;
+  notes: string;
+  dvm_review_needed: boolean;
+  submission_id: string;
+  status?: string;
+}
+
+interface SubmissionOption {
+  id: string;
+  owner_name: string;
+  owner_email: string;
+  pet_name: string;
+  destination_country: string;
+  travel_date: string;
+}
+
+function TicketForm({ onSave, onCancel }: { onSave: (data: TicketFormData) => void; onCancel: () => void }) {
   const [form, setForm] = useState({
     client_name: "",
     client_email: "",
