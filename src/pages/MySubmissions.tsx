@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Loader2, PawPrint, Plane, Calendar, Clock, Plus, Eye } from 'lucide-react';
 import { format } from 'date-fns';
+import { useNavigate } from 'react-router-dom';
 
 interface SubmissionRow {
   id: string;
@@ -29,6 +30,7 @@ const statusConfig: Record<string, { label: string; variant: 'secondary' | 'defa
 
 export default function MySubmissions() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [submissions, setSubmissions] = useState<SubmissionRow[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -86,7 +88,7 @@ export default function MySubmissions() {
               description="Start your first pet travel certification application to see it here."
               action={{
                 label: 'Start Application',
-                onClick: () => window.location.href = '/intake',
+                onClick: () => navigate('/intake'),
               }}
             />
           ) : (

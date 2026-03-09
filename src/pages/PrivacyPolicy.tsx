@@ -13,7 +13,7 @@ const PrivacyPolicy = () => {
       />
       <Header />
       
-      <main className="flex-1 container mx-auto px-4 py-16 max-w-4xl">
+      <main className="flex-1 container mx-auto px-4 pt-24 pb-16 max-w-4xl">
         <h1 className="text-4xl font-bold text-foreground mb-8">Privacy Policy</h1>
         <p className="text-muted-foreground mb-8">Last updated: January 2025</p>
         

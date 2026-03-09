@@ -158,7 +158,7 @@ function TimelineMilestone({
 const CustomerResults = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const submissionId = searchParams.get("id") || "sub-001"; // Default for demo
+  const submissionId = searchParams.get("id") || "";
   
   const submissionData = useGetSubmission(submissionId);
   const [extractedData, setExtractedData] = useState<ExtractedMedicalData | null>(null);

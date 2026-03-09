@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { useToast } from '@/hooks/use-toast';
 import { PawPrint, ArrowLeft, Loader2, CheckCircle2 } from 'lucide-react';
 import { SEO } from '@/components/SEO';
+import Footer from '@/components/layout/Footer';
 
 export default function ResetPassword() {
   const navigate = useNavigate();
@@ -154,6 +155,8 @@ export default function ResetPassword() {
           </Card>
         </div>
       </main>
+
+      <Footer />
     </div>
   );
 }
