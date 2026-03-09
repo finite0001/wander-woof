@@ -123,7 +123,7 @@ const ComparisonTable = forwardRef<HTMLElement>((_, ref) => {
                   <TableHead className="w-[40%] font-semibold">Feature</TableHead>
                   <TableHead className="text-center font-semibold">
                     <div className="flex flex-col items-center gap-1">
-                      <span className="text-primary">PetCertify</span>
+                      <span className="text-primary">Wanderwoof</span>
                       <span className="text-xs text-muted-foreground font-normal">DVM-Led</span>
                     </div>
                   </TableHead>

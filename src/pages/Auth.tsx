@@ -10,6 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
 import { PawPrint, ArrowLeft, Loader2, Mail } from 'lucide-react';
 import { SEO } from '@/components/SEO';
+import Footer from '@/components/layout/Footer';
 import { z } from 'zod';
 
 const emailSchema = z.string().email('Please enter a valid email address');

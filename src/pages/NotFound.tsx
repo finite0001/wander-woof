@@ -132,6 +132,7 @@ const NotFound = () => {
           </div>
         </motion.div>
       </main>
+      <Footer />
     </div>
   );
 };
