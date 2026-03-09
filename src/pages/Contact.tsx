@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Mail, Phone, MapPin, Send, Clock, CheckCircle2 } from "lucide-react";
+import { Mail, Phone, MapPin, Send, Clock, CheckCircle2, Loader2 } from "lucide-react";
 import { z } from "zod";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
@@ -330,8 +330,8 @@ const Contact = () => {
                     </div>
 
                     <Button type="submit" size="lg" disabled={isSubmitting} className="w-full sm:w-auto">
-                      {isSubmitting ? (
-                        <>Sending...</>
+                    {isSubmitting ? (
+                        <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Sending...</>
                       ) : (
                         <>
                           <Send className="w-4 h-4 mr-2" />

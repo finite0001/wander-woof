@@ -26,22 +26,16 @@ const SubmissionReceived = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const submissionId = searchParams.get("id");
-  const { getSubmission } = useSubmissions();
+  const { getSubmission, isLoading } = useSubmissions();
 
   const submission = submissionId ? getSubmission(submissionId) : undefined;
 
-  // If no submission found, redirect to intake
+  // Only redirect once loading is complete and submission is still not found
   useEffect(() => {
-    if (submissionId && !submission) {
-      // Give a moment for context to load from localStorage
-      const timer = setTimeout(() => {
-        if (!getSubmission(submissionId)) {
-          navigate("/intake");
-        }
-      }, 1000);
-      return () => clearTimeout(timer);
+    if (!isLoading && submissionId && !submission) {
+      navigate("/intake");
     }
-  }, [submissionId, submission, getSubmission, navigate]);
+  }, [submissionId, submission, isLoading, navigate]);
 
   if (!submission) {
     return (

@@ -16,7 +16,14 @@ import { LoadingSpinner } from "@/components/ui/loading-spinner";
 
 const PLACEHOLDERS = ["{{client_name}}", "{{pet_name}}", "{{country}}", "{{travel_date}}", "{{submission_id}}"];
 
-function TemplateForm({ template, onSave, onCancel }: { template?: MessageTemplate; onSave: (data: any) => void; onCancel: () => void }) {
+interface TemplateFormData {
+  title: string;
+  content: string;
+  category: string;
+  channel: string;
+}
+
+function TemplateForm({ template, onSave, onCancel }: { template?: MessageTemplate; onSave: (data: TemplateFormData) => void; onCancel: () => void }) {
   const [title, setTitle] = useState(template?.title || "");
   const [content, setContent] = useState(template?.content || "");
   const [category, setCategory] = useState(template?.category || "GENERAL");
@@ -85,7 +92,7 @@ export default function TemplatesPage() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<MessageTemplate | undefined>();
 
-  const handleCreate = async (data: any) => {
+  const handleCreate = async (data: TemplateFormData) => {
     try {
       await createTemplate.mutateAsync(data);
       setDialogOpen(false);
@@ -95,7 +102,7 @@ export default function TemplatesPage() {
     }
   };
 
-  const handleUpdate = async (data: any) => {
+  const handleUpdate = async (data: TemplateFormData) => {
     if (!editing) return;
     try {
       await updateTemplate.mutateAsync({ id: editing.id, ...data });

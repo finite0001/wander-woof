@@ -37,7 +37,31 @@ const priorityColors: Record<string, string> = {
   LOW: "bg-muted text-muted-foreground",
 };
 
-function TicketForm({ onSave, onCancel }: { onSave: (data: any) => void; onCancel: () => void }) {
+interface TicketFormData {
+  client_name: string;
+  client_email: string;
+  pet_name: string;
+  ticket_type: string;
+  priority: string;
+  destination_country: string | null;
+  notes: string;
+  dvm_review_needed: boolean;
+  submission_id: string | null;
+  status: string;
+  travel_date: string | null;
+  assigned_to_id: string | null;
+}
+
+interface SubmissionOption {
+  id: string;
+  owner_name: string;
+  owner_email: string;
+  pet_name: string;
+  destination_country: string;
+  travel_date: string;
+}
+
+function TicketForm({ onSave, onCancel }: { onSave: (data: TicketFormData) => void; onCancel: () => void }) {
   const [form, setForm] = useState({
     client_name: "",
     client_email: "",
@@ -50,7 +74,7 @@ function TicketForm({ onSave, onCancel }: { onSave: (data: any) => void; onCance
     submission_id: "",
   });
 
-  const [submissions, setSubmissions] = useState<any[]>([]);
+  const [submissions, setSubmissions] = useState<SubmissionOption[]>([]);
 
   // Fetch submissions for auto-populate
   useEffect(() => {
@@ -73,7 +97,7 @@ function TicketForm({ onSave, onCancel }: { onSave: (data: any) => void; onCance
     }
   };
 
-  const set = (k: string, v: any) => setForm((p) => ({ ...p, [k]: v }));
+  const set = (k: keyof typeof form, v: string | boolean) => setForm((p) => ({ ...p, [k]: v }));
 
   return (
     <div className="space-y-4">
@@ -129,7 +153,7 @@ function TicketForm({ onSave, onCancel }: { onSave: (data: any) => void; onCance
       </div>
       <DialogFooter>
         <Button variant="outline" onClick={onCancel}>Cancel</Button>
-        <Button onClick={() => onSave({ ...form, status: "OPEN", submission_id: form.submission_id || null, destination_country: form.destination_country || null })} disabled={!form.client_name || !form.client_email}>
+        <Button onClick={() => onSave({ ...form, status: "OPEN", submission_id: form.submission_id || null, destination_country: form.destination_country || null, travel_date: null, assigned_to_id: null })} disabled={!form.client_name || !form.client_email}>
           Create Ticket
         </Button>
       </DialogFooter>
@@ -144,7 +168,7 @@ export default function TicketsPage() {
   const updateTicket = useUpdateTicket();
   const [dialogOpen, setDialogOpen] = useState(false);
 
-  const handleCreate = async (data: any) => {
+  const handleCreate = async (data: TicketFormData) => {
     try {
       await createTicket.mutateAsync(data);
       setDialogOpen(false);

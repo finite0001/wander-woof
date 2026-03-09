@@ -23,7 +23,13 @@ const statusColors: Record<string, string> = {
   COMPLETED: "bg-chart-2/10 text-chart-2",
 };
 
-function CampaignForm({ onSave, onCancel }: { onSave: (data: any) => void; onCancel: () => void }) {
+interface CampaignFormData {
+  name: string;
+  message_content: string;
+  channel: string;
+}
+
+function CampaignForm({ onSave, onCancel }: { onSave: (data: CampaignFormData) => void; onCancel: () => void }) {
   const [name, setName] = useState("");
   const [messageContent, setMessageContent] = useState("");
   const [channel, setChannel] = useState("EMAIL");
@@ -53,7 +59,7 @@ function CampaignForm({ onSave, onCancel }: { onSave: (data: any) => void; onCan
 function RecipientSelector({ campaignId, onDone }: { campaignId: string; onDone: () => void }) {
   const [countryFilter, setCountryFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
-  const [submissions, setSubmissions] = useState<any[]>([]);
+  const [submissions, setSubmissions] = useState<{ id: string; owner_name: string; owner_email: string; pet_name: string; destination_country: string; status: string }[]>([]);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(false);
   const addRecipients = useAddCampaignRecipients();
@@ -121,7 +127,7 @@ export default function CampaignsPage() {
   const [createOpen, setCreateOpen] = useState(false);
   const [recipientCampaignId, setRecipientCampaignId] = useState<string | null>(null);
 
-  const handleCreate = async (data: any) => {
+  const handleCreate = async (data: CampaignFormData) => {
     try {
       await createCampaign.mutateAsync(data);
       setCreateOpen(false);

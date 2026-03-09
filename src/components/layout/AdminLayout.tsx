@@ -1,6 +1,6 @@
-import { ReactNode } from "react";
+import { ReactNode, Component, ErrorInfo } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Shield, Radar, FileText, Home, MessageSquare, Ticket, FileCode, Megaphone, LayoutDashboard, Mail } from "lucide-react";
+import { Shield, Radar, FileText, Home, MessageSquare, Ticket, FileCode, Megaphone, LayoutDashboard, Mail, AlertTriangle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
@@ -118,6 +118,42 @@ function AdminSidebarContent() {
   );
 }
 
+// Error boundary for admin pages
+interface ErrorBoundaryState {
+  hasError: boolean;
+  error?: Error;
+}
+
+class AdminErrorBoundary extends Component<{ children: ReactNode }, ErrorBoundaryState> {
+  state: ErrorBoundaryState = { hasError: false };
+
+  static getDerivedStateFromError(error: Error): ErrorBoundaryState {
+    return { hasError: true, error };
+  }
+
+  componentDidCatch(error: Error, errorInfo: ErrorInfo) {
+    console.error("Admin page error:", error, errorInfo);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="flex flex-col items-center justify-center py-16 px-4 text-center">
+          <AlertTriangle className="h-12 w-12 text-destructive mb-4" />
+          <h2 className="text-lg font-semibold text-foreground mb-2">Something went wrong</h2>
+          <p className="text-sm text-muted-foreground mb-4 max-w-md">
+            {this.state.error?.message || "An unexpected error occurred."}
+          </p>
+          <Button variant="outline" onClick={() => this.setState({ hasError: false })}>
+            Try Again
+          </Button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 type AdminLayoutProps = {
   children: ReactNode;
   title: string;
@@ -150,7 +186,9 @@ export function AdminLayout({ children, title, description }: AdminLayoutProps) 
             </div>
             
             <div className="flex-1 overflow-auto">
-              {children}
+              <AdminErrorBoundary>
+                {children}
+              </AdminErrorBoundary>
             </div>
           </main>
         </div>
