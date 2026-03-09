@@ -1,6 +1,6 @@
-import { ReactNode } from "react";
+import { ReactNode, Component, ErrorInfo } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Shield, Radar, FileText, Home, MessageSquare, Ticket, FileCode, Megaphone, LayoutDashboard, Mail } from "lucide-react";
+import { Shield, Radar, FileText, Home, MessageSquare, Ticket, FileCode, Megaphone, LayoutDashboard, Mail, AlertTriangle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
