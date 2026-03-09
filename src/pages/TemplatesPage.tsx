@@ -102,7 +102,7 @@ export default function TemplatesPage() {
     }
   };
 
-  const handleUpdate = async (data: any) => {
+  const handleUpdate = async (data: TemplateFormData) => {
     if (!editing) return;
     try {
       await updateTemplate.mutateAsync({ id: editing.id, ...data });

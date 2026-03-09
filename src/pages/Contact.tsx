@@ -330,8 +330,8 @@ const Contact = () => {
                     </div>
 
                     <Button type="submit" size="lg" disabled={isSubmitting} className="w-full sm:w-auto">
-                      {isSubmitting ? (
-                        <>Sending...</>
+                    {isSubmitting ? (
+                        <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Sending...</>
                       ) : (
                         <>
                           <Send className="w-4 h-4 mr-2" />

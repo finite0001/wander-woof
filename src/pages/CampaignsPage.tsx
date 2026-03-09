@@ -127,7 +127,7 @@ export default function CampaignsPage() {
   const [createOpen, setCreateOpen] = useState(false);
   const [recipientCampaignId, setRecipientCampaignId] = useState<string | null>(null);
 
-  const handleCreate = async (data: any) => {
+  const handleCreate = async (data: CampaignFormData) => {
     try {
       await createCampaign.mutateAsync(data);
       setCreateOpen(false);

@@ -90,7 +90,7 @@ function getMimeType(fileType: string, fileName: string): string {
   return "application/octet-stream";
 }
 
-serve(async (req) => {
+Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }

@@ -166,7 +166,7 @@ export default function TicketsPage() {
   const updateTicket = useUpdateTicket();
   const [dialogOpen, setDialogOpen] = useState(false);
 
-  const handleCreate = async (data: any) => {
+  const handleCreate = async (data: TicketFormData) => {
     try {
       await createTicket.mutateAsync(data);
       setDialogOpen(false);
