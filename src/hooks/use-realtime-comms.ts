@@ -7,7 +7,7 @@ export function useRealtimeComms(conversationId?: string) {
 
   useEffect(() => {
     const channel = supabase
-      .channel("comms-realtime")
+      .channel(`comms-realtime-${conversationId ?? "global"}`)
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "messages" },

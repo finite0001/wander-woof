@@ -1,7 +1,10 @@
 project_id = "pndnanmctqwzoacjzszk"
 
 [functions.extract-medical-records]
-verify_jwt = false
+# Require a valid JWT: only authenticated users (intake/re-extract) call this,
+# and it spends AI credits — leaving it open let anyone burn the budget and
+# feed arbitrary content to the model.
+verify_jwt = true
 
 [functions.monitor-regulations]
 verify_jwt = false

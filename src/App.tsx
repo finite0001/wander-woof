@@ -2,7 +2,8 @@ import { Suspense, lazy } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider, QueryCache } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { ThemeProvider } from "next-themes";
@@ -38,7 +39,16 @@ const TermsOfService = lazy(() => import("./pages/TermsOfService"));
 const ProfilePage = lazy(() => import("./pages/ProfilePage"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  // Surface query failures to the user instead of rendering a silent blank/empty state.
+  queryCache: new QueryCache({
+    onError: (error) => {
+      const message =
+        error instanceof Error ? error.message : "Something went wrong loading data.";
+      toast.error(message);
+    },
+  }),
+});
 
 // Page transition wrapper
 const PageWrapper = ({ children }: { children: React.ReactNode }) => (
@@ -62,7 +72,11 @@ const AnimatedRoutes = () => {
         <Route path="/" element={<PageWrapper><Index /></PageWrapper>} />
         <Route path="/auth" element={<PageWrapper><Auth /></PageWrapper>} />
         <Route path="/reset-password" element={<PageWrapper><ResetPassword /></PageWrapper>} />
-        <Route path="/intake" element={<PageWrapper><CustomerIntake /></PageWrapper>} />
+        <Route path="/intake" element={
+          <ProtectedRoute>
+            <PageWrapper><CustomerIntake /></PageWrapper>
+          </ProtectedRoute>
+        } />
         <Route path="/submitted" element={<PageWrapper><SubmissionReceived /></PageWrapper>} />
         <Route path="/review" element={
           <ProtectedRoute requireAdmin>

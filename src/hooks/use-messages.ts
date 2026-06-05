@@ -58,11 +58,16 @@ export function useSendMessage() {
         .single();
       if (error) throw error;
 
-      // Update conversation last_message_at
-      await supabase
+      // Update conversation last_message_at. This can fail silently under RLS
+      // (e.g. customers cannot manage conversations) — log it rather than swallow.
+      const { error: convError } = await supabase
         .from("conversations")
         .update({ last_message_at: new Date().toISOString(), is_read: true })
         .eq("id", input.conversation_id);
+
+      if (convError) {
+        console.error("Failed to update conversation metadata:", convError);
+      }
 
       return data;
     },

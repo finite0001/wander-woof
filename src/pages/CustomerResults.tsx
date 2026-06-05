@@ -19,6 +19,7 @@ import {
   Share2,
   PawPrint,
   ArrowRight,
+  Loader2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -159,6 +160,7 @@ const CustomerResults = () => {
   const [searchParams] = useSearchParams();
   const submissionId = searchParams.get("id") || "";
   
+  const { isLoading: submissionsLoading } = useSubmissions();
   const submissionData = useGetSubmission(submissionId);
   const [extractedData, setExtractedData] = useState<ExtractedMedicalData | null>(null);
   const [timeline, setTimeline] = useState<TimelineResult | null>(null);
@@ -173,6 +175,20 @@ const CustomerResults = () => {
   }, [submissionId, submissionData]);
 
   const submission = submissionData;
+
+  // Don't show "Not Found" while submissions are still loading from the
+  // context (e.g. hard refresh or shared /results?id= link).
+  if (submissionsLoading) {
+    return (
+      <div className="min-h-screen flex flex-col">
+        <Header />
+        <main className="flex-1 pt-24 pb-16 flex items-center justify-center">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        </main>
+        <Footer />
+      </div>
+    );
+  }
 
   if (!submission) {
     return (
