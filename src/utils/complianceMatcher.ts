@@ -41,7 +41,10 @@ export function matchComplianceRequirements(
 ): ComplianceMatchResult {
   const items: ComplianceItem[] = [];
   const requirements = getCountryRequirement(destinationCountry);
+  // Normalize to local midnight so differenceInDays / isAfter are stable
+  // regardless of the time of day (matches timelineCalculator/vaccineLapseDetector).
   const today = new Date();
+  today.setHours(0, 0, 0, 0);
   
   if (!requirements) {
     return {
@@ -304,10 +307,13 @@ export function matchComplianceRequirements(
     });
   }
 
-  // Calculate overall status and completion
-  const compliantCount = items.filter(i => i.status === "compliant").length;
-  const completionPercentage = items.length > 0 
-    ? Math.round((compliantCount / items.length) * 100) 
+  // Calculate overall status and completion.
+  // Exclude not_applicable items from the denominator so a fully-ready pet
+  // can actually reach 100% (e.g. a simple-country pet with no RNATT/quarantine).
+  const applicableItems = items.filter(i => i.status !== "not_applicable");
+  const compliantCount = applicableItems.filter(i => i.status === "compliant").length;
+  const completionPercentage = applicableItems.length > 0
+    ? Math.round((compliantCount / applicableItems.length) * 100)
     : 0;
 
   const criticalBlockers = items.filter(

@@ -20,7 +20,18 @@ export async function uploadFile(
 ): Promise<StoredFile> {
   const fileId = `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
   const fileExtension = file.name.split(".").pop() || "";
-  const folder = submissionId || "pending";
+
+  // Pre-submission uploads are namespaced under the uploader's user id so that
+  // storage RLS can scope them to the owner (see the secure_medical_documents
+  // migration). Uploads therefore require an authenticated session.
+  let folder = submissionId;
+  if (!folder) {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) {
+      throw new Error("You must be signed in to upload documents.");
+    }
+    folder = `pending/${user.id}`;
+  }
   const filePath = `${folder}/${fileId}.${fileExtension}`;
 
   const { data, error } = await supabase.storage

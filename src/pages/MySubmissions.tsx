@@ -33,6 +33,7 @@ export default function MySubmissions() {
   const navigate = useNavigate();
   const [submissions, setSubmissions] = useState<SubmissionRow[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (user) {
@@ -42,14 +43,18 @@ export default function MySubmissions() {
 
   const fetchSubmissions = async () => {
     setIsLoading(true);
+    setError(null);
     const { data, error } = await supabase
       .from('submissions')
       .select('id, pet_name, pet_species, destination_country, travel_date, status, created_at')
       .eq('owner_user_id', user?.id)
       .order('created_at', { ascending: false });
 
-    if (!error && data) {
-      setSubmissions(data as SubmissionRow[]);
+    if (error) {
+      console.error('Failed to load submissions:', error);
+      setError("We couldn't load your applications. Please try again.");
+    } else {
+      setSubmissions((data ?? []) as SubmissionRow[]);
     }
     setIsLoading(false);
   };
@@ -81,6 +86,16 @@ export default function MySubmissions() {
             <div className="flex items-center justify-center py-16">
               <Loader2 className="h-8 w-8 animate-spin text-primary" />
             </div>
+          ) : error ? (
+            <EmptyState
+              icon={PawPrint}
+              title="Couldn't load your submissions"
+              description={error}
+              action={{
+                label: 'Retry',
+                onClick: () => fetchSubmissions(),
+              }}
+            />
           ) : submissions.length === 0 ? (
             <EmptyState
               icon={PawPrint}

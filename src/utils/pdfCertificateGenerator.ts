@@ -52,24 +52,25 @@ export function generateCertificatePDF({ submission, extractedData }: GeneratePD
     doc.setDrawColor(color[0], color[1], color[2]);
   };
 
-  // Calculate pet age (mock)
-  const calculateAge = () => "3 years, 2 months";
-
-  // Build field arrays
+  // Build field arrays.
+  // NOTE: fields not captured by the intake/extraction pipeline (address, DOB/age,
+  // sex, and the endorsing vet's credentials) must NOT be asserted as "confirmed".
+  // They are left blank with status "pending" to be completed/endorsed by the
+  // signing veterinarian — fabricating them would make this an invalid APHIS 7001.
   const ownerFields: CertificateField[] = [
     { label: "Owner Name", value: submission.ownerName, status: "confirmed" },
     { label: "Email", value: submission.ownerEmail, status: "confirmed" },
     { label: "Phone", value: submission.ownerPhone, status: "confirmed" },
-    { label: "Address", value: "123 Main Street, Anytown, USA 12345", status: "confirmed" },
+    { label: "Address", value: null, status: "pending" },
   ];
 
   const petFields: CertificateField[] = [
     { label: "Pet Name", value: submission.petName, status: "confirmed" },
     { label: "Species", value: submission.petSpecies, status: "confirmed" },
     { label: "Breed", value: submission.petBreed, status: "confirmed" },
-    { label: "Age", value: calculateAge(), status: "confirmed" },
-    { label: "Sex", value: "Male, Neutered", status: "confirmed" },
-    { 
+    { label: "Age", value: null, status: "pending" },
+    { label: "Sex", value: null, status: "pending" },
+    {
       label: "Microchip Number", 
       value: extractedData?.microchip.number.value || submission.microchipNumber, 
       status: "confirmed"
@@ -146,11 +147,11 @@ export function generateCertificatePDF({ submission, extractedData }: GeneratePD
   ];
 
   const endorsementFields: CertificateField[] = [
-    { label: "Veterinarian Name", value: "Dr. Susan Edler, DVM", status: "confirmed" },
-    { label: "License Number", value: "DVM-12345-CA", status: "confirmed" },
-    { label: "USDA Accreditation", value: "USDA-ACC-67890", status: "confirmed" },
+    { label: "Veterinarian Name", value: null, status: "pending" },
+    { label: "License Number", value: null, status: "pending" },
+    { label: "USDA Accreditation", value: null, status: "pending" },
     { label: "Signature", value: null, status: "pending" },
-    { label: "Date of Issuance", value: format(new Date(), "MMMM d, yyyy"), status: "confirmed" },
+    { label: "Date of Issuance", value: null, status: "pending" },
   ];
 
   // --- HEADER ---

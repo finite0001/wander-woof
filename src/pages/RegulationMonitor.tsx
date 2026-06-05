@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { ScanScheduleSettings } from "@/components/monitor/ScanScheduleSettings";
 import { AddSourceDialog } from "@/components/monitor/AddSourceDialog";
+import { EmptyState } from "@/components/ui/empty-state";
 import { DeleteSourceButton } from "@/components/monitor/DeleteSourceButton";
 import { ToggleSourceActive } from "@/components/monitor/ToggleSourceActive";
 import { useToast } from "@/hooks/use-toast";
@@ -201,6 +202,12 @@ export default function RegulationMonitor() {
           <TabsContent value="sources">
             {sourcesLoading ? (
               <div className="text-center py-12 text-muted-foreground">Loading sources...</div>
+            ) : !groupedSources || Object.keys(groupedSources).length === 0 ? (
+              <EmptyState
+                icon={Globe}
+                title="No sources monitored yet"
+                description="Add a regulation source to start tracking import-requirement changes for your destination countries."
+              />
             ) : (
               <div className="grid gap-6">
                 {groupedSources && Object.entries(groupedSources).map(([country, countrySources]) => (

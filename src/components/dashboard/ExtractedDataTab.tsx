@@ -639,6 +639,16 @@ export function ExtractedDataTab({ submissionId, destinationCountry, travelDate,
     return fields;
   }, [data]);
 
+  // Must be declared before any early return — hooks cannot run conditionally.
+  const handleReExtract = useCallback(async () => {
+    setIsReExtracting(true);
+    try {
+      await reExtractData(submissionId);
+    } finally {
+      setIsReExtracting(false);
+    }
+  }, [reExtractData, submissionId]);
+
   // Show processing state
   if (processingStatus === "processing") {
     return (
@@ -735,15 +745,6 @@ export function ExtractedDataTab({ submissionId, destinationCountry, travelDate,
     // In real app, this would batch verify all high-confidence unverified fields
     toast.success("All high-confidence fields marked for verification");
   };
-
-  const handleReExtract = useCallback(async () => {
-    setIsReExtracting(true);
-    try {
-      await reExtractData(submissionId);
-    } finally {
-      setIsReExtracting(false);
-    }
-  }, [reExtractData, submissionId]);
 
   return (
     <div className="space-y-6">
