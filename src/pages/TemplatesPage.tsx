@@ -168,7 +168,7 @@ export default function TemplatesPage() {
                         <div className="flex gap-1">
                           <Dialog open={editing?.id === tpl.id} onOpenChange={(open) => !open && setEditing(undefined)}>
                             <DialogTrigger asChild>
-                              <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setEditing(tpl)}>
+                              <Button aria-label="Edit" variant="ghost" size="icon" className="h-7 w-7" onClick={() => setEditing(tpl)}>
                                 <Pencil className="h-3 w-3" />
                               </Button>
                             </DialogTrigger>
@@ -179,7 +179,7 @@ export default function TemplatesPage() {
                           </Dialog>
                           <AlertDialog>
                             <AlertDialogTrigger asChild>
-                              <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive hover:text-destructive">
+                              <Button aria-label="Delete" variant="ghost" size="icon" className="h-7 w-7 text-destructive hover:text-destructive">
                                 <Trash2 className="h-3 w-3" />
                               </Button>
                             </AlertDialogTrigger>

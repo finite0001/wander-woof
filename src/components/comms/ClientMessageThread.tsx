@@ -130,7 +130,7 @@ export function ClientMessageThread({ submissionId }: { submissionId: string }) 
               if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) handleSend();
             }}
           />
-          <Button
+          <Button aria-label="Send message"
             onClick={handleSend}
             disabled={!content.trim() || sendMessage.isPending}
             className="self-end"

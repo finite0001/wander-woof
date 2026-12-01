@@ -165,7 +165,7 @@ const Contact = () => {
                 <CardContent>
                   <a 
                     href="mailto:hello@wanderwoof.com" 
-                    className="text-primary hover:underline font-medium"
+                    className="text-primary underline font-medium"
                   >
                     hello@wanderwoof.com
                   </a>

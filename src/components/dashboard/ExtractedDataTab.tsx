@@ -193,7 +193,7 @@ function EditableField({ label, field, onSave, onVerify, type = "text", highligh
           isHovered || isEditing ? "opacity-100" : "opacity-0"
         )}>
           {!field.verified && !isEditing && (
-            <Button
+            <Button aria-label="Verify item"
               variant="ghost"
               size="sm"
               className="h-5 px-1.5 text-[10px]"
@@ -203,7 +203,7 @@ function EditableField({ label, field, onSave, onVerify, type = "text", highligh
             </Button>
           )}
           {!isEditing && (
-            <Button
+            <Button aria-label="Edit"
               variant="ghost"
               size="sm"
               className="h-5 w-5 p-0"
@@ -231,10 +231,10 @@ function EditableField({ label, field, onSave, onVerify, type = "text", highligh
               className="h-7 text-xs"
               autoFocus
             />
-            <Button size="sm" className="h-7 px-2" onClick={handleSave}>
+            <Button aria-label="Save changes" size="sm" className="h-7 px-2" onClick={handleSave}>
               <Save className="h-3 w-3" />
             </Button>
-            <Button size="sm" variant="ghost" className="h-7 px-2" onClick={handleCancel}>
+            <Button aria-label="Cancel editing" size="sm" variant="ghost" className="h-7 px-2" onClick={handleCancel}>
               <X className="h-3 w-3" />
             </Button>
           </motion.div>

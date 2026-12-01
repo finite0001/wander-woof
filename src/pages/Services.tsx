@@ -35,14 +35,14 @@ const Services = () => {
             <nav className="bg-muted/50 rounded-xl p-6 mb-12" aria-label="Table of Contents">
               <h2 className="text-lg font-semibold text-foreground mb-4">On This Page</h2>
               <ul className="space-y-2 text-sm">
-                <li><a href="#what-we-do" className="text-primary hover:underline">What We Do</a></li>
-                <li><a href="#services-offered" className="text-primary hover:underline">Services Offered</a></li>
-                <li><a href="#supported-destinations" className="text-primary hover:underline">Supported Destinations</a></li>
-                <li><a href="#supported-animals" className="text-primary hover:underline">Supported Animals</a></li>
-                <li><a href="#certification-process" className="text-primary hover:underline">Certification Process</a></li>
-                <li><a href="#pricing" className="text-primary hover:underline">Pricing</a></li>
-                <li><a href="#for-veterinary-practices" className="text-primary hover:underline">For Veterinary Practices</a></li>
-                <li><a href="#faq" className="text-primary hover:underline">Frequently Asked Questions</a></li>
+                <li><a href="#what-we-do" className="text-primary underline">What We Do</a></li>
+                <li><a href="#services-offered" className="text-primary underline">Services Offered</a></li>
+                <li><a href="#supported-destinations" className="text-primary underline">Supported Destinations</a></li>
+                <li><a href="#supported-animals" className="text-primary underline">Supported Animals</a></li>
+                <li><a href="#certification-process" className="text-primary underline">Certification Process</a></li>
+                <li><a href="#pricing" className="text-primary underline">Pricing</a></li>
+                <li><a href="#for-veterinary-practices" className="text-primary underline">For Veterinary Practices</a></li>
+                <li><a href="#faq" className="text-primary underline">Frequently Asked Questions</a></li>
               </ul>
             </nav>
 
@@ -56,7 +56,7 @@ const Services = () => {
                 process by providing expert guidance and handling the administrative burden.
               </p>
               <p className="text-muted-foreground mb-4 leading-relaxed">
-                Our founder, <Link to="/about" className="text-primary hover:underline">Dr. Susan Edler, DVM, MPH</Link>, 
+                Our founder, <Link to="/about" className="text-primary underline">Dr. Susan Edler, DVM, MPH</Link>,
                 brings over a decade of veterinary experience and a Master's in Public Health to every case. 
                 This combination of clinical expertise and regulatory knowledge ensures your pet's documentation 
                 meets all requirements for successful international travel.
@@ -117,7 +117,7 @@ const Services = () => {
               <h2 className="text-2xl font-bold text-foreground mb-4">Supported Destinations</h2>
               <p className="text-muted-foreground mb-4 leading-relaxed">
                 Wanderwoof supports pet travel certification to over 30 countries. Requirements and 
-                complexity vary significantly by destination. See our <Link to="/pricing" className="text-primary hover:underline">pricing page</Link> for 
+                complexity vary significantly by destination. See our <Link to="/pricing" className="text-primary underline">pricing page</Link> for
                 complete destination lists by tier.
               </p>
 
@@ -170,7 +170,7 @@ const Services = () => {
               <p className="text-muted-foreground mb-4 leading-relaxed">
                 Dr. Edler has experience with camels, wallabies, and other exotic species. Exotic animal 
                 exports require species-specific knowledge of CITES regulations, health testing requirements, 
-                and destination country import rules. <Link to="/contact" className="text-primary hover:underline">Contact us</Link> for exotic 
+                and destination country import rules. <Link to="/contact" className="text-primary underline">Contact us</Link> for exotic
                 animal inquiries.
               </p>
             </section>
@@ -184,7 +184,7 @@ const Services = () => {
 
               <h3 className="text-xl font-semibold text-foreground mb-3 mt-6">Step 1: Submit Your Case</h3>
               <p className="text-muted-foreground mb-4 leading-relaxed">
-                Begin by <Link to="/intake" className="text-primary hover:underline">submitting your case</Link> through 
+                Begin by <Link to="/intake" className="text-primary underline">submitting your case</Link> through
                 our intake form. Upload your pet's medical records, vaccination history, and travel 
                 itinerary. Provide pet and owner contact information.
               </p>
@@ -231,7 +231,7 @@ const Services = () => {
                 <li><strong>Tier 3 (High-Complexity):</strong> $200+ - Australia, Japan, New Zealand</li>
               </ul>
               <p className="text-muted-foreground leading-relaxed">
-                See complete destination lists and features on our <Link to="/pricing" className="text-primary hover:underline">pricing page</Link>. 
+                See complete destination lists and features on our <Link to="/pricing" className="text-primary underline">pricing page</Link>.
                 Volume pricing available for veterinary practices handling multiple cases per month.
               </p>
             </section>
@@ -261,7 +261,7 @@ const Services = () => {
                 We coordinate USDA endorsement and deliver the final certificate.
               </p>
               <p className="text-muted-foreground leading-relaxed">
-                <Link to="/contact" className="text-primary hover:underline">Contact us</Link> to discuss 
+                <Link to="/contact" className="text-primary underline">Contact us</Link> to discuss
                 volume pricing and dedicated account support for practices handling multiple international 
                 travel cases.
               </p>

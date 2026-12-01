@@ -103,10 +103,10 @@ export default function ContactMessagesPage() {
                       </div>
                     </div>
                     <div className="flex items-center gap-1">
-                      <Button variant="ghost" size="sm" onClick={() => setSelectedMessage(msg)}>
+                      <Button aria-label="View details" variant="ghost" size="sm" onClick={() => setSelectedMessage(msg)}>
                         <Eye className="h-4 w-4" />
                       </Button>
-                      <Button variant="ghost" size="sm" onClick={() => handleDelete(msg.id)} className="text-destructive hover:text-destructive">
+                      <Button aria-label="Delete" variant="ghost" size="sm" onClick={() => handleDelete(msg.id)} className="text-destructive hover:text-destructive">
                         <Trash2 className="h-4 w-4" />
                       </Button>
                     </div>

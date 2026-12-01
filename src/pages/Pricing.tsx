@@ -116,7 +116,7 @@ const Pricing = () => {
                     {tier.price}
                   </span>
                   {tier.price !== "Custom" && (
-                    <span className={`text-sm ${tier.highlighted ? "text-primary-foreground/70" : "text-muted-foreground"}`}>
+                    <span className={`text-sm ${tier.highlighted ? "text-primary-foreground" : "text-muted-foreground"}`}>
                       {" "}/ case
                     </span>
                   )}
@@ -126,10 +126,10 @@ const Pricing = () => {
                 </p>
 
                 <div className="mb-6">
-                  <p className={`text-xs font-medium mb-2 ${tier.highlighted ? "text-primary-foreground/70" : "text-muted-foreground"}`}>
+                  <p className={`text-xs font-medium mb-2 ${tier.highlighted ? "text-primary-foreground" : "text-muted-foreground"}`}>
                     Destinations include:
                   </p>
-                  <p className={`text-xs leading-relaxed ${tier.highlighted ? "text-primary-foreground/80" : "text-muted-foreground/80"}`}>
+                  <p className={`text-xs leading-relaxed ${tier.highlighted ? "text-primary-foreground/80" : "text-muted-foreground"}`}>
                     {tier.countries.join(", ")}
                   </p>
                 </div>
