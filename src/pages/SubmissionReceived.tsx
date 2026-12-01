@@ -295,7 +295,7 @@ const SubmissionReceived = () => {
           >
             <p className="text-sm text-muted-foreground">
               Questions? Contact us at{" "}
-              <a href="mailto:hello@wanderwoof.com" className="text-primary hover:underline">
+              <a href="mailto:hello@wanderwoof.com" className="text-primary underline">
                 hello@wanderwoof.com
               </a>
             </p>

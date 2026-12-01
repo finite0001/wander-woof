@@ -28,7 +28,7 @@ const Footer = forwardRef<HTMLElement>((_, ref) => {
         </div>
 
         <div className="mt-8 pt-6 border-t border-border flex flex-col md:flex-row items-center justify-center gap-4 text-sm text-muted-foreground">
-          <span className="text-xs font-medium text-muted-foreground/70">Official Resources:</span>
+          <span className="text-xs font-medium text-muted-foreground">Official Resources:</span>
           <a 
             href="https://www.aphis.usda.gov/pet-travel" 
             target="_blank" 

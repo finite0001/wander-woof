@@ -472,9 +472,9 @@ export default function Auth() {
           
           <p className="text-center text-sm text-muted-foreground mt-6">
             By signing up, you agree to our{' '}
-            <Link to="/terms" className="text-primary hover:underline underline-offset-4">Terms of Service</Link>
+            <Link to="/terms" className="text-primary underline underline-offset-4">Terms of Service</Link>
             {' '}and{' '}
-            <Link to="/privacy" className="text-primary hover:underline underline-offset-4">Privacy Policy</Link>.
+            <Link to="/privacy" className="text-primary underline underline-offset-4">Privacy Policy</Link>.
           </p>
         </div>
       </main>

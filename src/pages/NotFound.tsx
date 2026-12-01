@@ -106,25 +106,25 @@ const NotFound = () => {
             <div className="flex flex-wrap justify-center gap-4 text-sm">
               <Link 
                 to="/" 
-                className="text-primary hover:underline underline-offset-4"
+                className="text-primary underline underline-offset-4"
               >
                 Homepage
               </Link>
               <Link 
                 to="/intake" 
-                className="text-primary hover:underline underline-offset-4"
+                className="text-primary underline underline-offset-4"
               >
                 Pet Travel Application
               </Link>
               <Link 
                 to="/timeline" 
-                className="text-primary hover:underline underline-offset-4"
+                className="text-primary underline underline-offset-4"
               >
                 Timeline Calculator
               </Link>
               <Link 
                 to="/services" 
-                className="text-primary hover:underline underline-offset-4"
+                className="text-primary underline underline-offset-4"
               >
                 Our Services
               </Link>

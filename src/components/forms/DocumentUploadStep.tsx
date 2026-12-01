@@ -462,10 +462,10 @@ const DocumentUploadStep = ({ files, onFilesChange }: DocumentUploadStepProps) =
                     <CheckCircle className="w-5 h-5 text-accent flex-shrink-0" />
 
                     {/* Remove Button */}
-                    <Button
+                    <Button aria-label="Remove file"
                       variant="ghost"
                       size="icon"
-                      className="flex-shrink-0 opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive transition-opacity"
+                      className="flex-shrink-0 opacity-0 focus-visible:opacity-100 group-hover:opacity-100 text-muted-foreground hover:text-destructive transition-opacity"
                       onClick={() => removeFile(file.id)}
                     >
                       <X className="w-4 h-4" />

@@ -16,18 +16,18 @@
     --popover-foreground: 222 47% 11%;
 
     /* Warm trustworthy blue - #2563EB */
-    --primary: 217 91% 53%;
+    --primary: 217 91% 43%;
     --primary-foreground: 0 0% 100%;
 
     /* Soft green accent - #10B981 */
-    --accent: 160 84% 39%;
+    --accent: 160 84% 23%;
     --accent-foreground: 0 0% 100%;
 
     --secondary: 210 40% 96%;
     --secondary-foreground: 222 47% 11%;
 
     --muted: 210 40% 96%;
-    --muted-foreground: 215 16% 47%;
+    --muted-foreground: 215 16% 38%;
 
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;

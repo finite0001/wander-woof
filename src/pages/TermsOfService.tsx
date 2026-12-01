@@ -106,7 +106,7 @@ const TermsOfService = () => {
             <h2 className="text-2xl font-semibold text-foreground mb-4">10. Contact</h2>
             <p className="text-muted-foreground">
               For questions about these Terms of Service, please contact us at{" "}
-              <a href="mailto:legal@wanderwoof.com" className="text-primary hover:underline">
+              <a href="mailto:legal@wanderwoof.com" className="text-primary underline">
                 legal@wanderwoof.com
               </a>
             </p>

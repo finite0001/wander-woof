@@ -78,7 +78,7 @@ export function RequestHistory({ submissionId, uploadedFiles, refreshTrigger }: 
             </Badge>
           )}
         </CardTitle>
-        <Button variant="ghost" size="sm" onClick={fetchRequests}>
+        <Button aria-label="Refresh" variant="ghost" size="sm" onClick={fetchRequests}>
           <RefreshCw className="h-4 w-4" />
         </Button>
       </CardHeader>

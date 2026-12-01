@@ -260,7 +260,7 @@ export default function RegulationMonitor() {
                             </div>
                             <div className="flex items-center gap-2">
                               <ToggleSourceActive sourceId={source.id} isActive={source.is_active} />
-                              <Button
+                              <Button aria-label="Scan source"
                                 variant="outline"
                                 size="sm"
                                 onClick={() => {
